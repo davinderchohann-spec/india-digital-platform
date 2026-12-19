@@ -1,92 +1,100 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Register | India Digital Platform</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#101d35,#244d78);
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
-}
-.card{
- background:white;
- width:100%;
- max-width:420px;
- padding:30px;
- border-radius:18px;
- box-shadow:0 15px 40px #0004;
-}
-.logo{text-align:center;font-size:23px;font-weight:bold;color:#172b4d}
-.flag{text-align:center;font-size:38px;margin:12px}
-h2{text-align:center;color:#172b4d}
-p{text-align:center;color:#667085;font-size:14px}
-label{display:block;margin:15px 0 7px;font-weight:bold}
-input{
- width:100%;padding:14px;border:1px solid #ccd3df;
- border-radius:8px;font-size:16px;
-}
-button{
- width:100%;padding:14px;margin-top:20px;
- background:#ff9933;color:#172b4d;
- border:0;border-radius:8px;font-size:16px;
- font-weight:bold;cursor:pointer;
-}
-.note{font-size:12px;line-height:1.6;margin-top:18px}
-.back{display:block;text-align:center;margin-top:20px;color:#244d78}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | India Digital Platform</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #172033;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px #14213d18;
+    }
+    h1 { text-align: center; color: #12336b; font-size: 25px; }
+    p { text-align: center; color: #64748b; }
+    label { display: block; margin: 16px 0 7px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #12336b;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .note { font-size: 12px; line-height: 1.5; margin-top: 18px; }
+    a { color: #12336b; }
+  </style>
 </head>
 <body>
-<div class="card">
- <div class="logo">INDIA DIGITAL PLATFORM</div>
- <div class="flag">🇮🇳</div>
- <h2>Create Your Account</h2>
- <p>Welcome to our independent digital platform.</p>
+  <main class="card">
+    <h1>India Digital Platform</h1>
+    <p>Create Your Account</p>
 
- <form id="registerForm">
-  <label>Full Name</label>
-  <input type="text" id="name" placeholder="Enter your full name" required>
+    <form id="registerForm">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text" placeholder="Enter your full name" required>
 
-  <label>Mobile Number</label>
-  <input type="tel" id="mobile" placeholder="10-digit mobile number"
-   pattern="[6-9][0-9]{9}" maxlength="10" required>
+      <label for="mobile">Mobile Number</label>
+      <input id="mobile" type="tel" inputmode="numeric"
+        placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required>
 
-  <label>Email Address</label>
-  <input type="email" id="email" placeholder="Enter your email" required>
+      <label for="email">Email Address</label>
+      <input id="email" type="email" placeholder="Enter your email address" required>
 
-  <label>Referral Code (Optional)</label>
-  <input type="text" id="referral" placeholder="Enter referral code">
+      <label for="referral">Referral Code (Optional)</label>
+      <input id="referral" type="text" placeholder="Enter referral code">
 
-  <button type="submit">Continue</button>
- </form>
+      <button type="submit">Continue to Verification</button>
+    </form>
 
- <p class="note">
-  This is a registration interface demo.
-  No real account, OTP or payment is created.
-  Do not enter sensitive personal information.
- </p>
+    <p class="note">
+      OTP verification and account creation will be enabled after
+      Supabase Email and SMS authentication are configured.
+    </p>
+    <p><a href="login.html">Already have an account? Login</a></p>
+  </main>
 
- <a class="back" href="index.html">← Back to Home</a>
-</div>
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", function(e) {
+      e.preventDefault();
 
-<script>
-document.getElementById("registerForm").addEventListener("submit",function(e){
- e.preventDefault();
- const mobile=document.getElementById("mobile").value;
- if(!/^[6-9][0-9]{9}$/.test(mobile)){
-  alert("Please enter a valid 10-digit mobile number.");
-  return;
- }
- alert("Registration demo only. Secure account and OTP services are not connected yet.");
-});
-</script>
+      const name = document.getElementById("fullName").value.trim();
+      const mobile = document.getElementById("mobile").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      if (!name || !/^[6-9][0-9]{9}$/.test(mobile) || !email) {
+        alert("Please enter valid details.");
+        return;
+      }
+
+      alert("Details checked. OTP services are not connected yet.");
+    });
+  </script>
 </body>
 </html>
