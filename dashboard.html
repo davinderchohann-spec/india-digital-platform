@@ -8,6 +8,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
+
 header{
 height:72px;background:#111d35;color:white;
 display:flex;align-items:center;justify-content:space-between;
@@ -16,29 +17,27 @@ padding:0 24px;position:fixed;top:0;left:0;right:0;z-index:10
 header h1{font-size:21px}
 .menu-btn{
 background:#ff9933;color:#17213a;border:0;
-padding:11px 15px;border-radius:8px;font-size:20px;
-cursor:pointer
+padding:11px 15px;border-radius:8px;font-size:20px;cursor:pointer
 }
 .sidebar{
-position:fixed;top:72px;left:0;bottom:0;
-width:245px;background:#172b4d;color:white;
-padding:22px 15px;overflow-y:auto;z-index:20;
-transition:transform .25s ease
+position:fixed;top:72px;left:0;bottom:0;width:245px;
+background:#172b4d;color:white;padding:22px 15px;
+overflow-y:auto;z-index:20;transition:transform .25s ease
 }
 .sidebar a,.sidebar button{
-display:block;width:100%;text-align:left;
-padding:14px 15px;margin-bottom:7px;
-border:0;border-radius:9px;background:transparent;
-color:white;text-decoration:none;font-size:15px;
-cursor:pointer
+display:block;width:100%;text-align:left;padding:14px 15px;
+margin-bottom:7px;border:0;border-radius:9px;
+background:transparent;color:white;text-decoration:none;
+font-size:15px;cursor:pointer
 }
-.sidebar a:hover,.sidebar button:hover,
-.sidebar a.active{background:#285c91}
+.sidebar a:hover,.sidebar button:hover,.sidebar a.active{
+background:#285c91
+}
 .sidebar .menu-heading{
 font-size:12px;color:#a9bad1;
 margin:10px 15px 15px;letter-spacing:1px
 }
-.logout{color:#ffb45c!important}
+.sidebar .logout{color:#ffb45c!important}
 .overlay{
 display:none;position:fixed;inset:72px 0 0;
 background:#0007;z-index:15
@@ -49,14 +48,13 @@ margin-left:275px;width:calc(100% - 300px)
 }
 .welcome{
 background:linear-gradient(120deg,#172c50,#285c91);
-color:white;padding:35px 30px;border-radius:22px;
-margin-bottom:22px
+color:white;padding:35px 30px;border-radius:22px;margin-bottom:22px
 }
 .welcome h2{font-size:30px;margin-bottom:16px}
 .welcome p{font-size:17px;margin:10px 0;overflow-wrap:anywhere}
 .card{
-background:white;border-radius:18px;padding:25px;
-margin-bottom:20px;box-shadow:0 5px 20px #00000008
+background:white;border-radius:18px;padding:25px;margin-bottom:20px;
+box-shadow:0 5px 20px #00000008
 }
 .card h3{color:#697789;font-size:18px;margin-bottom:15px}
 .value{font-size:27px;font-weight:bold;overflow-wrap:anywhere}
@@ -73,14 +71,12 @@ padding:12px 17px;border-radius:8px;cursor:pointer
 .history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.6}
 .status{font-weight:bold;text-transform:capitalize}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.grid .card{margin-bottom:20px}
+
 @media(max-width:750px){
 .sidebar{transform:translateX(-100%)}
 .sidebar.open{transform:translateX(0)}
 .overlay.show{display:block}
-main{
-width:92%;margin:95px auto 25px
-}
+main{width:92%;margin:95px auto 25px}
 .grid{grid-template-columns:1fr}
 .welcome h2{font-size:26px}
 header h1{font-size:17px}
@@ -96,11 +92,13 @@ header h1{font-size:17px}
 </header>
 
 <aside class="sidebar" id="sidebar">
+
 <div class="menu-heading">MAIN MENU</div>
 
 <a href="./dashboard.html" class="active">🏠 Dashboard</a>
 <a href="./profile.html">👤 My Profile</a>
 <a href="./account.html">📋 Account Details</a>
+<a href="./bank-details.html">🏦 Bank Details</a>
 <a href="#referrals">👥 My Referrals</a>
 <a href="#history">📜 Activity History</a>
 <a href="./support.html">🎧 Help & Support</a>
@@ -108,6 +106,7 @@ header h1{font-size:17px}
 
 <div class="menu-heading">ACCOUNT</div>
 <button class="logout" id="logoutBtn">🚪 Logout</button>
+
 </aside>
 
 <div class="overlay" id="overlay"></div>
@@ -145,6 +144,7 @@ header h1{font-size:17px}
 </section>
 
 <div class="grid" id="referrals">
+
 <section class="card">
 <h3>Total Referrals</h3>
 <div class="value" id="totalReferrals">Loading...</div>
@@ -159,6 +159,7 @@ header h1{font-size:17px}
 <h3>Verified Referrals</h3>
 <div class="value" id="verifiedReferrals">Loading...</div>
 </section>
+
 </div>
 
 <section class="card" id="history">
@@ -173,9 +174,7 @@ They do not represent earnings or payments.
 <section class="card">
 <h3>Transactions</h3>
 <div class="value">Not connected</div>
-<p class="notice">
-No live payment or transaction records are connected.
-</p>
+<p class="notice">No live payment or transaction records are connected.</p>
 </section>
 
 <section class="card">
@@ -190,7 +189,7 @@ functionality must be for lawful products or services.
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=18"></script>
+<script src="./supabase-config.js?v=20"></script>
 
 <script>
 (async function(){
@@ -201,7 +200,7 @@ function el(id){
 return document.getElementById(id);
 }
 
-// Sidebar controls
+// Sidebar
 const sidebar=el("sidebar");
 const overlay=el("overlay");
 
@@ -288,10 +287,12 @@ copyText(referralLink);
 
 el("logoutBtn").addEventListener("click",async()=>{
 const {error}=await client.auth.signOut();
+
 if(error){
 alert("Logout failed: "+error.message);
 return;
 }
+
 window.location.href="./login.html";
 });
 
