@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -47,7 +48,10 @@
       font-weight: bold;
       cursor: pointer;
     }
+    button:disabled { opacity: .6; }
     .note { font-size: 12px; line-height: 1.5; margin-top: 18px; }
+    #otpSection { display: none; }
+    #status { font-size: 14px; margin-top: 14px; }
     a { color: #12336b; }
   </style>
 </head>
@@ -58,42 +62,120 @@
 
     <form id="registerForm">
       <label for="fullName">Full Name</label>
-      <input id="fullName" type="text" placeholder="Enter your full name" required>
+      <input id="fullName" type="text" required>
 
       <label for="mobile">Mobile Number</label>
       <input id="mobile" type="tel" inputmode="numeric"
-        placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required>
+        placeholder="10-digit mobile number"
+        pattern="[6-9][0-9]{9}" required>
 
       <label for="email">Email Address</label>
-      <input id="email" type="email" placeholder="Enter your email address" required>
+      <input id="email" type="email" required>
 
       <label for="referral">Referral Code (Optional)</label>
-      <input id="referral" type="text" placeholder="Enter referral code">
+      <input id="referral" type="text">
 
-      <button type="submit">Continue to Verification</button>
+      <button id="sendOtp" type="submit">Send Email OTP</button>
     </form>
 
+    <section id="otpSection">
+      <label for="otp">Enter Email OTP</label>
+      <input id="otp" type="text" inputmode="numeric"
+        maxlength="8" placeholder="Enter 8-digit OTP">
+      <button id="verifyOtp" type="button">Verify OTP & Register</button>
+    </section>
+
+    <p id="status" role="status"></p>
+
     <p class="note">
-      OTP verification and account creation will be enabled after
-      Supabase Email and SMS authentication are configured.
+      Your email will be verified by OTP. Your mobile number
+      is collected but SMS verification is not enabled yet.
     </p>
     <p><a href="login.html">Already have an account? Login</a></p>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+
   <script>
-    document.getElementById("registerForm").addEventListener("submit", function(e) {
+    const form = document.getElementById("registerForm");
+    const otpSection = document.getElementById("otpSection");
+    const statusBox = document.getElementById("status");
+    const sendButton = document.getElementById("sendOtp");
+    const verifyButton = document.getElementById("verifyOtp");
+
+    let registrationEmail = "";
+
+    form.addEventListener("submit", async function(e) {
       e.preventDefault();
 
       const name = document.getElementById("fullName").value.trim();
       const mobile = document.getElementById("mobile").value.trim();
       const email = document.getElementById("email").value.trim();
+      const referral = document.getElementById("referral").value.trim();
 
       if (!name || !/^[6-9][0-9]{9}$/.test(mobile) || !email) {
-        alert("Please enter valid details.");
+        statusBox.textContent = "Please enter valid details.";
         return;
       }
 
-      alert("Details checked. OTP services are not connected yet.");
+      sendButton.disabled = true;
+      statusBox.textContent = "Sending OTP...";
+
+      try {
+        const { error } = await supabaseClient.auth.signInWithOtp({
+          email: email,
+          options: {
+            data: {
+              full_name: name,
+              mobile: mobile,
+              referral_code_entered: referral
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        registrationEmail = email;
+        otpSection.style.display = "block";
+        statusBox.textContent = "OTP sent. Please check your email.";
+      } catch (error) {
+        statusBox.textContent = "Error: " + error.message;
+      } finally {
+        sendButton.disabled = false;
+      }
+    });
+
+    verifyButton.addEventListener("click", async function() {
+      const token = document.getElementById("otp").value.trim();
+
+      if (!/^[0-9]{8}$/.test(token)) {
+        statusBox.textContent = "Please enter the 8-digit OTP.";
+        return;
+      }
+
+      verifyButton.disabled = true;
+      statusBox.textContent = "Verifying OTP...";
+
+      try {
+        const { data, error } = await supabaseClient.auth.verifyOtp({
+          email: registrationEmail,
+          token: token,
+          type: "email"
+        });
+
+        if (error) throw error;
+
+        statusBox.textContent =
+          "Email verified. Your account has been created successfully.";
+
+        form.style.display = "none";
+        otpSection.style.display = "none";
+      } catch (error) {
+        statusBox.textContent = "Verification failed: " + error.message;
+      } finally {
+        verifyButton.disabled = false;
+      }
     });
   </script>
 </body>
