@@ -1,150 +1,319 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel | India Digital Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | India Digital Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js?v=30"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f2f5fa;color:#17243b}
-header{background:#101d35;color:white;padding:20px}
+body{margin:0;background:#f1f4f9;color:#17243b;font-family:Arial,sans-serif}
+header{background:#142c50;color:white;padding:20px}
 header h2{margin:0}
-.container{max-width:1100px;margin:auto;padding:22px}
-.warning{
- background:#fff4df;border-left:5px solid #ff9933;
- padding:15px;border-radius:8px;line-height:1.6
-}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:15px;margin:20px 0
-}
-.card{
- background:white;padding:20px;border-radius:12px;
- box-shadow:0 4px 15px #00000008
-}
-.card small{color:#68758a}
-.number{font-size:29px;font-weight:bold;margin-top:12px}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-th,td{padding:13px;text-align:left;border-bottom:1px solid #e5eaf0}
-th{color:#657084;font-size:13px}
-.tablebox{overflow-x:auto}
-.badge{background:#e8f5e9;color:#24753c;padding:5px 9px;border-radius:20px}
-button{
- background:#ff9933;padding:12px 18px;border:0;
- border-radius:7px;font-weight:bold;cursor:pointer
-}
-a{color:#24558b;text-decoration:none}
-footer{text-align:center;padding:25px;color:#68758a}
+main{max-width:1100px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:13px;margin-bottom:18px;box-shadow:0 3px 15px #0000000a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.stat{font-size:28px;font-weight:bold;margin-top:12px;color:#174e87}
+button{border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:4px}
+.refresh{background:#174e87;color:white}
+.approve{background:#d9f6e5;color:#126b38}
+.reject{background:#ffe1e1;color:#a32626}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px;border-bottom:1px solid #e6eaf0;text-align:left;font-size:14px}
+th{background:#f5f7fb}
+.table-wrap{overflow-x:auto}
+small{color:#65748b}
+#message{margin:12px 0;font-weight:bold;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-
 <header>
-<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
-<p>Administration Dashboard – Demo</p>
+<h2>🇮🇳 India Digital Platform</h2>
+<p>Admin Dashboard</p>
 </header>
 
-<div class="container">
-
-<div class="warning">
-<strong>DEMO ADMIN PANEL</strong><br>
-This page contains sample interface data only.
-It is not connected to a real database or user accounts.
-No real deposits, withdrawals or payments can be managed here.
+<main>
+<div class="card">
+<strong>Admin Account:</strong>
+<p id="adminEmail">Checking...</p>
+<p id="message">Verifying access...</p>
+<button class="refresh" id="refreshBtn" disabled>Refresh Data</button>
+<button class="reject" id="logoutBtn">Logout</button>
 </div>
 
 <div class="grid">
- <div class="card">
-  <small>Total Registered Users</small>
-  <div class="number">0</div>
- </div>
- <div class="card">
-  <small>Total Referrals</small>
-  <div class="number">0</div>
- </div>
- <div class="card">
-  <small>Pending Transactions</small>
-  <div class="number">0</div>
- </div>
- <div class="card">
-  <small>Verified Transactions</small>
-  <div class="number">0</div>
- </div>
+<div class="card">
+<small>Total Registered Profiles</small>
+<div class="stat" id="totalUsers">—</div>
+</div>
+<div class="card">
+<small>Total Referrals</small>
+<div class="stat" id="totalReferrals">—</div>
+</div>
+<div class="card">
+<small>Verified Referrals</small>
+<div class="stat" id="verifiedReferrals">—</div>
+</div>
+<div class="card">
+<small>Payment Records</small>
+<div class="stat" id="totalPayments">—</div>
+</div>
 </div>
 
 <div class="card">
 <h3>Registered Users</h3>
-<div class="tablebox">
+<div class="table-wrap">
 <table>
-<tr>
-<th>User ID</th>
-<th>Name</th>
-<th>Mobile</th>
-<th>Registration</th>
-<th>Status</th>
-</tr>
-<tr>
-<td>—</td>
-<td>No users</td>
-<td>—</td>
-<td>—</td>
-<td><span class="badge">Demo</span></td>
-</tr>
+<thead><tr>
+<th>Name</th><th>Referral Code</th><th>Registration Date</th>
+</tr></thead>
+<tbody id="userRows"><tr><td colspan="3">Loading...</td></tr></tbody>
 </table>
 </div>
 </div>
 
-<div class="card" style="margin-top:20px">
+<div class="card">
 <h3>Referral Records</h3>
-<div class="tablebox">
+<div class="table-wrap">
 <table>
-<tr>
-<th>Referral ID</th>
-<th>Referrer</th>
-<th>New User</th>
-<th>Points</th>
-<th>Status</th>
-</tr>
-<tr>
-<td>—</td>
-<td>—</td>
-<td>No records</td>
-<td>0</td>
-<td>Demo</td>
-</tr>
+<thead><tr>
+<th>Referrer ID</th><th>New User ID</th><th>Status</th><th>Date</th>
+</tr></thead>
+<tbody id="referralRows"><tr><td colspan="4">Loading...</td></tr></tbody>
 </table>
 </div>
 </div>
 
-<div class="card" style="margin-top:20px">
-<h3>Transaction Records</h3>
-<div class="tablebox">
+<div class="card">
+<h3>Payment Records</h3>
+<p><small>केवल वैध सामान या सेवाओं के भुगतान रिकॉर्ड की समीक्षा करें।</small></p>
+<div class="table-wrap">
 <table>
-<tr>
-<th>Transaction ID</th>
-<th>User ID</th>
-<th>Type</th>
-<th>Amount</th>
-<th>Status</th>
-</tr>
-<tr>
-<td>—</td>
-<td>—</td>
-<td>—</td>
-<td>₹0</td>
-<td>Demo</td>
-</tr>
+<thead><tr>
+<th>Amount</th><th>Reference</th><th>Date</th>
+<th>Status</th><th>Receipt</th><th>Action</th>
+</tr></thead>
+<tbody id="paymentRows"><tr><td colspan="6">Loading...</td></tr></tbody>
 </table>
 </div>
 </div>
 
-<p style="margin-top:25px">
-<a href="index.html">← Back to Website</a>
-</p>
-
+<div class="card">
+<strong>Important:</strong>
+<p><small>This panel is for legitimate product and service payment records only. Approval does not create an investment balance, returns, or referral rewards.</small></p>
 </div>
+</main>
 
-<footer>© 2026 India Digital Platform | Admin Demo</footer>
+<script>
+(async function(){
+const client=window.supabaseClient;
+const $=id=>document.getElementById(id);
+const message=$("message");
+
+function showError(error){
+message.textContent="Error: "+(error.message||String(error));
+}
+
+if(!client){
+message.textContent="Supabase connection failed.";
+return;
+}
+
+const {data:{session},error:sessionError}=await client.auth.getSession();
+
+if(sessionError||!session){
+location.href="./login.html";
+return;
+}
+
+$("adminEmail").textContent=session.user.email||"Admin";
+
+const {data:isAdmin,error:adminError}=await client.rpc("is_admin");
+
+if(adminError||isAdmin!==true){
+document.body.innerHTML=
+"<main><div class='card'><h2>Access Denied</h2><p>This account is not authorized.</p><a href='./dashboard.html'>Back to Dashboard</a></div></main>";
+return;
+}
+
+message.textContent="Admin verification successful.";
+$("refreshBtn").disabled=false;
+
+$("logoutBtn").onclick=async()=>{
+await client.auth.signOut();
+location.href="./login.html";
+};
+
+function addCell(row,value){
+const td=document.createElement("td");
+td.textContent=value==null?"—":String(value);
+row.appendChild(td);
+return td;
+}
+
+async function loadData(){
+message.textContent="Loading dashboard data...";
+$("refreshBtn").disabled=true;
+
+try{
+const [usersResult,refResult,payResult]=await Promise.all([
+client.from("profiles")
+.select("id,full_name,referral_code,created_at")
+.order("created_at",{ascending:false}),
+client.from("referrals")
+.select("id,referrer_id,referred_user_id,status,created_at")
+.order("created_at",{ascending:false}),
+client.from("payment_records")
+.select("id,amount,transaction_reference,payment_date,receipt_path,status,user_id,created_at")
+.order("created_at",{ascending:false})
+]);
+
+if(usersResult.error)throw usersResult.error;
+if(refResult.error)throw refResult.error;
+if(payResult.error)throw payResult.error;
+
+const users=usersResult.data||[];
+const refs=refResult.data||[];
+const payments=payResult.data||[];
+
+$("totalUsers").textContent=users.length;
+$("totalReferrals").textContent=refs.length;
+$("verifiedReferrals").textContent=
+refs.filter(r=>r.status==="verified").length;
+$("totalPayments").textContent=payments.length;
+
+// Users
+const userRows=$("userRows");
+userRows.replaceChildren();
+
+if(!users.length){
+const tr=document.createElement("tr");
+addCell(tr,"No registered profiles");
+tr.children[0].colSpan=3;
+userRows.appendChild(tr);
+}else{
+users.forEach(u=>{
+const tr=document.createElement("tr");
+addCell(tr,u.full_name);
+addCell(tr,u.referral_code);
+addCell(tr,u.created_at?new Date(u.created_at).toLocaleDateString():"—");
+userRows.appendChild(tr);
+});
+}
+
+// Referrals
+const referralRows=$("referralRows");
+referralRows.replaceChildren();
+
+if(!refs.length){
+const tr=document.createElement("tr");
+addCell(tr,"No referral records");
+tr.children[0].colSpan=4;
+referralRows.appendChild(tr);
+}else{
+refs.forEach(r=>{
+const tr=document.createElement("tr");
+addCell(tr,r.referrer_id);
+addCell(tr,r.referred_user_id);
+addCell(tr,r.status);
+addCell(tr,r.created_at?new Date(r.created_at).toLocaleDateString():"—");
+referralRows.appendChild(tr);
+});
+}
+
+// Payments
+const paymentRows=$("paymentRows");
+paymentRows.replaceChildren();
+
+if(!payments.length){
+const tr=document.createElement("tr");
+addCell(tr,"No payment records");
+tr.children[0].colSpan=6;
+paymentRows.appendChild(tr);
+}else{
+for(const p of payments){
+const tr=document.createElement("tr");
+addCell(tr,"₹"+Number(p.amount).toFixed(2));
+addCell(tr,p.transaction_reference);
+addCell(tr,p.payment_date);
+addCell(tr,p.status);
+
+const receiptCell=addCell(tr,"");
+if(p.receipt_path){
+const {data:signed,error}=await client.storage
+.from("payment-receipts")
+.createSignedUrl(p.receipt_path,60);
+
+if(!error&&signed?.signedUrl){
+const link=document.createElement("a");
+link.href=signed.signedUrl;
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.textContent="View Receipt";
+receiptCell.appendChild(link);
+}else{
+receiptCell.textContent="Unavailable";
+}
+}else{
+receiptCell.textContent="No receipt";
+}
+
+const actionCell=addCell(tr,"");
+if(p.status==="pending"){
+const approve=document.createElement("button");
+approve.className="approve";
+approve.textContent="Approve";
+approve.onclick=()=>updateStatus(p.id,"approved");
+
+const reject=document.createElement("button");
+reject.className="reject";
+reject.textContent="Reject";
+reject.onclick=()=>updateStatus(p.id,"rejected");
+
+actionCell.append(approve,reject);
+}else{
+actionCell.textContent="Reviewed";
+}
+}
+}
+
+message.textContent="Dashboard data loaded successfully.";
+
+}catch(error){
+showError(error);
+}finally{
+$("refreshBtn").disabled=false;
+}
+}
+
+async function updateStatus(id,status){
+if(!confirm("Set this payment record to "+status+"?"))return;
+
+const {data,error}=await client
+.from("payment_records")
+.update({status})
+.eq("id",id)
+.eq("status","pending")
+.select("id");
+
+if(error){
+showError(error);
+return;
+}
+
+if(!data||data.length===0){
+message.textContent="No record updated. Check admin database permissions.";
+return;
+}
+
+message.textContent="Payment record status updated.";
+await loadData();
+}
+
+$("refreshBtn").onclick=loadData;
+await loadData();
+})();
+</script>
 </body>
 </html>
