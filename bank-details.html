@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Details | India Digital Platform</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;font-family:Arial,sans-serif;
+background:#f0f3fa;color:#14213d;
+padding:20px
+}
+.container{
+max-width:550px;margin:35px auto;
+background:white;padding:28px;
+border-radius:20px;
+box-shadow:0 5px 25px #0000000a
+}
+h1{font-size:25px;color:#172b4d}
+.subtitle{color:#687386;font-size:14px;line-height:1.6}
+label{display:block;font-weight:bold;margin:19px 0 8px}
+input{
+width:100%;padding:14px;
+border:1px solid #ccd3df;
+border-radius:9px;font-size:16px;
+outline:none
+}
+input:focus{border-color:#285c91}
+button{
+width:100%;padding:15px;margin-top:22px;
+background:#ff9933;color:#172b4d;
+border:0;border-radius:9px;
+font-size:16px;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.6}
+.back{
+display:inline-block;margin-bottom:20px;
+color:#24558b;text-decoration:none;font-weight:bold
+}
+#status{margin-top:17px;font-size:14px;line-height:1.5}
+.notice{
+background:#f0f3f8;padding:14px;
+border-radius:10px;margin-top:20px;
+font-size:13px;line-height:1.6;color:#596579
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<a class="back" href="./dashboard.html">← Back to Dashboard</a>
+
+<h1>🏦 Bank Details</h1>
+
+<p class="subtitle">
+Enter your bank account information carefully.
+Your bank details are private and can only be accessed
+through your authenticated account.
+</p>
+
+<form id="bankForm">
+
+<label for="holder">Account Holder Name</label>
+<input type="text" id="holder"
+placeholder="Enter account holder name"
+autocomplete="name" required maxlength="100">
+
+<label for="bank">Bank Name</label>
+<input type="text" id="bank"
+placeholder="Enter bank name" required maxlength="100">
+
+<label for="account">Account Number</label>
+<input type="password" id="account"
+placeholder="Enter account number"
+inputmode="numeric" autocomplete="off"
+required maxlength="34">
+
+<label for="confirmAccount">Confirm Account Number</label>
+<input type="password" id="confirmAccount"
+placeholder="Re-enter account number"
+inputmode="numeric" autocomplete="off"
+required maxlength="34">
+
+<label for="ifsc">IFSC Code</label>
+<input type="text" id="ifsc"
+placeholder="Example: SBIN0001234"
+required maxlength="11"
+style="text-transform:uppercase">
+
+<label for="branch">Branch Name</label>
+<input type="text" id="branch"
+placeholder="Enter branch name" maxlength="100">
+
+<button type="submit" id="saveButton">
+Save Bank Details
+</button>
+
+</form>
+
+<p id="status" role="status"></p>
+
+<div class="notice">
+🔒 Security Notice: Never share your bank details,
+password, OTP or banking PIN with anyone.
+This page only stores your bank details. It does not
+process deposits or withdrawals.
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=19"></script>
+
+<script>
+(async function(){
+
+const client=window.supabaseClient;
+const form=document.getElementById("bankForm");
+const status=document.getElementById("status");
+const saveButton=document.getElementById("saveButton");
+
+function showStatus(message){
+status.textContent=message;
+}
+
+if(!client){
+showStatus("Connection error. Please refresh.");
+form.querySelector("button").disabled=true;
+return;
+}
+
+let user;
+
+try{
+
+const {data,error}=await client.auth.getSession();
+
+if(error)throw error;
+
+if(!data.session){
+window.location.href="./login.html";
+return;
+}
+
+user=data.session.user;
+
+// Load saved bank details
+const {data:bankData,error:bankError}=await client
+.from("bank_details")
+.select("account_holder_name,bank_name,account_number,ifsc_code,branch_name")
+.eq("user_id",user.id)
+.maybeSingle();
+
+if(bankError)throw bankError;
+
+if(bankData){
+
+document.getElementById("holder").value=
+bankData.account_holder_name||"";
+
+document.getElementById("bank").value=
+bankData.bank_name||"";
+
+document.getElementById("account").value=
+bankData.account_number||"";
+
+document.getElementById("confirmAccount").value=
+bankData.account_number||"";
+
+document.getElementById("ifsc").value=
+bankData.ifsc_code||"";
+
+document.getElementById("branch").value=
+bankData.branch_name||"";
+
+saveButton.textContent="Update Bank Details";
+
+}
+
+}catch(error){
+
+showStatus("Loading error: "+error.message);
+
+}
+
+// Save bank details
+form.addEventListener("submit",async function(event){
+
+event.preventDefault();
+
+if(!user)return;
+
+const holder=document.getElementById("holder").value.trim();
+const bank=document.getElementById("bank").value.trim();
+const account=document.getElementById("account").value.trim();
+const confirmAccount=document.getElementById("confirmAccount").value.trim();
+const ifsc=document.getElementById("ifsc").value.trim().toUpperCase();
+const branch=document.getElementById("branch").value.trim();
+
+if(account!==confirmAccount){
+showStatus("Account numbers do not match.");
+return;
+}
+
+if(!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)){
+showStatus("Please enter a valid IFSC code.");
+return;
+}
+
+if(!/^[0-9]{6,34}$/.test(account)){
+showStatus("Please enter a valid numeric account number.");
+return;
+}
+
+saveButton.disabled=true;
+showStatus("Saving bank details...");
+
+try{
+
+const {data:existing,error:checkError}=await client
+.from("bank_details")
+.select("id")
+.eq("user_id",user.id)
+.maybeSingle();
+
+if(checkError)throw checkError;
+
+const bankRecord={
+user_id:user.id,
+account_holder_name:holder,
+bank_name:bank,
+account_number:account,
+ifsc_code:ifsc,
+branch_name:branch,
+updated_at:new Date().toISOString()
+};
+
+let result;
+
+if(existing){
+
+result=await client
+.from("bank_details")
+.update(bankRecord)
+.eq("user_id",user.id);
+
+}else{
+
+result=await client
+.from("bank_details")
+.insert(bankRecord);
+
+}
+
+if(result.error)throw result.error;
+
+showStatus("Bank details saved successfully!");
+
+saveButton.textContent="Update Bank Details";
+
+}catch(error){
+
+showStatus("Save error: "+error.message);
+
+}finally{
+
+saveButton.disabled=false;
+
+}
+
+});
+
+})();
+</script>
+
+</body>
+</html>
