@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#101d35,#244d78);
+ min-height:100vh;display:flex;
+ align-items:center;justify-content:center;padding:20px
+}
+.card{
+ background:white;width:100%;max-width:420px;
+ padding:30px;border-radius:18px;
+ box-shadow:0 15px 40px #0004
+}
+.logo{text-align:center;font-size:22px;font-weight:bold;color:#172b4d}
+.flag{text-align:center;font-size:38px;margin:15px}
+h2{text-align:center;color:#172b4d}
+p{text-align:center;color:#667085;font-size:14px}
+label{display:block;font-weight:bold;margin:18px 0 7px}
+input{
+ width:100%;padding:14px;border:1px solid #ccd3df;
+ border-radius:8px;font-size:16px
+}
+button{
+ width:100%;padding:14px;margin-top:20px;
+ background:#ff9933;color:#172b4d;
+ border:0;border-radius:8px;font-size:16px;
+ font-weight:bold;cursor:pointer
+}
+.links{text-align:center;margin-top:20px}
+a{color:#24558b;text-decoration:none}
+.note{font-size:12px;line-height:1.6;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="card">
+ <div class="logo">INDIA DIGITAL PLATFORM</div>
+ <div class="flag">🇮🇳</div>
+ <h2>Welcome Back</h2>
+ <p>Login to your account</p>
+
+ <form id="loginForm">
+  <label>Mobile Number</label>
+  <input type="tel" id="mobile"
+   placeholder="Enter 10-digit mobile number"
+   pattern="[6-9][0-9]{9}" maxlength="10" required>
+
+  <button type="submit">Continue</button>
+ </form>
+
+ <div class="links">
+  <p>New user? <a href="register.html">Create Account</a></p>
+  <a href="index.html">← Back to Home</a>
+ </div>
+
+ <p class="note">
+  Demo login only. Real OTP verification and secure
+  account authentication are not connected yet.
+  Do not enter sensitive personal information.
+ </p>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ const mobile=document.getElementById("mobile").value;
+ if(!/^[6-9][0-9]{9}$/.test(mobile)){
+  alert("Please enter a valid 10-digit mobile number.");
+  return;
+ }
+ alert("Login demo only. OTP service is not connected yet.");
+});
+</script>
+</body>
+</html>
