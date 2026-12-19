@@ -18,7 +18,7 @@ background:#ff9933;color:#17213a;border:0;
 padding:11px 15px;border-radius:8px;font-size:20px;cursor:pointer
 }
 .sidebar{
-position:fixed;top:72px;left:0;bottom:0;width:260px;
+position:fixed;top:72px;left:0;bottom:0;width:245px;
 background:#172b4d;color:white;padding:22px 15px;
 overflow-y:auto;z-index:20;transition:transform .25s ease
 }
@@ -33,7 +33,7 @@ background:#285c91
 }
 .sidebar .menu-heading{
 font-size:12px;color:#a9bad1;
-margin:15px 15px;letter-spacing:1px
+margin:10px 15px 15px;letter-spacing:1px
 }
 .sidebar .logout{color:#ffb45c!important}
 .overlay{
@@ -42,7 +42,7 @@ background:#0007;z-index:15
 }
 main{
 max-width:1000px;margin:100px auto 30px;
-margin-left:285px;width:calc(100% - 310px)
+margin-left:275px;width:calc(100% - 300px)
 }
 .welcome{
 background:linear-gradient(120deg,#172c50,#285c91);
@@ -80,6 +80,7 @@ header h1{font-size:17px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -88,27 +89,21 @@ header h1{font-size:17px}
 </header>
 
 <aside class="sidebar" id="sidebar">
-<div class="menu-heading">MAIN MENU</div>
 
+<div class="menu-heading">MAIN MENU</div>
 <a href="./dashboard.html" class="active">🏠 Dashboard</a>
 <a href="./profile.html">👤 My Profile</a>
 <a href="./account.html">📋 Account Details</a>
 <a href="./bank-details.html">🏦 Bank Details</a>
+<a href="./payment-records.html">💳 Payment Records</a>
 <a href="#referrals">👥 My Referrals</a>
 <a href="#history">📜 Activity History</a>
-
-<div class="menu-heading">SUPPORT</div>
 <a href="./support.html">🎧 Help & Support</a>
-<a href="./my-support.html">📨 My Support Requests</a>
-<a href="./notifications.html">🔔 Notifications</a>
-
-<div class="menu-heading">SETTINGS & INFORMATION</div>
 <a href="./settings.html">⚙️ Settings</a>
-<a href="./privacy.html">🔒 Privacy Policy</a>
-<a href="./terms.html">📄 Terms & Conditions</a>
 
 <div class="menu-heading">ACCOUNT</div>
 <button class="logout" id="logoutBtn">🚪 Logout</button>
+
 </aside>
 
 <div class="overlay" id="overlay"></div>
@@ -146,6 +141,7 @@ header h1{font-size:17px}
 </section>
 
 <div class="grid" id="referrals">
+
 <section class="card">
 <h3>Total Referrals</h3>
 <div class="value" id="totalReferrals">Loading...</div>
@@ -160,6 +156,7 @@ header h1{font-size:17px}
 <h3>Verified Referrals</h3>
 <div class="value" id="verifiedReferrals">Loading...</div>
 </section>
+
 </div>
 
 <section class="card" id="history">
@@ -189,11 +186,10 @@ functionality must be for lawful products or services.
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=29"></script>
+<script src="./supabase-config.js?v=30"></script>
 
 <script>
 (async function(){
-
 const client=window.supabaseClient;
 
 function el(id){
