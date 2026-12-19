@@ -97,7 +97,8 @@
         placeholder="Enter your full name" required>
 
       <label for="mobile">Mobile Number</label>
-      <input id="mobile" type="tel" inputmode="numeric"
+      <input id="mobile" type="tel"
+        inputmode="numeric"
         placeholder="10-digit mobile number"
         pattern="[6-9][0-9]{9}" required>
 
@@ -128,9 +129,9 @@
     <p id="status" role="status"></p>
 
     <p class="note">
-      Email verification is required to create your account.
-      Mobile number is collected but SMS verification is
-      not enabled yet.
+      Email OTP verification is required.
+      Mobile number is collected but SMS verification
+      is not enabled yet.
     </p>
 
     <p>
@@ -138,11 +139,11 @@
     </p>
   </main>
 
-  <!-- Load Supabase first -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <!-- Supabase CDN -->
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
-  <!-- Load project configuration second -->
-  <script src="./supabase-config.js"></script>
+  <!-- Project configuration -->
+  <script src="./supabase-config.js?v=3"></script>
 
   <script>
     const form = document.getElementById("registerForm");
@@ -172,15 +173,15 @@
 
       const client = window.supabaseClient;
 
-      if (!client) {
+      if (!window.supabase || !client) {
         showStatus(
-          "Supabase client not loaded. Please check supabase-config.js."
+          "Supabase client not loaded. Check supabase-config.js and internet connection."
         );
         return;
       }
 
       sendButton.disabled = true;
-      showStatus("Sending OTP to your email...");
+      showStatus("Sending OTP...");
 
       try {
         const { error } = await client.auth.signInWithOtp({
@@ -199,10 +200,7 @@
 
         registrationEmail = email;
         otpSection.style.display = "block";
-
-        showStatus(
-          "OTP request sent. Check your email inbox and spam folder."
-        );
+        showStatus("OTP request sent. Check your email inbox and spam folder.");
 
       } catch (error) {
         showStatus("OTP Error: " + error.message);
@@ -222,7 +220,7 @@
       const client = window.supabaseClient;
 
       if (!client) {
-        showStatus("Supabase client is not available.");
+        showStatus("Supabase client is not loaded.");
         return;
       }
 
@@ -242,10 +240,7 @@
           throw new Error("User verification could not be confirmed.");
         }
 
-        showStatus(
-          "Email verified. Your Supabase account has been created successfully."
-        );
-
+        showStatus("Email verified. Your Supabase account has been created successfully.");
         form.style.display = "none";
         otpSection.style.display = "none";
 
