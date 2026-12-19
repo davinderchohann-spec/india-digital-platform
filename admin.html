@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f2f5fa;color:#17243b}
+header{background:#101d35;color:white;padding:20px}
+header h2{margin:0}
+.container{max-width:1100px;margin:auto;padding:22px}
+.warning{
+ background:#fff4df;border-left:5px solid #ff9933;
+ padding:15px;border-radius:8px;line-height:1.6
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:15px;margin:20px 0
+}
+.card{
+ background:white;padding:20px;border-radius:12px;
+ box-shadow:0 4px 15px #00000008
+}
+.card small{color:#68758a}
+.number{font-size:29px;font-weight:bold;margin-top:12px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #e5eaf0}
+th{color:#657084;font-size:13px}
+.tablebox{overflow-x:auto}
+.badge{background:#e8f5e9;color:#24753c;padding:5px 9px;border-radius:20px}
+button{
+ background:#ff9933;padding:12px 18px;border:0;
+ border-radius:7px;font-weight:bold;cursor:pointer
+}
+a{color:#24558b;text-decoration:none}
+footer{text-align:center;padding:25px;color:#68758a}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
+<p>Administration Dashboard – Demo</p>
+</header>
+
+<div class="container">
+
+<div class="warning">
+<strong>DEMO ADMIN PANEL</strong><br>
+This page contains sample interface data only.
+It is not connected to a real database or user accounts.
+No real deposits, withdrawals or payments can be managed here.
+</div>
+
+<div class="grid">
+ <div class="card">
+  <small>Total Registered Users</small>
+  <div class="number">0</div>
+ </div>
+ <div class="card">
+  <small>Total Referrals</small>
+  <div class="number">0</div>
+ </div>
+ <div class="card">
+  <small>Pending Transactions</small>
+  <div class="number">0</div>
+ </div>
+ <div class="card">
+  <small>Verified Transactions</small>
+  <div class="number">0</div>
+ </div>
+</div>
+
+<div class="card">
+<h3>Registered Users</h3>
+<div class="tablebox">
+<table>
+<tr>
+<th>User ID</th>
+<th>Name</th>
+<th>Mobile</th>
+<th>Registration</th>
+<th>Status</th>
+</tr>
+<tr>
+<td>—</td>
+<td>No users</td>
+<td>—</td>
+<td>—</td>
+<td><span class="badge">Demo</span></td>
+</tr>
+</table>
+</div>
+</div>
+
+<div class="card" style="margin-top:20px">
+<h3>Referral Records</h3>
+<div class="tablebox">
+<table>
+<tr>
+<th>Referral ID</th>
+<th>Referrer</th>
+<th>New User</th>
+<th>Points</th>
+<th>Status</th>
+</tr>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>No records</td>
+<td>0</td>
+<td>Demo</td>
+</tr>
+</table>
+</div>
+</div>
+
+<div class="card" style="margin-top:20px">
+<h3>Transaction Records</h3>
+<div class="tablebox">
+<table>
+<tr>
+<th>Transaction ID</th>
+<th>User ID</th>
+<th>Type</th>
+<th>Amount</th>
+<th>Status</th>
+</tr>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>₹0</td>
+<td>Demo</td>
+</tr>
+</table>
+</div>
+</div>
+
+<p style="margin-top:25px">
+<a href="index.html">← Back to Website</a>
+</p>
+
+</div>
+
+<footer>© 2026 India Digital Platform | Admin Demo</footer>
+</body>
+</html>
