@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -69,6 +70,45 @@ padding:12px 17px;border-radius:8px;cursor:pointer
 .history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.6}
 .status{font-weight:bold;text-transform:capitalize}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+/* Professional Legal Footer */
+.site-footer{
+background:#111d35;
+color:white;
+padding:28px 22px;
+border-radius:16px;
+margin:25px 0 20px;
+text-align:center;
+line-height:2;
+}
+.site-footer .footer-brand{
+font-size:19px;
+font-weight:bold;
+letter-spacing:.4px;
+}
+.site-footer .footer-subtitle{
+color:#cbd5e1;
+font-size:13px;
+}
+.site-footer .footer-links{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px 22px;
+margin:15px 0;
+}
+.site-footer a{
+color:#ffffff;
+text-decoration:none;
+font-size:14px;
+}
+.site-footer a:hover{text-decoration:underline}
+.site-footer .footer-copy{
+font-size:12px;
+color:#cbd5e1;
+margin-top:12px;
+}
+
 @media(max-width:750px){
 .sidebar{transform:translateX(-100%)}
 .sidebar.open{transform:translateX(0)}
@@ -77,10 +117,11 @@ main{width:92%;margin:95px auto 25px}
 .grid{grid-template-columns:1fr}
 .welcome h2{font-size:26px}
 header h1{font-size:17px}
+.site-footer{padding:22px 14px}
+.site-footer .footer-links{gap:8px 15px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -89,7 +130,6 @@ header h1{font-size:17px}
 </header>
 
 <aside class="sidebar" id="sidebar">
-
 <div class="menu-heading">MAIN MENU</div>
 <a href="./dashboard.html" class="active">🏠 Dashboard</a>
 <a href="./profile.html">👤 My Profile</a>
@@ -100,10 +140,8 @@ header h1{font-size:17px}
 <a href="#history">📜 Activity History</a>
 <a href="./support.html">🎧 Help & Support</a>
 <a href="./settings.html">⚙️ Settings</a>
-
 <div class="menu-heading">ACCOUNT</div>
 <button class="logout" id="logoutBtn">🚪 Logout</button>
-
 </aside>
 
 <div class="overlay" id="overlay"></div>
@@ -183,13 +221,32 @@ functionality must be for lawful products or services.
 </p>
 </section>
 
+<!-- Professional Footer -->
+<footer class="site-footer">
+<div class="footer-brand">INDIA DIGITAL PLATFORM</div>
+<div class="footer-subtitle">Professional Digital Services</div>
+
+<div class="footer-links">
+<a href="./legal.html">Legal Information</a>
+<a href="./support.html">Contact Us</a>
+<a href="./privacy.html">Privacy Policy</a>
+<a href="./terms.html">Terms & Conditions</a>
+<a href="./refund.html">Refund Policy</a>
+</div>
+
+<div class="footer-copy">
+© 2026 India Digital Platform. All rights reserved.
+</div>
+</footer>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=30"></script>
+<script src="./supabase-config.js?v=31"></script>
 
 <script>
 (async function(){
+
 const client=window.supabaseClient;
 
 function el(id){
@@ -333,7 +390,9 @@ const history=el("referralHistory");
 history.replaceChildren();
 
 if(referrals.length===0){
+
 history.textContent="No referrals yet.";
+
 }else{
 
 referrals.forEach(r=>{
