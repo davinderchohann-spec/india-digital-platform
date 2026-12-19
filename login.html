@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login | India Digital Platform</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -33,26 +33,50 @@ button{
  border:0;border-radius:8px;font-size:16px;
  font-weight:bold;cursor:pointer
 }
+button:disabled{opacity:.6}
 .links{text-align:center;margin-top:20px}
 a{color:#24558b;text-decoration:none}
 .note{font-size:12px;line-height:1.6;margin-top:20px}
+#status{overflow-wrap:anywhere;line-height:1.5}
+.hidden{display:none}
 </style>
 </head>
+
 <body>
 <div class="card">
+
  <div class="logo">INDIA DIGITAL PLATFORM</div>
  <div class="flag">🇮🇳</div>
+
  <h2>Welcome Back</h2>
  <p>Login to your account</p>
 
  <form id="loginForm">
-  <label>Mobile Number</label>
-  <input type="tel" id="mobile"
-   placeholder="Enter 10-digit mobile number"
-   pattern="[6-9][0-9]{9}" maxlength="10" required>
+  <label for="email">Email Address</label>
+  <input type="email" id="email"
+   placeholder="Enter registered email address" required>
 
-  <button type="submit">Continue</button>
+  <button type="submit" id="sendButton">
+   Send Login OTP
+  </button>
  </form>
+
+ <div id="otpSection" class="hidden">
+  <label for="otp">Enter 8-Digit Email OTP</label>
+  <input type="text" id="otp"
+   inputmode="numeric" maxlength="8"
+   pattern="[0-9]{8}" placeholder="Enter 8-digit OTP">
+
+  <button type="button" id="verifyButton">
+   Verify & Login
+  </button>
+
+  <button type="button" id="resendButton">
+   Resend OTP
+  </button>
+ </div>
+
+ <p id="status" role="status"></p>
 
  <div class="links">
   <p>New user? <a href="register.html">Create Account</a></p>
@@ -60,22 +84,112 @@ a{color:#24558b;text-decoration:none}
  </div>
 
  <p class="note">
-  Demo login only. Real OTP verification and secure
-  account authentication are not connected yet.
-  Do not enter sensitive personal information.
+  Login requires email verification.
+  Never share your OTP with anyone.
  </p>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=5"></script>
+
 <script>
-document.getElementById("loginForm").addEventListener("submit",function(e){
- e.preventDefault();
- const mobile=document.getElementById("mobile").value;
- if(!/^[6-9][0-9]{9}$/.test(mobile)){
-  alert("Please enter a valid 10-digit mobile number.");
+const client = window.supabaseClient;
+
+const form = document.getElementById("loginForm");
+const otpSection = document.getElementById("otpSection");
+const statusBox = document.getElementById("status");
+const sendButton = document.getElementById("sendButton");
+const verifyButton = document.getElementById("verifyButton");
+const resendButton = document.getElementById("resendButton");
+
+let loginEmail = "";
+
+function showStatus(message){
+ statusBox.textContent = message;
+}
+
+async function sendLoginOtp(){
+ if(!client){
+  showStatus("Supabase connection failed. Check configuration.");
   return;
  }
- alert("Login demo only. OTP service is not connected yet.");
+
+ sendButton.disabled = true;
+ resendButton.disabled = true;
+ showStatus("Sending login OTP...");
+
+ try{
+  const {error} = await client.auth.signInWithOtp({
+   email: loginEmail,
+   options:{
+    shouldCreateUser:false
+   }
+  });
+
+  if(error) throw error;
+
+  form.classList.add("hidden");
+  otpSection.classList.remove("hidden");
+  showStatus("Login OTP sent. Check your email inbox and spam folder.");
+
+ }catch(error){
+  showStatus("Error: " + error.message);
+ }finally{
+  sendButton.disabled = false;
+  resendButton.disabled = false;
+ }
+}
+
+form.addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ loginEmail = document.getElementById("email").value.trim();
+
+ if(!loginEmail){
+  showStatus("Please enter your registered email.");
+  return;
+ }
+
+ await sendLoginOtp();
 });
+
+verifyButton.addEventListener("click",async function(){
+ const token = document.getElementById("otp").value.trim();
+
+ if(!/^[0-9]{8}$/.test(token)){
+  showStatus("Please enter the 8-digit OTP.");
+  return;
+ }
+
+ verifyButton.disabled = true;
+ showStatus("Verifying OTP...");
+
+ try{
+  const {data,error} = await client.auth.verifyOtp({
+   email:loginEmail,
+   token:token,
+   type:"email"
+  });
+
+  if(error) throw error;
+
+  if(!data.session){
+   throw new Error("Login session was not created.");
+  }
+
+  showStatus("Login successful! Redirecting...");
+
+  window.location.href = "dashboard.html";
+
+ }catch(error){
+  showStatus("Login error: " + error.message);
+ }finally{
+  verifyButton.disabled = false;
+ }
+});
+
+resendButton.addEventListener("click",sendLoginOtp);
 </script>
+
 </body>
 </html>
