@@ -1,11 +1,18 @@
+(function () {
+  const SUPABASE_URL = "https://ocjmxncpuxznhuqqddmjj.supabase.co";
 
-const SUPABASE_URL = "https://ocjmxncpuxznhuqqddmjj.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_Zk5mzuNVzHe0FATdPuT9Bw_DBM_UmFU";
 
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Zk5mzuNVzHe0FATdPuT9Bw_DBM_UmFU";
+  if (!window.supabase) {
+    console.error("Supabase library did not load.");
+    return;
+  }
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+  window.supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
 
-console.log("India Digital Platform: Supabase client initialized");
+  console.log("Supabase client initialized.");
+})();
