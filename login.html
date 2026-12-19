@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,15 +8,15 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#101d35,#244d78);
- min-height:100vh;display:flex;
- align-items:center;justify-content:center;padding:20px
+margin:0;font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#101d35,#244d78);
+min-height:100vh;display:flex;
+align-items:center;justify-content:center;padding:20px
 }
 .card{
- background:white;width:100%;max-width:420px;
- padding:30px;border-radius:18px;
- box-shadow:0 15px 40px #0004
+background:white;width:100%;max-width:420px;
+padding:30px;border-radius:18px;
+box-shadow:0 15px 40px #0004
 }
 .logo{text-align:center;font-size:22px;font-weight:bold;color:#172b4d}
 .flag{text-align:center;font-size:38px;margin:15px}
@@ -25,173 +24,265 @@ h2{text-align:center;color:#172b4d}
 p{text-align:center;color:#667085;font-size:14px}
 label{display:block;font-weight:bold;margin:18px 0 7px}
 input{
- width:100%;padding:14px;border:1px solid #ccd3df;
- border-radius:8px;font-size:16px
+width:100%;padding:14px;border:1px solid #ccd3df;
+border-radius:8px;font-size:16px
 }
 button{
- width:100%;padding:14px;margin-top:20px;
- background:#ff9933;color:#172b4d;
- border:0;border-radius:8px;font-size:16px;
- font-weight:bold;cursor:pointer
+width:100%;padding:14px;margin-top:18px;
+background:#ff9933;color:#172b4d;
+border:0;border-radius:8px;font-size:16px;
+font-weight:bold;cursor:pointer
 }
 button:disabled{opacity:.6}
+.secondary{background:#244d78;color:white}
 .links{text-align:center;margin-top:20px}
 a{color:#24558b;text-decoration:none}
 .note{font-size:12px;line-height:1.6;margin-top:20px}
 #status{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .hidden{display:none}
+.divider{text-align:center;margin:18px 0;color:#888}
 </style>
 </head>
 
 <body>
 <div class="card">
 
- <div class="logo">INDIA DIGITAL PLATFORM</div>
- <div class="flag">🇮🇳</div>
+<div class="logo">INDIA DIGITAL PLATFORM</div>
+<div class="flag">🇮🇳</div>
 
- <h2>Welcome Back</h2>
- <p>Login to your account</p>
+<h2>Welcome Back</h2>
+<p>Login to your account</p>
 
- <form id="loginForm">
-  <label for="email">Email Address</label>
-  <input type="email" id="email"
-   placeholder="Enter registered email address" required>
+<form id="passwordForm">
 
-  <button id="sendButton" type="submit">
-   Send Login OTP
-  </button>
- </form>
+<label for="email">Email Address</label>
+<input type="email" id="email"
+placeholder="Enter registered email" required>
 
- <div id="otpSection" class="hidden">
-  <label for="otp">Enter 8-Digit Email OTP</label>
-  <input type="text" id="otp"
-   inputmode="numeric" maxlength="8"
-   pattern="[0-9]{8}" placeholder="Enter 8-digit OTP">
+<label for="password">Password</label>
+<input type="password" id="password"
+placeholder="Enter your password" minlength="8" required>
 
-  <button id="verifyButton" type="button">
-   Verify & Login
-  </button>
+<button type="submit" id="passwordButton">
+Login with Password
+</button>
 
-  <button id="resendButton" type="button">
-   Resend OTP
-  </button>
- </div>
+</form>
 
- <p id="status" role="status"></p>
+<div class="divider">OR</div>
 
- <div class="links">
-  <p>New user? <a href="register.html">Create Account</a></p>
-  <a href="index.html">← Back to Home</a>
- </div>
+<button type="button" class="secondary" id="showOtpButton">
+Login with Email OTP
+</button>
 
- <p class="note">
-  Login securely using the email address registered with
-  India Digital Platform.
- </p>
+<div id="otpSection" class="hidden">
+
+<label for="otpEmail">Registered Email Address</label>
+<input type="email" id="otpEmail"
+placeholder="Enter registered email">
+
+<button type="button" id="sendButton">
+Send Login OTP
+</button>
+
+<div id="verifySection" class="hidden">
+
+<label for="otp">Enter 8-Digit Email OTP</label>
+<input type="text" id="otp"
+inputmode="numeric" maxlength="8"
+pattern="[0-9]{8}" placeholder="Enter 8-digit OTP">
+
+<button type="button" id="verifyButton">
+Verify & Login
+</button>
+
+<button type="button" class="secondary" id="resendButton">
+Resend OTP
+</button>
+
+</div>
+</div>
+
+<p id="status" role="status"></p>
+
+<div class="links">
+<p>New user? <a href="register.html">Create Account</a></p>
+<a href="index.html">← Back to Home</a>
+</div>
+
+<p class="note">
+Login securely using your registered email and password
+or email verification code.
+</p>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=6"></script>
+<script src="./supabase-config.js?v=13"></script>
 
 <script>
-const client = window.supabaseClient;
+const client=window.supabaseClient;
 
-const form = document.getElementById("loginForm");
-const otpSection = document.getElementById("otpSection");
-const statusBox = document.getElementById("status");
-const sendButton = document.getElementById("sendButton");
-const verifyButton = document.getElementById("verifyButton");
-const resendButton = document.getElementById("resendButton");
+const passwordForm=document.getElementById("passwordForm");
+const passwordButton=document.getElementById("passwordButton");
+const showOtpButton=document.getElementById("showOtpButton");
+const otpSection=document.getElementById("otpSection");
+const verifySection=document.getElementById("verifySection");
+const sendButton=document.getElementById("sendButton");
+const verifyButton=document.getElementById("verifyButton");
+const resendButton=document.getElementById("resendButton");
+const statusBox=document.getElementById("status");
 
-let loginEmail = "";
+let loginEmail="";
 
 function showStatus(message){
- statusBox.textContent = message;
+statusBox.textContent=message;
 }
 
+if(!client){
+showStatus("Supabase connection not available. Refresh the page.");
+passwordButton.disabled=true;
+showOtpButton.disabled=true;
+}
+
+// Password login
+passwordForm.addEventListener("submit",async function(event){
+
+event.preventDefault();
+
+if(!client)return;
+
+const email=document.getElementById("email").value.trim();
+const password=document.getElementById("password").value;
+
+passwordButton.disabled=true;
+showStatus("Checking login details...");
+
+try{
+
+const {data,error}=await client.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if(error)throw error;
+
+if(!data.session){
+throw new Error("Login session was not created.");
+}
+
+showStatus("Login successful! Opening dashboard...");
+window.location.replace("./dashboard.html");
+
+}catch(error){
+
+showStatus("Login error: "+error.message);
+
+}finally{
+
+passwordButton.disabled=false;
+
+}
+
+});
+
+// Show OTP login
+showOtpButton.addEventListener("click",function(){
+
+otpSection.classList.toggle("hidden");
+
+showStatus("");
+
+});
+
+// Send OTP
 async function sendOtp(){
- if(!client){
-  showStatus("Supabase connection not available.");
-  return;
- }
 
- sendButton.disabled = true;
- resendButton.disabled = true;
- showStatus("Sending login OTP...");
+if(!client)return;
 
- try{
-  const {error} = await client.auth.signInWithOtp({
-   email:loginEmail,
-   options:{
-    shouldCreateUser:false
-   }
-  });
+loginEmail=document.getElementById("otpEmail").value.trim();
 
-  if(error) throw error;
-
-  form.classList.add("hidden");
-  otpSection.classList.remove("hidden");
-  showStatus("Login OTP sent. Check your email inbox and spam folder.");
-
- }catch(error){
-  showStatus("Error: " + error.message);
- }finally{
-  sendButton.disabled = false;
-  resendButton.disabled = false;
- }
+if(!loginEmail){
+showStatus("Please enter your registered email.");
+return;
 }
 
-form.addEventListener("submit",async function(event){
- event.preventDefault();
+sendButton.disabled=true;
+resendButton.disabled=true;
+showStatus("Sending login OTP...");
 
- loginEmail = document.getElementById("email").value.trim();
+try{
 
- if(!loginEmail){
-  showStatus("Please enter your registered email.");
-  return;
- }
-
- await sendOtp();
+const {error}=await client.auth.signInWithOtp({
+email:loginEmail,
+options:{
+shouldCreateUser:false
+}
 });
 
-verifyButton.addEventListener("click",async function(){
- const token = document.getElementById("otp").value.trim();
+if(error)throw error;
 
- if(!/^[0-9]{8}$/.test(token)){
-  showStatus("Please enter the 8-digit OTP.");
-  return;
- }
+verifySection.classList.remove("hidden");
+showStatus("OTP sent. Check your email inbox and spam folder.");
 
- verifyButton.disabled = true;
- showStatus("Verifying OTP...");
+}catch(error){
 
- try{
-  const {data,error} = await client.auth.verifyOtp({
-   email:loginEmail,
-   token:token,
-   type:"email"
-  });
+showStatus("OTP Error: "+error.message);
 
-  if(error) throw error;
+}finally{
 
-  if(!data.session){
-   throw new Error("Login session was not created.");
-  }
+sendButton.disabled=false;
+resendButton.disabled=false;
 
-  showStatus("Login successful! Opening dashboard...");
+}
 
-  window.location.replace("dashboard.html");
+}
 
- }catch(error){
-  showStatus("Login error: " + error.message);
- }finally{
-  verifyButton.disabled = false;
- }
-});
-
+sendButton.addEventListener("click",sendOtp);
 resendButton.addEventListener("click",sendOtp);
-</script>
 
+// Verify OTP
+verifyButton.addEventListener("click",async function(){
+
+const token=document.getElementById("otp").value.trim();
+
+if(!/^[0-9]{8}$/.test(token)){
+showStatus("Please enter the 8-digit OTP.");
+return;
+}
+
+verifyButton.disabled=true;
+showStatus("Verifying OTP...");
+
+try{
+
+const {data,error}=await client.auth.verifyOtp({
+email:loginEmail,
+token:token,
+type:"email"
+});
+
+if(error)throw error;
+
+if(!data.session){
+throw new Error("Login session was not created.");
+}
+
+showStatus("Login successful! Opening dashboard...");
+window.location.replace("./dashboard.html");
+
+}catch(error){
+
+showStatus("Login error: "+error.message);
+
+}finally{
+
+verifyButton.disabled=false;
+
+}
+
+});
+
+</script>
 </body>
 </html>
