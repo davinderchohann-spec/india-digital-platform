@@ -1,45 +1,61 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Dashboard | India Digital Platform</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=30"></script>
+<script src="./supabase-config.js?v=32"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f4f9;color:#17243b;font-family:Arial,sans-serif}
-header{background:#142c50;color:white;padding:20px}
+body{margin:0;background:#f1f5fa;color:#17243b;font-family:Arial,sans-serif}
+header{background:#142e53;color:white;padding:22px}
 header h2{margin:0}
-main{max-width:1100px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:13px;margin-bottom:18px;box-shadow:0 3px 15px #0000000a}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
-.stat{font-size:28px;font-weight:bold;margin-top:12px;color:#174e87}
-button{border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:4px}
-.refresh{background:#174e87;color:white}
-.approve{background:#d9f6e5;color:#126b38}
-.reject{background:#ffe1e1;color:#a32626}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:12px;border-bottom:1px solid #e6eaf0;text-align:left;font-size:14px}
-th{background:#f5f7fb}
-.table-wrap{overflow-x:auto}
-small{color:#65748b}
-#message{margin:12px 0;font-weight:bold;overflow-wrap:anywhere}
+main{max-width:1150px;margin:auto;padding:20px}
+.card{background:white;padding:20px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 15px #0000000a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin-bottom:20px}
+.stat{font-size:30px;font-weight:bold;color:#24558b;margin-top:10px}
+small{color:#718096}
+button{border:0;border-radius:7px;padding:11px 15px;cursor:pointer;background:#24558b;color:white;font-weight:bold}
+button:disabled{opacity:.5}
+.logout{background:#fce5e5;color:#9c3030}
+input{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:8px;font-size:15px;margin:10px 0}
+.tablebox{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:750px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0;font-size:14px}
+th{background:#f5f7fb;color:#526078}
+.badge{padding:5px 9px;border-radius:20px;background:#e8f5e9;color:#24753c;display:inline-block}
+.pending{background:#fff2d5;color:#855c00}
+.rejected{background:#fde8e8;color:#a22c2c}
+.message{padding:12px;border-radius:8px;margin:12px 0;background:#eaf2ff;line-height:1.5}
+.error{background:#fde8e8;color:#9c2525}
+a{color:#24558b}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{padding:8px 10px}
+footer{text-align:center;padding:25px;color:#718096}
 </style>
 </head>
+
 <body>
+
 <header>
-<h2>🇮🇳 India Digital Platform</h2>
-<p>Admin Dashboard</p>
+<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
+<p>Secure Admin Dashboard</p>
 </header>
 
 <main>
+
 <div class="card">
-<strong>Admin Account:</strong>
-<p id="adminEmail">Checking...</p>
-<p id="message">Verifying access...</p>
-<button class="refresh" id="refreshBtn" disabled>Refresh Data</button>
-<button class="reject" id="logoutBtn">Logout</button>
+<h3>Admin Account</h3>
+<p id="adminEmail">Checking login...</p>
+<p id="mainMessage" class="message">Connecting to database...</p>
+<div class="actions">
+<button onclick="refreshDashboard()">Refresh Data</button>
+<button class="logout" onclick="logout()">Logout</button>
+</div>
 </div>
 
 <div class="grid">
@@ -63,257 +79,337 @@ small{color:#65748b}
 
 <div class="card">
 <h3>Registered Users</h3>
-<div class="table-wrap">
+<p><small>Search by name, email, mobile number or referral code.</small></p>
+<input id="userSearch" type="search" placeholder="Search users...">
+<div class="tablebox">
 <table>
-<thead><tr>
-<th>Name</th><th>Referral Code</th><th>Registration Date</th>
-</tr></thead>
-<tbody id="userRows"><tr><td colspan="3">Loading...</td></tr></tbody>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Mobile</th>
+<th>Referral Code</th>
+<th>Registration Date</th>
+<th>Email Status</th>
+</tr>
+</thead>
+<tbody id="usersTable">
+<tr><td colspan="6">Loading users...</td></tr>
+</tbody>
 </table>
 </div>
 </div>
 
 <div class="card">
 <h3>Referral Records</h3>
-<div class="table-wrap">
+<div class="tablebox">
 <table>
-<thead><tr>
-<th>Referrer ID</th><th>New User ID</th><th>Status</th><th>Date</th>
-</tr></thead>
-<tbody id="referralRows"><tr><td colspan="4">Loading...</td></tr></tbody>
+<thead>
+<tr>
+<th>Referrer ID</th>
+<th>New User ID</th>
+<th>Status</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody id="referralsTable">
+<tr><td colspan="4">Loading referrals...</td></tr>
+</tbody>
 </table>
 </div>
 </div>
 
 <div class="card">
 <h3>Payment Records</h3>
-<p><small>केवल वैध सामान या सेवाओं के भुगतान रिकॉर्ड की समीक्षा करें।</small></p>
-<div class="table-wrap">
+<p><small>Review records for legitimate product or service purchases only.</small></p>
+<div class="tablebox">
 <table>
-<thead><tr>
-<th>Amount</th><th>Reference</th><th>Date</th>
-<th>Status</th><th>Receipt</th><th>Action</th>
-</tr></thead>
-<tbody id="paymentRows"><tr><td colspan="6">Loading...</td></tr></tbody>
+<thead>
+<tr>
+<th>Amount</th>
+<th>Reference</th>
+<th>Date</th>
+<th>Status</th>
+<th>Receipt</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="paymentsTable">
+<tr><td colspan="6">Loading payment records...</td></tr>
+</tbody>
 </table>
 </div>
 </div>
 
 <div class="card">
-<strong>Important:</strong>
-<p><small>This panel is for legitimate product and service payment records only. Approval does not create an investment balance, returns, or referral rewards.</small></p>
+<strong>Important</strong>
+<p>Admin tools are for managing legitimate product and service records only. Approval does not create investment balances, returns or referral rewards.</p>
 </div>
+
 </main>
 
+<footer>© 2026 India Digital Platform</footer>
+
 <script>
-(async function(){
-const client=window.supabaseClient;
-const $=id=>document.getElementById(id);
-const message=$("message");
+const client = window.supabaseClient;
+let currentUsers = [];
 
-function showError(error){
-message.textContent="Error: "+(error.message||String(error));
+function el(id){
+  return document.getElementById(id);
 }
 
-if(!client){
-message.textContent="Supabase connection failed.";
-return;
+function safeText(value){
+  return value == null || value === "" ? "—" : String(value);
 }
 
-const {data:{session},error:sessionError}=await client.auth.getSession();
-
-if(sessionError||!session){
-location.href="./login.html";
-return;
+function makeCell(row,value){
+  const td=document.createElement("td");
+  td.textContent=safeText(value);
+  row.appendChild(td);
+  return td;
 }
 
-$("adminEmail").textContent=session.user.email||"Admin";
-
-const {data:isAdmin,error:adminError}=await client.rpc("is_admin");
-
-if(adminError||isAdmin!==true){
-document.body.innerHTML=
-"<main><div class='card'><h2>Access Denied</h2><p>This account is not authorized.</p><a href='./dashboard.html'>Back to Dashboard</a></div></main>";
-return;
+function dateText(value){
+  if(!value) return "—";
+  const d=new Date(value);
+  return isNaN(d) ? "—" : d.toLocaleString("en-IN");
 }
 
-message.textContent="Admin verification successful.";
-$("refreshBtn").disabled=false;
-
-$("logoutBtn").onclick=async()=>{
-await client.auth.signOut();
-location.href="./login.html";
-};
-
-function addCell(row,value){
-const td=document.createElement("td");
-td.textContent=value==null?"—":String(value);
-row.appendChild(td);
-return td;
+function showMessage(message,isError=false){
+  el("mainMessage").textContent=message;
+  el("mainMessage").className=isError?"message error":"message";
 }
 
-async function loadData(){
-message.textContent="Loading dashboard data...";
-$("refreshBtn").disabled=true;
+async function checkAdmin(){
+  if(!client) throw new Error("Supabase connection not available.");
 
-try{
-const [usersResult,refResult,payResult]=await Promise.all([
-client.from("profiles")
-.select("id,full_name,referral_code,created_at")
-.order("created_at",{ascending:false}),
-client.from("referrals")
-.select("id,referrer_id,referred_user_id,status,created_at")
-.order("created_at",{ascending:false}),
-client.from("payment_records")
-.select("id,amount,transaction_reference,payment_date,receipt_path,status,user_id,created_at")
-.order("created_at",{ascending:false})
-]);
+  const {data:{session},error}=await client.auth.getSession();
 
-if(usersResult.error)throw usersResult.error;
-if(refResult.error)throw refResult.error;
-if(payResult.error)throw payResult.error;
+  if(error || !session){
+    location.href="./login.html";
+    throw new Error("Please login first.");
+  }
 
-const users=usersResult.data||[];
-const refs=refResult.data||[];
-const payments=payResult.data||[];
+  el("adminEmail").textContent=session.user.email || "Admin";
+  return session;
+}
 
-$("totalUsers").textContent=users.length;
-$("totalReferrals").textContent=refs.length;
-$("verifiedReferrals").textContent=
-refs.filter(r=>r.status==="verified").length;
-$("totalPayments").textContent=payments.length;
+async function loadUsers(){
+  const search=el("userSearch").value.trim();
 
-// Users
-const userRows=$("userRows");
-userRows.replaceChildren();
+  const {data,error}=await client.functions.invoke("admin-users",{
+    body:{search:search,page:1}
+  });
 
-if(!users.length){
-const tr=document.createElement("tr");
-addCell(tr,"No registered profiles");
-tr.children[0].colSpan=3;
-userRows.appendChild(tr);
-}else{
-users.forEach(u=>{
-const tr=document.createElement("tr");
-addCell(tr,u.full_name);
-addCell(tr,u.referral_code);
-addCell(tr,u.created_at?new Date(u.created_at).toLocaleDateString():"—");
-userRows.appendChild(tr);
+  if(error) throw new Error("User list: "+error.message);
+  if(data?.error) throw new Error(data.error);
+
+  currentUsers=data.users || [];
+  const tbody=el("usersTable");
+  tbody.replaceChildren();
+
+  if(!currentUsers.length){
+    const tr=document.createElement("tr");
+    makeCell(tr,"No users found");
+    tbody.appendChild(tr);
+    return;
+  }
+
+  currentUsers.forEach(user=>{
+    const tr=document.createElement("tr");
+    makeCell(tr,user.name);
+    makeCell(tr,user.email);
+    makeCell(tr,user.mobile);
+    makeCell(tr,user.referral_code);
+    makeCell(tr,dateText(user.created_at));
+
+    const status=makeCell(tr,"");
+    const badge=document.createElement("span");
+    badge.className="badge";
+    badge.textContent=user.email_verified?"Verified":"Not Verified";
+    if(!user.email_verified) badge.classList.add("pending");
+    status.appendChild(badge);
+
+    tbody.appendChild(tr);
+  });
+}
+
+async function loadStats(){
+  const [
+    profilesResult,
+    referralsResult,
+    paymentsResult
+  ]=await Promise.all([
+    client.from("profiles").select("id",{count:"exact",head:true}),
+    client.from("referrals").select("id,status"),
+    client.from("payment_records").select("id",{count:"exact",head:true})
+  ]);
+
+  if(profilesResult.error) throw profilesResult.error;
+  if(referralsResult.error) throw referralsResult.error;
+  if(paymentsResult.error) throw paymentsResult.error;
+
+  el("totalUsers").textContent=profilesResult.count ?? 0;
+  el("totalReferrals").textContent=referralsResult.data.length;
+  el("verifiedReferrals").textContent=
+    referralsResult.data.filter(x=>x.status==="verified").length;
+  el("totalPayments").textContent=paymentsResult.count ?? 0;
+
+  const tbody=el("referralsTable");
+  tbody.replaceChildren();
+
+  if(!referralsResult.data.length){
+    const tr=document.createElement("tr");
+    makeCell(tr,"No referral records");
+    tbody.appendChild(tr);
+  }else{
+    referralsResult.data.forEach(item=>{
+      const tr=document.createElement("tr");
+      makeCell(tr,item.referrer_id);
+      makeCell(tr,item.referred_user_id);
+      makeCell(tr,item.status);
+      makeCell(tr,dateText(item.created_at));
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+async function loadPayments(){
+  const {data,error}=await client
+    .from("payment_records")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error) throw error;
+
+  const tbody=el("paymentsTable");
+  tbody.replaceChildren();
+
+  if(!data.length){
+    const tr=document.createElement("tr");
+    makeCell(tr,"No payment records");
+    tbody.appendChild(tr);
+    return;
+  }
+
+  data.forEach(item=>{
+    const tr=document.createElement("tr");
+    makeCell(tr,"₹"+Number(item.amount).toFixed(2));
+    makeCell(tr,item.transaction_reference);
+    makeCell(tr,item.payment_date);
+    const statusCell=makeCell(tr,"");
+    const badge=document.createElement("span");
+    badge.className="badge";
+    badge.textContent=item.status;
+    if(item.status==="pending") badge.classList.add("pending");
+    if(item.status==="rejected") badge.classList.add("rejected");
+    statusCell.appendChild(badge);
+
+    const receiptCell=makeCell(tr,"");
+    if(item.receipt_path){
+      const link=document.createElement("a");
+      link.href="#";
+      link.textContent="View Receipt";
+      link.addEventListener("click",async event=>{
+        event.preventDefault();
+        const {data:signed,error:signedError}=await client.storage
+          .from("payment-receipts")
+          .createSignedUrl(item.receipt_path,60);
+
+        if(signedError){
+          alert("Unable to open receipt: "+signedError.message);
+          return;
+        }
+        window.open(signed.signedUrl,"_blank","noopener");
+      });
+      receiptCell.appendChild(link);
+    }else{
+      receiptCell.textContent="No receipt";
+    }
+
+    const actionCell=makeCell(tr,"");
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    if(item.status==="pending"){
+      const approve=document.createElement("button");
+      approve.textContent="Approve";
+      approve.addEventListener("click",()=>updatePayment(item.id,"approved"));
+
+      const reject=document.createElement("button");
+      reject.textContent="Reject";
+      reject.style.background="#a83232";
+      reject.addEventListener("click",()=>updatePayment(item.id,"rejected"));
+
+      actions.append(approve,reject);
+    }else{
+      actions.textContent="Reviewed";
+    }
+
+    actionCell.appendChild(actions);
+    tbody.appendChild(tr);
+  });
+}
+
+async function updatePayment(id,status){
+  const confirmText=status==="approved"
+    ?"Confirm this legitimate product/service payment record?"
+    :"Reject this payment record?";
+
+  if(!confirm(confirmText)) return;
+
+  const {error}=await client
+    .from("payment_records")
+    .update({status})
+    .eq("id",id);
+
+  if(error){
+    alert("Update failed: "+error.message);
+    return;
+  }
+
+  alert("Payment record status updated.");
+  await loadPayments();
+}
+
+async function refreshDashboard(){
+  try{
+    showMessage("Refreshing dashboard...");
+    await checkAdmin();
+    await Promise.all([loadUsers(),loadStats(),loadPayments()]);
+    showMessage("Dashboard data loaded successfully.");
+  }catch(error){
+    showMessage(error.message || "Unable to load dashboard.",true);
+  }
+}
+
+async function logout(){
+  if(!client) return;
+  await client.auth.signOut();
+  location.href="./login.html";
+}
+
+let searchTimer;
+el("userSearch").addEventListener("input",()=>{
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(async()=>{
+    try{
+      await loadUsers();
+    }catch(error){
+      showMessage(error.message,true);
+    }
+  },400);
 });
-}
 
-// Referrals
-const referralRows=$("referralRows");
-referralRows.replaceChildren();
-
-if(!refs.length){
-const tr=document.createElement("tr");
-addCell(tr,"No referral records");
-tr.children[0].colSpan=4;
-referralRows.appendChild(tr);
-}else{
-refs.forEach(r=>{
-const tr=document.createElement("tr");
-addCell(tr,r.referrer_id);
-addCell(tr,r.referred_user_id);
-addCell(tr,r.status);
-addCell(tr,r.created_at?new Date(r.created_at).toLocaleDateString():"—");
-referralRows.appendChild(tr);
-});
-}
-
-// Payments
-const paymentRows=$("paymentRows");
-paymentRows.replaceChildren();
-
-if(!payments.length){
-const tr=document.createElement("tr");
-addCell(tr,"No payment records");
-tr.children[0].colSpan=6;
-paymentRows.appendChild(tr);
-}else{
-for(const p of payments){
-const tr=document.createElement("tr");
-addCell(tr,"₹"+Number(p.amount).toFixed(2));
-addCell(tr,p.transaction_reference);
-addCell(tr,p.payment_date);
-addCell(tr,p.status);
-
-const receiptCell=addCell(tr,"");
-if(p.receipt_path){
-const {data:signed,error}=await client.storage
-.from("payment-receipts")
-.createSignedUrl(p.receipt_path,60);
-
-if(!error&&signed?.signedUrl){
-const link=document.createElement("a");
-link.href=signed.signedUrl;
-link.target="_blank";
-link.rel="noopener noreferrer";
-link.textContent="View Receipt";
-receiptCell.appendChild(link);
-}else{
-receiptCell.textContent="Unavailable";
-}
-}else{
-receiptCell.textContent="No receipt";
-}
-
-const actionCell=addCell(tr,"");
-if(p.status==="pending"){
-const approve=document.createElement("button");
-approve.className="approve";
-approve.textContent="Approve";
-approve.onclick=()=>updateStatus(p.id,"approved");
-
-const reject=document.createElement("button");
-reject.className="reject";
-reject.textContent="Reject";
-reject.onclick=()=>updateStatus(p.id,"rejected");
-
-actionCell.append(approve,reject);
-}else{
-actionCell.textContent="Reviewed";
-}
-}
-}
-
-message.textContent="Dashboard data loaded successfully.";
-
-}catch(error){
-showError(error);
-}finally{
-$("refreshBtn").disabled=false;
-}
-}
-
-async function updateStatus(id,status){
-if(!confirm("Set this payment record to "+status+"?"))return;
-
-const {data,error}=await client
-.from("payment_records")
-.update({status})
-.eq("id",id)
-.eq("status","pending")
-.select("id");
-
-if(error){
-showError(error);
-return;
-}
-
-if(!data||data.length===0){
-message.textContent="No record updated. Check admin database permissions.";
-return;
-}
-
-message.textContent="Payment record status updated.";
-await loadData();
-}
-
-$("refreshBtn").onclick=loadData;
-await loadData();
+(async()=>{
+  try{
+    await checkAdmin();
+    await refreshDashboard();
+  }catch(error){
+    showMessage(error.message || "Login required.",true);
+  }
 })();
 </script>
+
 </body>
 </html>
