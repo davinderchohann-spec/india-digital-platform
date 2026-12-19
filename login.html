@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,7 +38,7 @@ button:disabled{opacity:.6}
 .links{text-align:center;margin-top:20px}
 a{color:#24558b;text-decoration:none}
 .note{font-size:12px;line-height:1.6;margin-top:20px}
-#status{overflow-wrap:anywhere;line-height:1.5}
+#status{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .hidden{display:none}
 </style>
 </head>
@@ -56,7 +57,7 @@ a{color:#24558b;text-decoration:none}
   <input type="email" id="email"
    placeholder="Enter registered email address" required>
 
-  <button type="submit" id="sendButton">
+  <button id="sendButton" type="submit">
    Send Login OTP
   </button>
  </form>
@@ -67,11 +68,11 @@ a{color:#24558b;text-decoration:none}
    inputmode="numeric" maxlength="8"
    pattern="[0-9]{8}" placeholder="Enter 8-digit OTP">
 
-  <button type="button" id="verifyButton">
+  <button id="verifyButton" type="button">
    Verify & Login
   </button>
 
-  <button type="button" id="resendButton">
+  <button id="resendButton" type="button">
    Resend OTP
   </button>
  </div>
@@ -84,13 +85,14 @@ a{color:#24558b;text-decoration:none}
  </div>
 
  <p class="note">
-  Login requires email verification.
-  Never share your OTP with anyone.
+  Login securely using the email address registered with
+  India Digital Platform.
  </p>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=5"></script>
+<script src="./supabase-config.js?v=6"></script>
 
 <script>
 const client = window.supabaseClient;
@@ -108,9 +110,9 @@ function showStatus(message){
  statusBox.textContent = message;
 }
 
-async function sendLoginOtp(){
+async function sendOtp(){
  if(!client){
-  showStatus("Supabase connection failed. Check configuration.");
+  showStatus("Supabase connection not available.");
   return;
  }
 
@@ -120,7 +122,7 @@ async function sendLoginOtp(){
 
  try{
   const {error} = await client.auth.signInWithOtp({
-   email: loginEmail,
+   email:loginEmail,
    options:{
     shouldCreateUser:false
    }
@@ -140,8 +142,8 @@ async function sendLoginOtp(){
  }
 }
 
-form.addEventListener("submit",async function(e){
- e.preventDefault();
+form.addEventListener("submit",async function(event){
+ event.preventDefault();
 
  loginEmail = document.getElementById("email").value.trim();
 
@@ -150,7 +152,7 @@ form.addEventListener("submit",async function(e){
   return;
  }
 
- await sendLoginOtp();
+ await sendOtp();
 });
 
 verifyButton.addEventListener("click",async function(){
@@ -177,9 +179,9 @@ verifyButton.addEventListener("click",async function(){
    throw new Error("Login session was not created.");
   }
 
-  showStatus("Login successful! Redirecting...");
+  showStatus("Login successful! Opening dashboard...");
 
-  window.location.href = "dashboard.html";
+  window.location.replace("dashboard.html");
 
  }catch(error){
   showStatus("Login error: " + error.message);
@@ -188,7 +190,7 @@ verifyButton.addEventListener("click",async function(){
  }
 });
 
-resendButton.addEventListener("click",sendLoginOtp);
+resendButton.addEventListener("click",sendOtp);
 </script>
 
 </body>
