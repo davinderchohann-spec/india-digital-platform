@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>India Digital Platform - Dashboard</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
@@ -25,10 +27,8 @@ main{width:92%;max-width:950px;margin:30px auto}
 .notice{font-size:14px;line-height:1.6;color:#687386;margin-top:12px}
 #message{margin-top:15px;color:#187a42;font-weight:bold}
 .history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.6}
-.history-item:last-child{border-bottom:0}
 .status{font-weight:bold;text-transform:capitalize}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.grid .card{margin-bottom:22px}
 @media(max-width:600px){
 .welcome h2{font-size:29px}
 .welcome{padding:32px 23px}
@@ -37,6 +37,7 @@ main{width:92%;max-width:950px;margin:30px auto}
 }
 </style>
 </head>
+
 <body>
 <header>
 <h1>🇮🇳 INDIA DIGITAL PLATFORM</h1>
@@ -80,15 +81,15 @@ main{width:92%;max-width:950px;margin:30px auto}
 <div class="grid">
 <section class="card">
 <h3>Total Referrals</h3>
-<div class="value" id="totalReferrals">—</div>
+<div class="value" id="totalReferrals">Loading...</div>
 </section>
 <section class="card">
 <h3>Pending Referrals</h3>
-<div class="value" id="pendingReferrals">—</div>
+<div class="value" id="pendingReferrals">Loading...</div>
 </section>
 <section class="card">
 <h3>Verified Referrals</h3>
-<div class="value" id="verifiedReferrals">—</div>
+<div class="value" id="verifiedReferrals">Loading...</div>
 </section>
 </div>
 
@@ -115,21 +116,33 @@ functionality must be for lawful products or services.
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=9"></script>
+<script src="./supabase-config.js?v=12"></script>
+
 <script>
 (async function(){
+
 const client=window.supabaseClient;
 
-function el(id){return document.getElementById(id)}
-function message(text){el("message").textContent=text}
+function el(id){
+return document.getElementById(id);
+}
+
+function showMessage(text){
+el("message").textContent=text;
+}
 
 if(!client){
-alert("Connection error. Please refresh the page.");
+alert("Supabase connection failed. Please refresh.");
 return;
 }
 
+try{
+
 const {data,error}=await client.auth.getSession();
-if(error||!data.session){
+
+if(error) throw error;
+
+if(!data.session){
 window.location.href="./login.html";
 return;
 }
@@ -140,11 +153,8 @@ const metadata=user.user_metadata||{};
 el("userName").textContent=metadata.full_name||"Registered User";
 el("userEmail").textContent=user.email||"Not available";
 el("userMobile").textContent=metadata.mobile||"Not provided";
-el("accountStatus").textContent=user.email_confirmed_at?"Email Verified":"Email Not Verified";
-
-const fallbackCode="IDP"+user.id.replace(/-/g,"").slice(0,8).toUpperCase();
-
-let referralCode=fallbackCode;
+el("accountStatus").textContent=
+user.email_confirmed_at?"Email Verified":"Email Not Verified";
 
 const profileResult=await client
 .from("profiles")
@@ -152,9 +162,14 @@ const profileResult=await client
 .eq("id",user.id)
 .maybeSingle();
 
-if(profileResult.data && profileResult.data.referral_code){
-referralCode=profileResult.data.referral_code;
+if(profileResult.error){
+console.error("Profile Error:",profileResult.error);
+throw profileResult.error;
 }
+
+const referralCode=
+profileResult.data?.referral_code ||
+("IDP"+user.id.replace(/-/g,"").slice(0,8).toUpperCase());
 
 el("referralCode").textContent=referralCode;
 
@@ -168,22 +183,30 @@ el("referralLink").textContent=referralLink;
 async function copyText(value){
 try{
 await navigator.clipboard.writeText(value);
-message("Copied successfully!");
+showMessage("Copied successfully!");
 }catch(e){
-message("Please select and copy the text manually.");
+showMessage("Please copy the text manually.");
 }
 }
 
-el("copyCodeBtn").addEventListener("click",()=>copyText(referralCode));
-el("copyLinkBtn").addEventListener("click",()=>copyText(referralLink));
+el("copyCodeBtn").addEventListener("click",()=>{
+copyText(referralCode);
+});
+
+el("copyLinkBtn").addEventListener("click",()=>{
+copyText(referralLink);
+});
 
 el("logoutBtn").addEventListener("click",async()=>{
 const {error}=await client.auth.signOut();
-if(error){alert("Logout failed. Please try again.");return;}
+if(error){
+alert("Logout failed: "+error.message);
+return;
+}
 window.location.href="./login.html";
 });
 
-// Fetch referrals belonging to this authenticated user.
+// Fetch referral records
 const result=await client
 .from("referrals")
 .select("id,status,created_at",{count:"exact"})
@@ -191,16 +214,32 @@ const result=await client
 .order("created_at",{ascending:false});
 
 if(result.error){
-el("totalReferrals").textContent="Unavailable";
-el("pendingReferrals").textContent="Unavailable";
-el("verifiedReferrals").textContent="Unavailable";
-el("referralHistory").textContent="Referral records could not be loaded. Please check database permissions.";
-}else{
-const referrals=result.data||[];
-const pending=referrals.filter(r=>r.status==="pending").length;
-const verified=referrals.filter(r=>r.status==="verified").length;
 
-el("totalReferrals").textContent=String(result.count??referrals.length);
+console.error("Referral Error:",result.error);
+
+el("totalReferrals").textContent="Error";
+el("pendingReferrals").textContent="Error";
+el("verifiedReferrals").textContent="Error";
+
+el("referralHistory").textContent=
+"Referral Error: "+result.error.message+
+" | Code: "+(result.error.code||"Not available");
+
+}else{
+
+const referrals=result.data||[];
+
+const pending=referrals.filter(
+r=>r.status==="pending"
+).length;
+
+const verified=referrals.filter(
+r=>r.status==="verified"
+).length;
+
+el("totalReferrals").textContent=
+String(result.count??referrals.length);
+
 el("pendingReferrals").textContent=String(pending);
 el("verifiedReferrals").textContent=String(verified);
 
@@ -210,7 +249,9 @@ history.replaceChildren();
 if(referrals.length===0){
 history.textContent="No referrals yet.";
 }else{
+
 referrals.forEach(r=>{
+
 const item=document.createElement("div");
 item.className="history-item";
 
@@ -226,10 +267,27 @@ date.textContent=r.created_at
 
 item.append("Referral status: ",status,date);
 history.appendChild(item);
+
 });
+
 }
 }
+
+}catch(error){
+
+console.error("Dashboard Error:",error);
+
+el("referralHistory").textContent=
+"Dashboard Error: "+(error.message||"Unknown error");
+
+el("totalReferrals").textContent="Error";
+el("pendingReferrals").textContent="Error";
+el("verifiedReferrals").textContent="Error";
+
+}
+
 })();
 </script>
+
 </body>
 </html>
