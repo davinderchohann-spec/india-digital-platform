@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f0f3fa;color:#17213a}
+.container{max-width:600px;margin:35px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 5px 20px #0000000d}
+h2{color:#1d4778}
+.back{display:inline-block;margin-bottom:22px;color:#1d4778;text-decoration:none;font-weight:bold}
+.section{padding:20px 0;border-bottom:1px solid #e8edf3}
+label{display:block;font-weight:bold;margin:15px 0 8px}
+input{width:100%;padding:13px;border:1px solid #ccd4df;border-radius:8px;font-size:15px}
+button{background:#1d4778;color:white;border:0;padding:13px 20px;border-radius:8px;font-size:15px;cursor:pointer;margin-top:12px}
+.logout{background:#b83232}
+.note{font-size:13px;color:#687386;line-height:1.5}
+#message{font-weight:bold;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="./dashboard.html">← Back to Dashboard</a>
+<h2>⚙️ Account Settings</h2>
+
+<div class="section">
+<h3>Account Information</h3>
+<p id="email">Loading email...</p>
+<p class="note">Your registered email address cannot be changed here.</p>
+</div>
+
+<div class="section">
+<h3>Change Password</h3>
+<label>New Password</label>
+<input id="password" type="password" minlength="8" placeholder="Enter new password">
+<label>Confirm New Password</label>
+<input id="confirmPassword" type="password" minlength="8" placeholder="Confirm new password">
+<button id="changePassword">Update Password</button>
+<p id="message"></p>
+<p class="note">Use at least 8 characters. Never share your password or OTP.</p>
+</div>
+
+<div class="section">
+<h3>Logout</h3>
+<p class="note">Sign out from your account on this device.</p>
+<button class="logout" id="logoutBtn">Logout</button>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=24"></script>
+<script>
+(async function(){
+const client=window.supabaseClient;
+const message=document.getElementById("message");
+
+if(!client){
+message.style.color="red";
+message.textContent="Supabase connection failed.";
+return;
+}
+
+const {data,error}=await client.auth.getSession();
+if(error||!data.session){
+window.location.href="./login.html";
+return;
+}
+
+document.getElementById("email").textContent=
+"Registered Email: "+(data.session.user.email||"Not available");
+
+document.getElementById("changePassword").addEventListener("click",async()=>{
+const password=document.getElementById("password").value;
+const confirm=document.getElementById("confirmPassword").value;
+
+if(password.length<8){
+message.style.color="red";
+message.textContent="Password must be at least 8 characters.";
+return;
+}
+
+if(password!==confirm){
+message.style.color="red";
+message.textContent="Passwords do not match.";
+return;
+}
+
+const button=document.getElementById("changePassword");
+button.disabled=true;
+button.textContent="Updating...";
+
+const {error}=await client.auth.updateUser({password});
+
+button.disabled=false;
+button.textContent="Update Password";
+
+if(error){
+message.style.color="red";
+message.textContent="Password update failed: "+error.message;
+}else{
+message.style.color="#187a42";
+message.textContent="Password updated successfully!";
+document.getElementById("password").value="";
+document.getElementById("confirmPassword").value="";
+}
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+const {error}=await client.auth.signOut();
+if(error){
+alert("Logout failed: "+error.message);
+return;
+}
+window.location.href="./login.html";
+});
+})();
+</script>
+</body>
+</html>
