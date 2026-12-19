@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications - India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f0f3fa;color:#17213a}
+.container{max-width:700px;margin:35px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 5px 20px #0000000d}
+h2{color:#1d4778}
+.back{display:inline-block;margin-bottom:22px;color:#1d4778;text-decoration:none;font-weight:bold}
+.notice{padding:16px;margin:14px 0;background:#f3f6fb;border-left:4px solid #285c91;border-radius:8px}
+.notice strong{display:block;margin-bottom:7px}
+.date{font-size:12px;color:#687386;margin-top:8px}
+.note{font-size:13px;color:#687386;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="./dashboard.html">← Back to Dashboard</a>
+<h2>🔔 Notifications</h2>
+<p class="note">Important updates about your account.</p>
+<div id="notifications">
+<div class="notice">
+<strong>Welcome to India Digital Platform!</strong>
+Your account dashboard is ready to use.
+<div class="date">Account notification</div>
+</div>
+<div class="notice">
+<strong>Email Verification</strong>
+Keep your registered email address verified.
+<div class="date">Account security reminder</div>
+</div>
+<div class="notice">
+<strong>Keep Your Account Safe</strong>
+Never share your password or OTP with anyone.
+<div class="date">Security reminder</div>
+</div>
+</div>
+<p class="note">These are general informational notices, not payment or investment confirmations.</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=26"></script>
+<script>
+(async function(){
+const client=window.supabaseClient;
+if(!client){alert("Supabase connection failed.");return;}
+const {data,error}=await client.auth.getSession();
+if(error||!data.session){
+window.location.href="./login.html";
+return;
+}
+})();
+</script>
+</body>
+</html>
