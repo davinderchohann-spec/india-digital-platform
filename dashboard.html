@@ -5,64 +5,46 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dashboard | India Digital Platform</title>
+
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#f2f5fa;color:#17243b
-}
-header{
- background:#101d35;color:white;
- padding:18px 6%;display:flex;
- justify-content:space-between;align-items:center
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17243b}
+header{background:#101d35;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{font-size:18px;font-weight:bold}
 header a{color:white;text-decoration:none}
+.logout{background:#ff9933;color:#17243b;border:0;padding:10px 16px;border-radius:7px;font-weight:bold}
 .container{max-width:1000px;margin:auto;padding:22px}
-.welcome{
- background:linear-gradient(120deg,#142746,#24558b);
- color:white;padding:25px;border-radius:15px
-}
+.welcome{background:linear-gradient(120deg,#142746,#24558b);color:white;padding:25px;border-radius:15px}
 .welcome h1{margin:0 0 10px;font-size:25px}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
- gap:15px;margin-top:20px
-}
-.card{
- background:white;padding:20px;border-radius:13px;
- box-shadow:0 4px 15px #17243b0d
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:20px}
+.card{background:white;padding:20px;border-radius:13px;box-shadow:0 4px 15px #17243b0d}
 .card h3{font-size:14px;color:#64748b}
 .value{font-size:27px;font-weight:bold;margin-top:10px}
-.refbox{
- background:#fff5e9;padding:20px;
- border-radius:12px;margin-top:20px
-}
-input{
- width:100%;padding:12px;border:1px solid #ccd3df;
- border-radius:7px;margin:10px 0
-}
-button{
- padding:12px 18px;border:0;border-radius:7px;
- background:#ff9933;font-weight:bold;cursor:pointer
-}
+.refbox{background:#fff5e9;padding:20px;border-radius:12px;margin-top:20px}
+input{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:7px;margin:10px 0}
+button{padding:12px 18px;border:0;border-radius:7px;background:#ff9933;font-weight:bold;cursor:pointer}
 table{width:100%;border-collapse:collapse;margin-top:15px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0}
 th{color:#64748b;font-size:13px}
 .note{font-size:13px;color:#64748b;line-height:1.6}
 footer{text-align:center;padding:25px;color:#64748b}
-@media(max-width:500px){
- .container{padding:15px}
- table{font-size:12px}
- th,td{padding:9px}
-}
+#pageStatus{text-align:center;padding:40px}
+@media(max-width:500px){.container{padding:15px}table{font-size:12px}th,td{padding:9px}}
 </style>
 </head>
+
 <body>
+
+<div id="pageStatus">Checking your account...</div>
+
+<div id="dashboard" style="display:none">
 
 <header>
  <div class="logo">🇮🇳 INDIA DIGITAL PLATFORM</div>
- <a href="index.html">Home</a>
+ <div>
+  <a href="index.html">Home</a>
+  <button class="logout" id="logoutButton">Logout</button>
+ </div>
 </header>
 
 <div class="container">
@@ -70,13 +52,14 @@ footer{text-align:center;padding:25px;color:#64748b}
  <div class="welcome">
   <h1>Welcome to Your Dashboard</h1>
   <p>Your personal account overview</p>
-  <p>Account: Demo User</p>
+  <p>Account: <strong id="userName">Loading...</strong></p>
+  <p>Email: <span id="userEmail"></span></p>
  </div>
 
  <div class="grid">
   <div class="card">
    <h3>Account Status</h3>
-   <div class="value">Demo</div>
+   <div class="value">Email Verified</div>
   </div>
   <div class="card">
    <h3>Referral Points</h3>
@@ -94,9 +77,9 @@ footer{text-align:center;padding:25px;color:#64748b}
 
  <div class="refbox">
   <h2>🤝 Invite Friends</h2>
-  <p>Share your referral link with friends.</p>
+  <p>Share your registration link with friends.</p>
   <input id="refLink" readonly>
-  <button onclick="copyReferral()">Copy Referral Link</button>
+  <button id="copyButton">Copy Referral Link</button>
   <p id="message" class="note"></p>
  </div>
 
@@ -119,36 +102,91 @@ footer{text-align:center;padding:25px;color:#64748b}
  </div>
 
  <p class="note" style="margin-top:20px">
-  This is a visual demo dashboard. Account balances, referral
-  points and transactions are not real. No deposits, withdrawals
-  or payments are processed. Do not rely on this page as a
-  financial account statement.
+ This is an informational demo dashboard. Referral points,
+ balances and transaction figures are not real. No deposits,
+ withdrawals, payments or guaranteed returns are offered.
  </p>
+
 </div>
 
-<footer>
- © 2026 India Digital Platform
-</footer>
+<footer>© 2026 India Digital Platform</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=6"></script>
 
 <script>
-const link = window.location.origin +
- window.location.pathname.replace(/dashboard\.html$/, "") +
- "register.html?ref=DEMO123";
+(async function(){
 
-document.getElementById("refLink").value=link;
+ const statusBox = document.getElementById("pageStatus");
+ const dashboard = document.getElementById("dashboard");
+ const client = window.supabaseClient;
 
-function copyReferral(){
- const field=document.getElementById("refLink");
- navigator.clipboard.writeText(field.value).then(()=>{
-  document.getElementById("message").textContent=
-  "Demo referral link copied!";
- }).catch(()=>{
-  field.select();
-  document.execCommand("copy");
-  document.getElementById("message").textContent=
-  "Demo referral link copied!";
+ if(!client){
+   statusBox.textContent = "Connection error. Please try again.";
+   return;
+ }
+
+ try{
+   const {data,error} = await client.auth.getSession();
+
+   if(error) throw error;
+
+   const user = data.session?.user;
+
+   if(!user){
+     window.location.replace("login.html");
+     return;
+   }
+
+   const name = user.user_metadata?.full_name || "Registered User";
+
+   document.getElementById("userName").textContent = name;
+   document.getElementById("userEmail").textContent = user.email || "";
+
+   const base = window.location.href.split("?")[0]
+     .replace(/dashboard\.html$/, "");
+
+   document.getElementById("refLink").value =
+     base + "register.html";
+
+   statusBox.style.display = "none";
+   dashboard.style.display = "block";
+
+ }catch(error){
+   statusBox.textContent = "Unable to load account: " + error.message;
+ }
+
+ document.getElementById("logoutButton").addEventListener("click",async()=>{
+   const button = document.getElementById("logoutButton");
+   button.disabled = true;
+
+   const {error} = await client.auth.signOut();
+
+   if(error){
+     button.disabled = false;
+     alert("Logout error: " + error.message);
+     return;
+   }
+
+   window.location.replace("login.html");
  });
-}
+
+ document.getElementById("copyButton").addEventListener("click",async()=>{
+   const field = document.getElementById("refLink");
+
+   try{
+     await navigator.clipboard.writeText(field.value);
+     document.getElementById("message").textContent = "Link copied!";
+   }catch(error){
+     field.select();
+     document.execCommand("copy");
+     document.getElementById("message").textContent = "Link copied!";
+   }
+ });
+
+})();
 </script>
+
 </body>
 </html>
