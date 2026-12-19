@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f2f5fa;color:#17243b
+}
+header{
+ background:#101d35;color:white;
+ padding:18px 6%;display:flex;
+ justify-content:space-between;align-items:center
+}
+.logo{font-size:18px;font-weight:bold}
+header a{color:white;text-decoration:none}
+.container{max-width:1000px;margin:auto;padding:22px}
+.welcome{
+ background:linear-gradient(120deg,#142746,#24558b);
+ color:white;padding:25px;border-radius:15px
+}
+.welcome h1{margin:0 0 10px;font-size:25px}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+ gap:15px;margin-top:20px
+}
+.card{
+ background:white;padding:20px;border-radius:13px;
+ box-shadow:0 4px 15px #17243b0d
+}
+.card h3{font-size:14px;color:#64748b}
+.value{font-size:27px;font-weight:bold;margin-top:10px}
+.refbox{
+ background:#fff5e9;padding:20px;
+ border-radius:12px;margin-top:20px
+}
+input{
+ width:100%;padding:12px;border:1px solid #ccd3df;
+ border-radius:7px;margin:10px 0
+}
+button{
+ padding:12px 18px;border:0;border-radius:7px;
+ background:#ff9933;font-weight:bold;cursor:pointer
+}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0}
+th{color:#64748b;font-size:13px}
+.note{font-size:13px;color:#64748b;line-height:1.6}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:500px){
+ .container{padding:15px}
+ table{font-size:12px}
+ th,td{padding:9px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🇮🇳 INDIA DIGITAL PLATFORM</div>
+ <a href="index.html">Home</a>
+</header>
+
+<div class="container">
+
+ <div class="welcome">
+  <h1>Welcome to Your Dashboard</h1>
+  <p>Your personal account overview</p>
+  <p>Account: Demo User</p>
+ </div>
+
+ <div class="grid">
+  <div class="card">
+   <h3>Account Status</h3>
+   <div class="value">Demo</div>
+  </div>
+  <div class="card">
+   <h3>Referral Points</h3>
+   <div class="value">0</div>
+  </div>
+  <div class="card">
+   <h3>Total Referrals</h3>
+   <div class="value">0</div>
+  </div>
+  <div class="card">
+   <h3>Transactions</h3>
+   <div class="value">0</div>
+  </div>
+ </div>
+
+ <div class="refbox">
+  <h2>🤝 Invite Friends</h2>
+  <p>Share your referral link with friends.</p>
+  <input id="refLink" readonly>
+  <button onclick="copyReferral()">Copy Referral Link</button>
+  <p id="message" class="note"></p>
+ </div>
+
+ <div class="card" style="margin-top:20px">
+  <h2>Referral History</h2>
+  <p class="note">No verified referrals yet.</p>
+  <table>
+   <tr><th>Referral ID</th><th>Date</th><th>Status</th></tr>
+   <tr><td>—</td><td>—</td><td>Not available</td></tr>
+  </table>
+ </div>
+
+ <div class="card" style="margin-top:20px">
+  <h2>Transaction History</h2>
+  <p class="note">No transactions recorded.</p>
+  <table>
+   <tr><th>Transaction</th><th>Date</th><th>Status</th></tr>
+   <tr><td>—</td><td>—</td><td>No records</td></tr>
+  </table>
+ </div>
+
+ <p class="note" style="margin-top:20px">
+  This is a visual demo dashboard. Account balances, referral
+  points and transactions are not real. No deposits, withdrawals
+  or payments are processed. Do not rely on this page as a
+  financial account statement.
+ </p>
+</div>
+
+<footer>
+ © 2026 India Digital Platform
+</footer>
+
+<script>
+const link = window.location.origin +
+ window.location.pathname.replace(/dashboard\.html$/, "") +
+ "register.html?ref=DEMO123";
+
+document.getElementById("refLink").value=link;
+
+function copyReferral(){
+ const field=document.getElementById("refLink");
+ navigator.clipboard.writeText(field.value).then(()=>{
+  document.getElementById("message").textContent=
+  "Demo referral link copied!";
+ }).catch(()=>{
+  field.select();
+  document.execCommand("copy");
+  document.getElementById("message").textContent=
+  "Demo referral link copied!";
+ });
+}
+</script>
+</body>
+</html>
