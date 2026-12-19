@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help & Support | India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f0f3fa;color:#17213a;font-family:Arial,sans-serif}
+.container{max-width:650px;margin:30px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 5px 20px #0000000d}
+h2{color:#1d4778}
+.back{display:inline-block;margin-bottom:22px;color:#1d4778;text-decoration:none;font-weight:bold}
+p{color:#596579;line-height:1.6}
+.field{margin:18px 0}
+label{display:block;font-weight:bold;margin-bottom:8px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ccd4df;border-radius:8px;font-size:15px;font-family:Arial}
+textarea{min-height:130px;resize:vertical}
+button{background:#1d4778;color:white;border:0;padding:14px 20px;border-radius:8px;font-size:15px;cursor:pointer}
+button:disabled{opacity:.6}
+#message{margin-top:15px;font-weight:bold}
+.note{font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="back" href="./dashboard.html">← Back to Dashboard</a>
+<h2>🎧 Help & Support</h2>
+<p>Have a question or facing a problem? Submit a support request below.</p>
+
+<div class="field">
+<label>Your Name</label>
+<input id="name" type="text" maxlength="100" placeholder="Enter your name">
+</div>
+
+<div class="field">
+<label>Registered Email</label>
+<input id="email" type="email" readonly>
+</div>
+
+<div class="field">
+<label>Support Category</label>
+<select id="category">
+<option value="Account">Account Issue</option>
+<option value="Profile">Profile Issue</option>
+<option value="Referral">Referral Query</option>
+<option value="Bank Details">Bank Details Query</option>
+<option value="Technical">Technical Problem</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<div class="field">
+<label>Subject</label>
+<input id="subject" type="text" maxlength="150" placeholder="Enter subject">
+</div>
+
+<div class="field">
+<label>Describe Your Issue</label>
+<textarea id="description" maxlength="3000" placeholder="Explain your issue here..."></textarea>
+</div>
+
+<button id="submitBtn">Submit Support Request</button>
+<p id="message"></p>
+
+<p class="note">Never include your password, OTP or complete bank account number in a support request.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=27"></script>
+
+<script>
+(async function(){
+
+const client=window.supabaseClient;
+const message=document.getElementById("message");
+const button=document.getElementById("submitBtn");
+
+if(!client){
+message.style.color="red";
+message.textContent="Supabase connection failed.";
+return;
+}
+
+const {data,error}=await client.auth.getSession();
+
+if(error||!data.session){
+window.location.href="./login.html";
+return;
+}
+
+const user=data.session.user;
+
+document.getElementById("email").value=user.email||"";
+document.getElementById("name").value=user.user_metadata?.full_name||"";
+
+button.addEventListener("click",async()=>{
+
+const name=document.getElementById("name").value.trim();
+const category=document.getElementById("category").value;
+const subject=document.getElementById("subject").value.trim();
+const description=document.getElementById("description").value.trim();
+
+if(!name||!subject||!description){
+message.style.color="red";
+message.textContent="Please fill in all required fields.";
+return;
+}
+
+button.disabled=true;
+button.textContent="Submitting...";
+message.textContent="";
+
+try{
+
+const {error}=await client.from("support_requests").insert({
+user_id:user.id,
+name:name,
+email:user.email,
+category:category,
+subject:subject,
+description:description
+});
+
+if(error)throw error;
+
+message.style.color="#187a42";
+message.textContent="Support request submitted successfully!";
+
+document.getElementById("subject").value="";
+document.getElementById("description").value="";
+
+}catch(err){
+
+message.style.color="red";
+message.textContent="Request could not be submitted: "+err.message;
+
+}finally{
+
+button.disabled=false;
+button.textContent="Submit Support Request";
+
+}
+
+});
+
+})();
+</script>
+</body>
+</html>
