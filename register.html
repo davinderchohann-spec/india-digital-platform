@@ -2,171 +2,171 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register | India Digital Platform</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f6fb;
-      color: #172033;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 440px;
-      background: white;
-      padding: 28px;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px #14213d18;
-    }
-    h1 { text-align: center; color: #12336b; font-size: 25px; }
-    p { text-align: center; color: #64748b; }
-    label { display: block; margin: 16px 0 7px; font-weight: 600; }
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 20px;
-      border: 0;
-      border-radius: 8px;
-      background: #12336b;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .6; }
-    .note { font-size: 12px; line-height: 1.5; margin-top: 18px; }
-    #status { font-size: 14px; line-height: 1.5; margin-top: 14px; overflow-wrap: anywhere; }
-    a { color: #12336b; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:440px;background:white;padding:28px;border-radius:16px;box-shadow:0 8px 30px #14213d18}
+h1{text-align:center;color:#12336b;font-size:25px}
+p{text-align:center;color:#64748b}
+label{display:block;margin:16px 0 7px;font-weight:600}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:8px;background:#12336b;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+.note{font-size:12px;line-height:1.5;margin-top:18px}
+#status{font-size:14px;line-height:1.5;margin-top:14px;overflow-wrap:anywhere}
+a{color:#12336b}
+.hidden{display:none}
+</style>
 </head>
 <body>
-  <main class="card">
-    <h1>India Digital Platform</h1>
-    <p>Create Your Account</p>
+<main class="card">
+<h1>India Digital Platform</h1>
+<p>Create Your Account</p>
 
-    <form id="registerForm">
-      <label for="fullName">Full Name</label>
-      <input id="fullName" type="text" placeholder="Enter your full name" required>
+<form id="registerForm">
+<label for="fullName">Full Name</label>
+<input id="fullName" type="text" placeholder="Enter your full name" required>
 
-      <label for="mobile">Mobile Number</label>
-      <input id="mobile" type="tel" inputmode="numeric"
-        placeholder="10-digit mobile number"
-        pattern="[6-9][0-9]{9}" required>
+<label for="mobile">Mobile Number</label>
+<input id="mobile" type="tel" inputmode="numeric"
+placeholder="10-digit mobile number"
+pattern="[6-9][0-9]{9}" required>
 
-      <label for="email">Email Address</label>
-      <input id="email" type="email" placeholder="Enter your email address" required>
+<label for="email">Email Address</label>
+<input id="email" type="email" placeholder="Enter your email address" required>
 
-      <label for="referral">Referral Code (Optional)</label>
-      <input id="referral" type="text" placeholder="Enter referral code">
+<label for="referral">Referral Code (Optional)</label>
+<input id="referral" type="text" placeholder="Enter referral code">
 
-      <button id="sendLink" type="submit">Send Verification Email</button>
-    </form>
+<button id="sendButton" type="submit">Send Email OTP</button>
+</form>
 
-    <p id="status" role="status"></p>
+<div id="otpSection" class="hidden">
+<label for="otp">Enter 8-Digit Email OTP</label>
+<input id="otp" type="text" inputmode="numeric"
+maxlength="8" pattern="[0-9]{8}" placeholder="Enter 8-digit OTP">
+<button id="verifyButton" type="button">Verify OTP</button>
+<button id="resendButton" type="button">Resend OTP</button>
+</div>
 
-    <p class="note">
-      Open the verification link sent to your email address.
-      Mobile number is collected but SMS verification is not enabled yet.
-    </p>
+<p id="status" role="status"></p>
 
-    <p><a href="login.html">Already have an account? Login</a></p>
-  </main>
+<p class="note">
+Email verification is required. Mobile number is collected,
+but SMS verification is not enabled yet.
+</p>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=4"></script>
+<p><a href="login.html">Already have an account? Login</a></p>
+</main>
 
-  <script>
-    const form = document.getElementById("registerForm");
-    const statusBox = document.getElementById("status");
-    const sendButton = document.getElementById("sendLink");
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=5"></script>
 
-    const client = window.supabaseClient;
+<script>
+const client = window.supabaseClient;
+const form = document.getElementById("registerForm");
+const otpSection = document.getElementById("otpSection");
+const statusBox = document.getElementById("status");
+const sendButton = document.getElementById("sendButton");
+const verifyButton = document.getElementById("verifyButton");
+const resendButton = document.getElementById("resendButton");
 
-    function showStatus(message) {
-      statusBox.textContent = message;
-    }
+let registration = null;
 
-    // Detect successful email-link verification after redirect.
-    async function checkVerification() {
-      if (!client) {
-        showStatus("Supabase client not loaded. Please check configuration.");
-        return;
-      }
+function showStatus(message) {
+  statusBox.textContent = message;
+}
 
-      const { data, error } = await client.auth.getSession();
+async function sendOtp() {
+  if (!client) {
+    showStatus("Supabase client not loaded. Check configuration.");
+    return;
+  }
 
-      if (error) {
-        showStatus("Verification check failed: " + error.message);
-        return;
-      }
+  sendButton.disabled = true;
+  resendButton.disabled = true;
+  showStatus("Sending email OTP...");
 
-      if (data.session) {
-        showStatus("Email verified. Your account is now signed in.");
-        form.style.display = "none";
-      }
-    }
-
-    checkVerification();
-
-    form.addEventListener("submit", async function(event) {
-      event.preventDefault();
-
-      const name = document.getElementById("fullName").value.trim();
-      const mobile = document.getElementById("mobile").value.trim();
-      const email = document.getElementById("email").value.trim();
-      const referral = document.getElementById("referral").value.trim();
-
-      if (!name || !/^[6-9][0-9]{9}$/.test(mobile) || !email) {
-        showStatus("Please enter valid registration details.");
-        return;
-      }
-
-      if (!client) {
-        showStatus("Supabase client not loaded. Check supabase-config.js.");
-        return;
-      }
-
-      sendButton.disabled = true;
-      showStatus("Sending verification email...");
-
-      try {
-        const { error } = await client.auth.signInWithOtp({
-          email: email,
-          options: {
-            shouldCreateUser: true,
-            emailRedirectTo: "https://davinderchohann-spec.github.io/india-digital-platform/register.html",
-            data: {
-              full_name: name,
-              mobile: mobile,
-              referral_code_entered: referral
-            }
-          }
-        });
-
-        if (error) throw error;
-
-        showStatus("Verification email sent. Open the link in your inbox to verify your email.");
-      } catch (error) {
-        showStatus("Error: " + error.message);
-      } finally {
-        sendButton.disabled = false;
+  try {
+    const { error } = await client.auth.signInWithOtp({
+      email: registration.email,
+      options: {
+        shouldCreateUser: true,
+        data: {
+          full_name: registration.name,
+          mobile: registration.mobile,
+          referral_code_entered: registration.referral
+        }
       }
     });
-  </script>
+
+    if (error) throw error;
+
+    form.classList.add("hidden");
+    otpSection.classList.remove("hidden");
+    showStatus("OTP sent to your email. Check your inbox and spam folder.");
+  } catch (error) {
+    showStatus("Error: " + error.message);
+  } finally {
+    sendButton.disabled = false;
+    resendButton.disabled = false;
+  }
+}
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("fullName").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const referral = document.getElementById("referral").value.trim();
+
+  if (!name || !/^[6-9][0-9]{9}$/.test(mobile) || !email) {
+    showStatus("Please enter valid registration details.");
+    return;
+  }
+
+  registration = {name, mobile, email, referral};
+  await sendOtp();
+});
+
+verifyButton.addEventListener("click", async function() {
+  const token = document.getElementById("otp").value.trim();
+
+  if (!/^[0-9]{8}$/.test(token)) {
+    showStatus("Please enter the 8-digit OTP.");
+    return;
+  }
+
+  verifyButton.disabled = true;
+  showStatus("Verifying OTP...");
+
+  try {
+    const {data, error} = await client.auth.verifyOtp({
+      email: registration.email,
+      token: token,
+      type: "email"
+    });
+
+    if (error) throw error;
+
+    if (!data.session) {
+      throw new Error("Verification completed but session was not created.");
+    }
+
+    otpSection.classList.add("hidden");
+    showStatus("Email verified successfully! You are now signed in.");
+  } catch (error) {
+    showStatus("Verification error: " + error.message);
+  } finally {
+    verifyButton.disabled = false;
+  }
+});
+
+resendButton.addEventListener("click", sendOtp);
+</script>
 </body>
 </html>
