@@ -4,11 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>India Digital Platform - Dashboard</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
-
 header{
 height:72px;background:#111d35;color:white;
 display:flex;align-items:center;justify-content:space-between;
@@ -20,7 +18,7 @@ background:#ff9933;color:#17213a;border:0;
 padding:11px 15px;border-radius:8px;font-size:20px;cursor:pointer
 }
 .sidebar{
-position:fixed;top:72px;left:0;bottom:0;width:245px;
+position:fixed;top:72px;left:0;bottom:0;width:260px;
 background:#172b4d;color:white;padding:22px 15px;
 overflow-y:auto;z-index:20;transition:transform .25s ease
 }
@@ -35,7 +33,7 @@ background:#285c91
 }
 .sidebar .menu-heading{
 font-size:12px;color:#a9bad1;
-margin:10px 15px 15px;letter-spacing:1px
+margin:15px 15px;letter-spacing:1px
 }
 .sidebar .logout{color:#ffb45c!important}
 .overlay{
@@ -44,7 +42,7 @@ background:#0007;z-index:15
 }
 main{
 max-width:1000px;margin:100px auto 30px;
-margin-left:275px;width:calc(100% - 300px)
+margin-left:285px;width:calc(100% - 310px)
 }
 .welcome{
 background:linear-gradient(120deg,#172c50,#285c91);
@@ -71,7 +69,6 @@ padding:12px 17px;border-radius:8px;cursor:pointer
 .history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.6}
 .status{font-weight:bold;text-transform:capitalize}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-
 @media(max-width:750px){
 .sidebar{transform:translateX(-100%)}
 .sidebar.open{transform:translateX(0)}
@@ -83,7 +80,6 @@ header h1{font-size:17px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -92,7 +88,6 @@ header h1{font-size:17px}
 </header>
 
 <aside class="sidebar" id="sidebar">
-
 <div class="menu-heading">MAIN MENU</div>
 
 <a href="./dashboard.html" class="active">🏠 Dashboard</a>
@@ -101,12 +96,19 @@ header h1{font-size:17px}
 <a href="./bank-details.html">🏦 Bank Details</a>
 <a href="#referrals">👥 My Referrals</a>
 <a href="#history">📜 Activity History</a>
+
+<div class="menu-heading">SUPPORT</div>
 <a href="./support.html">🎧 Help & Support</a>
+<a href="./my-support.html">📨 My Support Requests</a>
+<a href="./notifications.html">🔔 Notifications</a>
+
+<div class="menu-heading">SETTINGS & INFORMATION</div>
 <a href="./settings.html">⚙️ Settings</a>
+<a href="./privacy.html">🔒 Privacy Policy</a>
+<a href="./terms.html">📄 Terms & Conditions</a>
 
 <div class="menu-heading">ACCOUNT</div>
 <button class="logout" id="logoutBtn">🚪 Logout</button>
-
 </aside>
 
 <div class="overlay" id="overlay"></div>
@@ -144,7 +146,6 @@ header h1{font-size:17px}
 </section>
 
 <div class="grid" id="referrals">
-
 <section class="card">
 <h3>Total Referrals</h3>
 <div class="value" id="totalReferrals">Loading...</div>
@@ -159,7 +160,6 @@ header h1{font-size:17px}
 <h3>Verified Referrals</h3>
 <div class="value" id="verifiedReferrals">Loading...</div>
 </section>
-
 </div>
 
 <section class="card" id="history">
@@ -189,7 +189,7 @@ functionality must be for lawful products or services.
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=20"></script>
+<script src="./supabase-config.js?v=29"></script>
 
 <script>
 (async function(){
