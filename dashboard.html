@@ -2,188 +2,291 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard | India Digital Platform</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>India Digital Platform - Dashboard</title>
 
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#17243b}
-header{background:#101d35;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:18px;font-weight:bold}
-header a{color:white;text-decoration:none}
-.logout{background:#ff9933;color:#17243b;border:0;padding:10px 16px;border-radius:7px;font-weight:bold}
-.container{max-width:1000px;margin:auto;padding:22px}
-.welcome{background:linear-gradient(120deg,#142746,#24558b);color:white;padding:25px;border-radius:15px}
-.welcome h1{margin:0 0 10px;font-size:25px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:20px}
-.card{background:white;padding:20px;border-radius:13px;box-shadow:0 4px 15px #17243b0d}
-.card h3{font-size:14px;color:#64748b}
-.value{font-size:27px;font-weight:bold;margin-top:10px}
-.refbox{background:#fff5e9;padding:20px;border-radius:12px;margin-top:20px}
-input{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:7px;margin:10px 0}
-button{padding:12px 18px;border:0;border-radius:7px;background:#ff9933;font-weight:bold;cursor:pointer}
-table{width:100%;border-collapse:collapse;margin-top:15px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0}
-th{color:#64748b;font-size:13px}
-.note{font-size:13px;color:#64748b;line-height:1.6}
-footer{text-align:center;padding:25px;color:#64748b}
-#pageStatus{text-align:center;padding:40px}
-@media(max-width:500px){.container{padding:15px}table{font-size:12px}th,td{padding:9px}}
-</style>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f3fa;
+      color: #14213d;
+    }
+
+    header {
+      background: #111d35;
+      color: white;
+      padding: 25px 6%;
+    }
+
+    header h1 {
+      font-size: 25px;
+      margin-bottom: 20px;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 18px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 10px;
+      padding: 13px 20px;
+    }
+
+    .logout {
+      background: #ff9b32;
+      color: #17213a;
+    }
+
+    main {
+      width: 92%;
+      max-width: 950px;
+      margin: 30px auto;
+    }
+
+    .welcome {
+      background: linear-gradient(120deg, #172c50, #285c91);
+      color: white;
+      padding: 45px 30px;
+      border-radius: 28px;
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+      font-size: 34px;
+      margin-bottom: 22px;
+    }
+
+    .welcome p {
+      font-size: 20px;
+      margin: 13px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 30px;
+      margin-bottom: 22px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+    }
+
+    .card h3 {
+      color: #697789;
+      font-size: 19px;
+      margin-bottom: 16px;
+    }
+
+    .value {
+      font-size: 30px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .referral-link {
+      background: #f0f3f8;
+      padding: 14px;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+      margin: 12px 0;
+    }
+
+    .copy-btn {
+      background: #1e4777;
+      color: white;
+      margin-top: 8px;
+    }
+
+    .notice {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #687386;
+    }
+
+    #message {
+      margin-top: 15px;
+      color: #187a42;
+      font-weight: bold;
+    }
+
+    @media(max-width:600px) {
+      .welcome h2 {
+        font-size: 30px;
+      }
+
+      .welcome {
+        padding: 35px 24px;
+      }
+
+      .card {
+        padding: 25px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div id="pageStatus">Checking your account...</div>
-
-<div id="dashboard" style="display:none">
-
 <header>
- <div class="logo">🇮🇳 INDIA DIGITAL PLATFORM</div>
- <div>
-  <a href="index.html">Home</a>
-  <button class="logout" id="logoutButton">Logout</button>
- </div>
+  <h1>🇮🇳 INDIA DIGITAL PLATFORM</h1>
+  <nav>
+    <a href="./index.html">Home</a>
+    <button class="logout" id="logoutBtn">Logout</button>
+  </nav>
 </header>
 
-<div class="container">
+<main>
 
- <div class="welcome">
-  <h1>Welcome to Your Dashboard</h1>
-  <p>Your personal account overview</p>
-  <p>Account: <strong id="userName">Loading...</strong></p>
-  <p>Email: <span id="userEmail"></span></p>
- </div>
+  <section class="welcome">
+    <h2>Welcome to Your Dashboard</h2>
+    <p>Your personal account overview</p>
+    <p>Account: <strong id="userName">Loading...</strong></p>
+    <p>Email: <span id="userEmail">Loading...</span></p>
+  </section>
 
- <div class="grid">
-  <div class="card">
-   <h3>Account Status</h3>
-   <div class="value">Email Verified</div>
-  </div>
-  <div class="card">
-   <h3>Referral Points</h3>
-   <div class="value">0</div>
-  </div>
-  <div class="card">
-   <h3>Total Referrals</h3>
-   <div class="value">0</div>
-  </div>
-  <div class="card">
-   <h3>Transactions</h3>
-   <div class="value">0</div>
-  </div>
- </div>
+  <section class="card">
+    <h3>Mobile Number</h3>
+    <div class="value" id="userMobile">Loading...</div>
+  </section>
 
- <div class="refbox">
-  <h2>🤝 Invite Friends</h2>
-  <p>Share your registration link with friends.</p>
-  <input id="refLink" readonly>
-  <button id="copyButton">Copy Referral Link</button>
-  <p id="message" class="note"></p>
- </div>
+  <section class="card">
+    <h3>Account Status</h3>
+    <div class="value" id="accountStatus">Checking...</div>
+  </section>
 
- <div class="card" style="margin-top:20px">
-  <h2>Referral History</h2>
-  <p class="note">No verified referrals yet.</p>
-  <table>
-   <tr><th>Referral ID</th><th>Date</th><th>Status</th></tr>
-   <tr><td>—</td><td>—</td><td>Not available</td></tr>
-  </table>
- </div>
+  <section class="card">
+    <h3>Your Referral Code</h3>
+    <div class="value" id="referralCode">Loading...</div>
+    <button class="copy-btn" id="copyCodeBtn">Copy Referral Code</button>
+  </section>
 
- <div class="card" style="margin-top:20px">
-  <h2>Transaction History</h2>
-  <p class="note">No transactions recorded.</p>
-  <table>
-   <tr><th>Transaction</th><th>Date</th><th>Status</th></tr>
-   <tr><td>—</td><td>—</td><td>No records</td></tr>
-  </table>
- </div>
+  <section class="card">
+    <h3>Your Referral Link</h3>
+    <div class="referral-link" id="referralLink">Loading...</div>
+    <button class="copy-btn" id="copyLinkBtn">Copy Referral Link</button>
+    <p id="message"></p>
+  </section>
 
- <p class="note" style="margin-top:20px">
- This is an informational demo dashboard. Referral points,
- balances and transaction figures are not real. No deposits,
- withdrawals, payments or guaranteed returns are offered.
- </p>
+  <section class="card">
+    <h3>Referral Points</h3>
+    <div class="value">0</div>
+    <p class="notice">Referral points are not currently active.</p>
+  </section>
 
-</div>
+  <section class="card">
+    <h3>Total Referrals</h3>
+    <div class="value">0</div>
+    <p class="notice">Actual referral records will be connected separately.</p>
+  </section>
 
-<footer>© 2026 India Digital Platform</footer>
-</div>
+  <section class="card">
+    <h3>Transactions</h3>
+    <div class="value">0</div>
+    <p class="notice">No live payment or transaction records are connected.</p>
+  </section>
+
+  <section class="card">
+    <p class="notice">
+      India Digital Platform is an independent platform and is not operated
+      or endorsed by the Government of India. No investment, guaranteed
+      income, or guaranteed returns are offered. Any future payment
+      functionality must be for lawful products or services.
+    </p>
+  </section>
+
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=6"></script>
+<script src="./supabase-config.js?v=8"></script>
 
 <script>
-(async function(){
+(async function () {
 
- const statusBox = document.getElementById("pageStatus");
- const dashboard = document.getElementById("dashboard");
- const client = window.supabaseClient;
+  const client = window.supabaseClient;
 
- if(!client){
-   statusBox.textContent = "Connection error. Please try again.";
-   return;
- }
+  if (!client) {
+    alert("Connection error. Please refresh the page.");
+    return;
+  }
 
- try{
-   const {data,error} = await client.auth.getSession();
+  const { data, error } = await client.auth.getSession();
 
-   if(error) throw error;
+  if (error || !data.session) {
+    window.location.href = "./login.html";
+    return;
+  }
 
-   const user = data.session?.user;
+  const user = data.session.user;
+  const metadata = user.user_metadata || {};
 
-   if(!user){
-     window.location.replace("login.html");
-     return;
-   }
+  document.getElementById("userName").textContent =
+    metadata.full_name || "Registered User";
 
-   const name = user.user_metadata?.full_name || "Registered User";
+  document.getElementById("userEmail").textContent =
+    user.email || "Not available";
 
-   document.getElementById("userName").textContent = name;
-   document.getElementById("userEmail").textContent = user.email || "";
+  document.getElementById("userMobile").textContent =
+    metadata.mobile || "Not provided during registration";
 
-   const base = window.location.href.split("?")[0]
-     .replace(/dashboard\.html$/, "");
+  document.getElementById("accountStatus").textContent =
+    user.email_confirmed_at ? "Email Verified" : "Email Not Verified";
 
-   document.getElementById("refLink").value =
-     base + "register.html";
+  // Stable display code derived from the authenticated user's ID.
+  const referralCode = "IDP" + user.id.replace(/-/g, "").slice(0, 8).toUpperCase();
 
-   statusBox.style.display = "none";
-   dashboard.style.display = "block";
+  const referralLink =
+    window.location.origin +
+    window.location.pathname.replace(/dashboard\.html$/, "") +
+    "register.html?ref=" + encodeURIComponent(referralCode);
 
- }catch(error){
-   statusBox.textContent = "Unable to load account: " + error.message;
- }
+  document.getElementById("referralCode").textContent = referralCode;
+  document.getElementById("referralLink").textContent = referralLink;
 
- document.getElementById("logoutButton").addEventListener("click",async()=>{
-   const button = document.getElementById("logoutButton");
-   button.disabled = true;
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      document.getElementById("message").textContent = "Copied successfully!";
+    } catch (err) {
+      document.getElementById("message").textContent =
+        "Copy not available. Please select and copy the text manually.";
+    }
+  }
 
-   const {error} = await client.auth.signOut();
+  document.getElementById("copyCodeBtn").addEventListener("click", function () {
+    copyText(referralCode);
+  });
 
-   if(error){
-     button.disabled = false;
-     alert("Logout error: " + error.message);
-     return;
-   }
+  document.getElementById("copyLinkBtn").addEventListener("click", function () {
+    copyText(referralLink);
+  });
 
-   window.location.replace("login.html");
- });
+  document.getElementById("logoutBtn").addEventListener("click", async function () {
+    const { error } = await client.auth.signOut();
 
- document.getElementById("copyButton").addEventListener("click",async()=>{
-   const field = document.getElementById("refLink");
+    if (error) {
+      alert("Logout failed. Please try again.");
+      return;
+    }
 
-   try{
-     await navigator.clipboard.writeText(field.value);
-     document.getElementById("message").textContent = "Link copied!";
-   }catch(error){
-     field.select();
-     document.execCommand("copy");
-     document.getElementById("message").textContent = "Link copied!";
-   }
- });
+    window.location.href = "./login.html";
+  });
 
 })();
 </script>
