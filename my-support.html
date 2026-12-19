@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Support Requests - India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f0f3fa;color:#17213a}
+.container{max-width:750px;margin:30px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 5px 20px #0000000d}
+h2{color:#1d4778}
+.back{display:inline-block;margin-bottom:22px;color:#1d4778;text-decoration:none;font-weight:bold}
+.item{padding:18px;margin:15px 0;background:#f5f7fb;border-radius:10px}
+.item h3{margin:0 0 10px;color:#1d4778}
+.meta{font-size:13px;color:#687386;margin:7px 0}
+.status{display:inline-block;padding:6px 12px;border-radius:20px;background:#e6edf7;font-size:12px;font-weight:bold}
+.open{background:#fff0d5;color:#8a5900}
+.in_progress{background:#e1edff;color:#174d91}
+.resolved{background:#dcf5e7;color:#147341}
+button{background:#1d4778;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer}
+#message{color:#687386;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="./dashboard.html">← Back to Dashboard</a>
+<h2>🎧 My Support Requests</h2>
+<p id="message">Loading your support requests...</p>
+<div id="requests"></div>
+<button id="refreshBtn">Refresh Requests</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=28"></script>
+<script>
+(async function(){
+const client=window.supabaseClient;
+const message=document.getElementById("message");
+const list=document.getElementById("requests");
+
+if(!client){
+message.textContent="Supabase connection failed.";
+return;
+}
+
+const {data,error}=await client.auth.getSession();
+if(error||!data.session){
+window.location.href="./login.html";
+return;
+}
+
+const user=data.session.user;
+
+async function loadRequests(){
+message.textContent="Loading requests...";
+list.replaceChildren();
+
+const {data,error}=await client
+.from("support_requests")
+.select("id,category,subject,description,status,created_at")
+.eq("user_id",user.id)
+.order("created_at",{ascending:false});
+
+if(error){
+message.textContent="Unable to load requests: "+error.message;
+return;
+}
+
+if(!data||data.length===0){
+message.textContent="You have not submitted any support requests yet.";
+return;
+}
+
+message.textContent=data.length+" support request(s) found.";
+
+data.forEach(request=>{
+const item=document.createElement("div");
+item.className="item";
+
+const heading=document.createElement("h3");
+heading.textContent=request.subject||"Support Request";
+
+const category=document.createElement("div");
+category.className="meta";
+category.textContent="Category: "+(request.category||"Other");
+
+const description=document.createElement("p");
+description.textContent=request.description||"";
+
+const status=document.createElement("span");
+const currentStatus=request.status||"open";
+status.className="status "+currentStatus;
+status.textContent=currentStatus.replace("_"," ").toUpperCase();
+
+const date=document.createElement("div");
+date.className="meta";
+date.textContent="Submitted: "+(request.created_at?new Date(request.created_at).toLocaleString():"Not available");
+
+item.append(heading,category,description,status,date);
+list.appendChild(item);
+});
+}
+
+document.getElementById("refreshBtn").addEventListener("click",loadRequests);
+await loadRequests();
+})();
+</script>
+</body>
+</html>
