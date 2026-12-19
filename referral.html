@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Referral | India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f2f5fa;color:#17243b
+}
+header{
+ background:#101d35;color:white;padding:18px 6%;
+ display:flex;justify-content:space-between;align-items:center
+}
+header a{color:white;text-decoration:none}
+.container{max-width:850px;margin:auto;padding:22px}
+.hero{
+ background:linear-gradient(120deg,#142746,#24558b);
+ color:white;padding:28px;border-radius:15px
+}
+.hero h1{margin-top:0}
+.card{
+ background:white;padding:22px;border-radius:13px;
+ margin-top:18px;box-shadow:0 4px 15px #17243b0d
+}
+.code{
+ font-size:25px;font-weight:bold;color:#e47d18;
+ letter-spacing:2px;text-align:center;padding:15px
+}
+input{
+ width:100%;padding:13px;border:1px solid #ccd3df;
+ border-radius:8px;margin:10px 0
+}
+button,.share{
+ display:inline-block;padding:13px 18px;
+ border:0;border-radius:8px;background:#ff9933;
+ color:#17243b;font-weight:bold;text-decoration:none;
+ cursor:pointer;margin:5px 4px 5px 0
+}
+.share{background:#e9f0ff;color:#173b70}
+.stats{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:14px;margin-top:18px
+}
+.stat{
+ background:white;padding:20px;border-radius:12px
+}
+.stat small{color:#68758a}
+.stat h2{margin-bottom:0}
+.note{font-size:13px;line-height:1.7;color:#667085}
+footer{text-align:center;padding:25px;color:#667085}
+</style>
+</head>
+<body>
+
+<header>
+ <strong>🇮🇳 INDIA DIGITAL PLATFORM</strong>
+ <a href="dashboard.html">Dashboard</a>
+</header>
+
+<div class="container">
+
+ <div class="hero">
+  <h1>Invite Friends 🤝</h1>
+  <p>Share your referral link and invite friends
+  to explore our digital platform.</p>
+ </div>
+
+ <div class="card">
+  <h2>Your Demo Referral Code</h2>
+  <div class="code">DEMO123</div>
+  <p class="note">This is a sample code. A unique account-linked
+  referral code requires a secure backend.</p>
+ </div>
+
+ <div class="card">
+  <h2>Your Referral Link</h2>
+  <input id="refLink" readonly>
+  <button onclick="copyLink()">Copy Referral Link</button>
+  <br>
+  <a class="share" id="whatsapp" target="_blank"
+   rel="noopener">Share on WhatsApp</a>
+  <a class="share" id="facebook" target="_blank"
+   rel="noopener">Share on Facebook</a>
+  <p id="message" class="note"></p>
+ </div>
+
+ <div class="stats">
+  <div class="stat">
+   <small>Total Referrals</small>
+   <h2>0</h2>
+  </div>
+  <div class="stat">
+   <small>Demo Points</small>
+   <h2>0</h2>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Referral History</h2>
+  <p class="note">No verified referrals yet.</p>
+  <p class="note">New registrations and referral points
+  will appear here after backend integration.</p>
+ </div>
+
+ <div class="card">
+  <h2>Referral Rules</h2>
+  <p class="note">
+   Referral links are for inviting people to learn about
+   the platform. Any future rewards will be subject to
+   published terms, verification and applicable laws.
+   No cash reward is currently activated.
+  </p>
+ </div>
+
+</div>
+
+<footer>© 2026 India Digital Platform</footer>
+
+<script>
+const base=window.location.href.replace(/referral\.html.*$/,"");
+const link=base+"register.html?ref=DEMO123";
+
+document.getElementById("refLink").value=link;
+
+const message="Explore India Digital Platform: "+link;
+document.getElementById("whatsapp").href=
+ "https://wa.me/?text="+encodeURIComponent(message);
+
+document.getElementById("facebook").href=
+ "https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(link);
+
+function copyLink(){
+ const field=document.getElementById("refLink");
+ navigator.clipboard.writeText(field.value).then(()=>{
+  document.getElementById("message").textContent=
+   "Demo referral link copied!";
+ }).catch(()=>{
+  field.select();
+  document.execCommand("copy");
+  document.getElementById("message").textContent=
+   "Demo referral link copied!";
+ });
+}
+</script>
+</body>
+</html>
