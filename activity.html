@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activity History - India Digital Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f0f3fa;color:#17213a}
+.container{max-width:750px;margin:35px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 5px 20px #0000000d}
+h2{color:#1d4778}
+.back{display:inline-block;margin-bottom:22px;color:#1d4778;text-decoration:none;font-weight:bold}
+.item{padding:17px 0;border-bottom:1px solid #e8edf3}
+.item strong{display:block;margin-bottom:7px}
+.date{font-size:13px;color:#687386;margin-top:6px}
+.note{font-size:13px;color:#687386;line-height:1.5}
+#status{padding:15px;background:#f5f7fa;border-radius:8px;color:#596579}
+</style>
+</head>
+<body>
+<div class="container">
+<a class="back" href="./dashboard.html">← Back to Dashboard</a>
+<h2>📜 Activity History</h2>
+<p class="note">Your account registration and referral activity.</p>
+<div id="status">Loading activity...</div>
+<div id="activities"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=25"></script>
+<script>
+(async function(){
+
+const client=window.supabaseClient;
+const status=document.getElementById("status");
+const activities=document.getElementById("activities");
+
+if(!client){
+status.textContent="Supabase connection failed.";
+return;
+}
+
+const {data,error}=await client.auth.getSession();
+
+if(error||!data.session){
+window.location.href="./login.html";
+return;
+}
+
+const user=data.session.user;
+
+function addActivity(title,description,date){
+const item=document.createElement("div");
+item.className="item";
+
+const heading=document.createElement("strong");
+heading.textContent=title;
+
+const detail=document.createElement("div");
+detail.textContent=description;
+
+const time=document.createElement("div");
+time.className="date";
+time.textContent=date?new Date(date).toLocaleString():"Date unavailable";
+
+item.append(heading,detail,time);
+activities.appendChild(item);
+}
+
+addActivity(
+"Account Registered",
+"Your India Digital Platform account was created.",
+user.created_at
+);
+
+if(user.email_confirmed_at){
+addActivity(
+"Email Verified",
+"Your registered email address has been verified.",
+user.email_confirmed_at
+);
+}
+
+const result=await client
+.from("referrals")
+.select("id,status,created_at")
+.eq("referrer_id",user.id)
+.order("created_at",{ascending:false});
+
+if(result.error){
+status.textContent="Could not load referral activity: "+result.error.message;
+return;
+}
+
+(result.data||[]).forEach(referral=>{
+addActivity(
+"Referral Activity",
+"Referral status: "+(referral.status||"Unknown"),
+referral.created_at
+);
+});
+
+status.textContent=activities.children.length
++" account activity record(s) found.";
+
+if(activities.children.length===0){
+status.textContent="No activity records found.";
+}
+
+})();
+</script>
+</body>
+</html>
