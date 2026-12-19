@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,6 +42,7 @@ a{color:#24558b;text-decoration:none}
 #status{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 .hidden{display:none}
 .divider{text-align:center;margin:18px 0;color:#888}
+.forgot{text-align:right;margin-top:12px;font-size:14px}
 </style>
 </head>
 
@@ -62,6 +64,10 @@ placeholder="Enter registered email" required>
 <label for="password">Password</label>
 <input type="password" id="password"
 placeholder="Enter your password" minlength="8" required>
+
+<div class="forgot">
+<a href="#" id="forgotLink">Forgot Password?</a>
+</div>
 
 <button type="submit" id="passwordButton">
 Login with Password
@@ -118,7 +124,7 @@ or email verification code.
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=13"></script>
+<script src="./supabase-config.js?v=15"></script>
 
 <script>
 const client=window.supabaseClient;
@@ -131,6 +137,7 @@ const verifySection=document.getElementById("verifySection");
 const sendButton=document.getElementById("sendButton");
 const verifyButton=document.getElementById("verifyButton");
 const resendButton=document.getElementById("resendButton");
+const forgotLink=document.getElementById("forgotLink");
 const statusBox=document.getElementById("status");
 
 let loginEmail="";
@@ -141,15 +148,12 @@ statusBox.textContent=message;
 
 if(!client){
 showStatus("Supabase connection not available. Refresh the page.");
-passwordButton.disabled=true;
-showOtpButton.disabled=true;
 }
 
 // Password login
 passwordForm.addEventListener("submit",async function(event){
 
 event.preventDefault();
-
 if(!client)return;
 
 const email=document.getElementById("email").value.trim();
@@ -166,33 +170,61 @@ password:password
 });
 
 if(error)throw error;
+if(!data.session)throw new Error("Login session was not created.");
 
-if(!data.session){
-throw new Error("Login session was not created.");
-}
-
-showStatus("Login successful! Opening dashboard...");
+showStatus("Login successful!");
 window.location.replace("./dashboard.html");
 
 }catch(error){
-
 showStatus("Login error: "+error.message);
-
 }finally{
-
 passwordButton.disabled=false;
+}
 
+});
+
+// Forgot Password
+forgotLink.addEventListener("click",async function(event){
+
+event.preventDefault();
+
+if(!client)return;
+
+const email=document.getElementById("email").value.trim();
+
+if(!email){
+showStatus("Please enter your registered email address first.");
+document.getElementById("email").focus();
+return;
+}
+
+forgotLink.style.pointerEvents="none";
+showStatus("Sending password reset email...");
+
+try{
+
+const {error}=await client.auth.resetPasswordForEmail(email,{
+redirectTo:window.location.origin+
+window.location.pathname.replace(/login\.html$/,"")+
+"reset-password.html"
+});
+
+if(error)throw error;
+
+showStatus("Password reset link sent. Check your email inbox and spam folder.");
+
+}catch(error){
+showStatus("Reset error: "+error.message);
+}finally{
+forgotLink.style.pointerEvents="auto";
 }
 
 });
 
 // Show OTP login
 showOtpButton.addEventListener("click",function(){
-
 otpSection.classList.toggle("hidden");
-
 showStatus("");
-
 });
 
 // Send OTP
@@ -215,9 +247,7 @@ try{
 
 const {error}=await client.auth.signInWithOtp({
 email:loginEmail,
-options:{
-shouldCreateUser:false
-}
+options:{shouldCreateUser:false}
 });
 
 if(error)throw error;
@@ -226,14 +256,10 @@ verifySection.classList.remove("hidden");
 showStatus("OTP sent. Check your email inbox and spam folder.");
 
 }catch(error){
-
 showStatus("OTP Error: "+error.message);
-
 }finally{
-
 sendButton.disabled=false;
 resendButton.disabled=false;
-
 }
 
 }
@@ -263,22 +289,15 @@ type:"email"
 });
 
 if(error)throw error;
+if(!data.session)throw new Error("Login session was not created.");
 
-if(!data.session){
-throw new Error("Login session was not created.");
-}
-
-showStatus("Login successful! Opening dashboard...");
+showStatus("Login successful!");
 window.location.replace("./dashboard.html");
 
 }catch(error){
-
 showStatus("Login error: "+error.message);
-
 }finally{
-
 verifyButton.disabled=false;
-
 }
 
 });
