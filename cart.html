@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +7,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script src="./supabase-config.js?v=63"></script>
+<script src="./supabase-config.js?v=64"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -35,12 +34,13 @@ input,textarea{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;bo
 textarea{min-height:85px;resize:vertical}
 .full{grid-column:1/-1}
 .checkout{width:100%;background:#ffad36;color:#17243b;padding:15px;font-size:16px;margin-top:15px}
-.message{padding:12px;border-radius:7px;background:#eaf2ff;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
+.message{padding:12px;border-radius:7px;background:#eaf2ff;margin-top:12px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 .error{background:#fde8e8;color:#9c2525}
 .success{background:#e5f7eb;color:#176b36}
 .empty{text-align:center;padding:35px;color:#667085}
 a{color:#24558b}
 button:disabled{opacity:.5;cursor:not-allowed}
+.payment-details{font-size:13px;margin-top:10px;word-break:break-all}
 @media(max-width:600px){
 .formgrid{grid-template-columns:1fr}
 .full{grid-column:auto}
@@ -117,6 +117,12 @@ Pay Now
 Please check your cart and delivery details.
 </p>
 </form>
+
+<div id="paymentRecovery" class="message error" hidden>
+<strong>Payment verification is pending.</strong>
+<p>Please save these details and contact support. Do not pay again for this order.</p>
+<div class="payment-details" id="recoveryDetails"></div>
+</div>
 </section>
 </main>
 
@@ -126,6 +132,7 @@ const CART_KEY = "idp_cart";
 
 let cart = [];
 let products = [];
+let paymentInProgress = false;
 
 const el = id => document.getElementById(id);
 
@@ -138,6 +145,10 @@ function money(value) {
 function showStatus(message, type = "message") {
   el("status").textContent = message;
   el("status").className = "message " + type;
+}
+
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
 function readCart() {
@@ -157,10 +168,6 @@ function readCart() {
   } catch (e) {
     return [];
   }
-}
-
-function saveCart() {
-  localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
 function renderCart() {
@@ -221,6 +228,7 @@ function renderCart() {
     const minus = document.createElement("button");
     minus.className = "qty";
     minus.textContent = "−";
+    minus.disabled = paymentInProgress;
     minus.onclick = () => changeQty(item.product_id, -1);
 
     const quantity = document.createElement("strong");
@@ -229,12 +237,13 @@ function renderCart() {
     const plus = document.createElement("button");
     plus.className = "qty";
     plus.textContent = "+";
-    plus.disabled = item.quantity >= Number(p.stock);
+    plus.disabled = paymentInProgress || item.quantity >= Number(p.stock);
     plus.onclick = () => changeQty(item.product_id, 1);
 
     const remove = document.createElement("button");
     remove.className = "remove";
     remove.textContent = "Remove";
+    remove.disabled = paymentInProgress;
     remove.onclick = () => removeItem(item.product_id);
 
     controls.append(minus, quantity, plus, remove);
@@ -245,10 +254,12 @@ function renderCart() {
 
   el("subtotal").textContent = money(sum);
   el("total").textContent = money(sum);
-  el("placeOrderBtn").disabled = !cart.length;
+  el("placeOrderBtn").disabled = !cart.length || paymentInProgress;
 }
 
 function changeQty(id, change) {
+  if (paymentInProgress) return;
+
   const item = cart.find(x => x.product_id === id);
   const p = products.find(x => x.id === id);
   if (!item || !p) return;
@@ -271,6 +282,8 @@ function changeQty(id, change) {
 }
 
 function removeItem(id) {
+  if (paymentInProgress) return;
+
   cart = cart.filter(x => x.product_id !== id);
   saveCart();
   renderCart();
@@ -279,6 +292,7 @@ function removeItem(id) {
 async function loadCart() {
   if (!client) {
     showStatus("Supabase connection not available.", "error");
+    el("placeOrderBtn").disabled = true;
     return;
   }
 
@@ -329,6 +343,22 @@ async function loadCustomer() {
   el("mobile").value = meta.mobile || "";
 }
 
+function showRecovery(response, attemptData) {
+  const paymentId = response?.razorpay_payment_id || "Not received";
+  const orderId = response?.razorpay_order_id || attemptData?.razorpay_order_id || "Not received";
+
+  el("paymentRecovery").hidden = false;
+  el("recoveryDetails").textContent =
+    "Payment ID: " + paymentId +
+    "\nRazorpay Order ID: " + orderId +
+    "\nAttempt ID: " + (attemptData?.attempt_id || "Not received");
+
+  showStatus(
+    "Payment details received, but order verification is pending. Do not pay again. Save the Payment ID shown below and contact support.",
+    "error"
+  );
+}
+
 async function startPayment(customer) {
   const items = cart.map(x => ({
     product_id: x.product_id,
@@ -337,12 +367,12 @@ async function startPayment(customer) {
 
   const { data, error } = await client.functions.invoke(
     "razorpay-create-order",
-    {
-      body: { customer, items }
-    }
+    { body: { customer, items } }
   );
 
-  if (error) throw new Error(error.message || "Could not create payment order.");
+  if (error) {
+    throw new Error("Could not create payment order: " + error.message);
+  }
 
   if (
     !data ||
@@ -360,6 +390,13 @@ async function startPayment(customer) {
 
   return new Promise((resolve, reject) => {
     let completed = false;
+    let settled = false;
+
+    function fail(error) {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    }
 
     const options = {
       key: data.key_id,
@@ -375,51 +412,52 @@ async function startPayment(customer) {
         contact: customer.mobile
       },
 
-      theme: {
-        color: "#142e53"
-      },
+      theme: { color: "#142e53" },
 
-      handler: async function (response) {
+      handler: async function(response) {
+        if (settled) return;
+
+        completed = true;
+        showStatus("Payment received. Verifying securely...");
+
         try {
-          showStatus("Payment received. Verifying securely...");
-
           const { data: verified, error: verifyError } =
-            await client.functions.invoke("razorpay-verify-payment", {
-              body: {
-                attempt_id: data.attempt_id,
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature
+            await client.functions.invoke(
+              "razorpay-verify-payment",
+              {
+                body: {
+                  attempt_id: data.attempt_id,
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature
+                }
               }
-            });
-
-          if (verifyError) {
-            throw new Error(
-              "Verification Error: " + verifyError.message +
-              " | Payment ID: " + response.razorpay_payment_id
             );
-          }
 
-          if (!verified || !verified.success || !verified.order_id) {
-            throw new Error(
+          if (verifyError || !verified || !verified.success || !verified.order_id) {
+            showRecovery(response, data);
+            settled = true;
+            reject(new Error(
+              verifyError?.message ||
               verified?.error ||
-              "Payment received, but order confirmation is pending. Payment ID: " +
-              response.razorpay_payment_id
-            );
+              "Payment verification is pending."
+            ));
+            return;
           }
 
-          completed = true;
+          settled = true;
           resolve(verified);
 
-        } catch (err) {
-          reject(err);
+        } catch (error) {
+          showRecovery(response, data);
+          fail(error);
         }
       },
 
       modal: {
-        ondismiss: function () {
+        ondismiss: function() {
           if (!completed) {
-            reject(new Error("Payment window closed. No order was confirmed."));
+            fail(new Error("Payment window closed. Please check payment status before trying again."));
           }
         }
       }
@@ -427,10 +465,10 @@ async function startPayment(customer) {
 
     const paymentWindow = new Razorpay(options);
 
-    paymentWindow.on("payment.failed", function (response) {
+    paymentWindow.on("payment.failed", function(response) {
       const reason =
         response.error?.description || "Payment failed or was cancelled.";
-      reject(new Error(reason));
+      fail(new Error(reason));
     });
 
     paymentWindow.open();
@@ -439,6 +477,8 @@ async function startPayment(customer) {
 
 el("checkoutForm").addEventListener("submit", async function(event) {
   event.preventDefault();
+
+  if (paymentInProgress) return;
 
   if (!client) {
     showStatus("Supabase connection not available.", "error");
@@ -460,6 +500,8 @@ el("checkoutForm").addEventListener("submit", async function(event) {
     return;
   }
 
+  if (!el("checkoutForm").reportValidity()) return;
+
   const customer = {
     customer_name: el("customerName").value.trim(),
     mobile: el("mobile").value.trim(),
@@ -480,9 +522,11 @@ el("checkoutForm").addEventListener("submit", async function(event) {
     return;
   }
 
+  paymentInProgress = true;
   const btn = el("placeOrderBtn");
   btn.disabled = true;
   btn.textContent = "Opening Secure Payment...";
+  renderCart();
 
   try {
     showStatus("Creating secure payment order...");
@@ -496,6 +540,7 @@ el("checkoutForm").addEventListener("submit", async function(event) {
 
     el("checkoutForm").reset();
     el("checkoutForm").style.display = "none";
+    el("paymentRecovery").hidden = true;
 
     showStatus(
       "Payment successful! Your Order ID is: " + result.order_id +
@@ -506,9 +551,20 @@ el("checkoutForm").addEventListener("submit", async function(event) {
     el("checkoutSection").scrollIntoView({ behavior: "smooth" });
 
   } catch (error) {
-    showStatus(error.message || "Payment could not be completed.", "error");
-    btn.disabled = false;
+    showStatus(
+      error.message || "Payment could not be completed.",
+      "error"
+    );
+
     btn.textContent = "Pay Now";
+
+  } finally {
+    paymentInProgress = false;
+    if (cart.length) {
+      btn.disabled = false;
+      btn.textContent = "Pay Now";
+      renderCart();
+    }
   }
 });
 
