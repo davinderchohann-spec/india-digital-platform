@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -79,7 +80,7 @@ Login with Email OTP
 <div id="otpSection" class="hidden">
 <label for="otpEmail">Registered Email Address</label>
 <input type="email" id="otpEmail"
-placeholder="Enter registered email">
+placeholder="Enter your registered email">
 
 <button type="button" id="sendButton">Send Login OTP</button>
 
@@ -97,7 +98,7 @@ pattern="[0-9]{8}" placeholder="Enter 8-digit OTP">
 <p id="status" role="status"></p>
 
 <div class="links">
-<p>New user? <a href="./register.html">Create Account</a></p>
+<p>New user? <a id="createAccountLink" href="./register.html">Create Account</a></p>
 <a href="./index.html">← Back to Home</a>
 </div>
 
@@ -108,7 +109,7 @@ or email verification code.
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=17"></script>
+<script src="./supabase-config.js?v=52"></script>
 
 <script>
 const client = window.supabaseClient;
@@ -123,13 +124,21 @@ const verifyButton = document.getElementById("verifyButton");
 const resendButton = document.getElementById("resendButton");
 const statusBox = document.getElementById("status");
 
+const nextPage = new URLSearchParams(window.location.search).get("next");
+const allowedPages = ["cart.html", "checkout.html"];
+
+if (allowedPages.includes(nextPage)) {
+  document.getElementById("createAccountLink").href =
+    "./register.html?next=" + encodeURIComponent(nextPage);
+}
+
 let loginEmail = "";
 
 function showStatus(message) {
   statusBox.textContent = message;
 }
 
-// Check admin permission and redirect
+// Redirect according to account and original shopping destination
 async function redirectAfterLogin() {
   showStatus("Checking account permissions...");
 
@@ -143,10 +152,17 @@ async function redirectAfterLogin() {
   if (data === true) {
     showStatus("Admin login successful! Opening Admin Panel...");
     window.location.replace("./admin.html");
-  } else {
-    showStatus("Login successful! Opening Dashboard...");
-    window.location.replace("./dashboard.html");
+    return;
   }
+
+  if (allowedPages.includes(nextPage)) {
+    showStatus("Login successful! Returning to your shopping cart...");
+    window.location.replace("./" + nextPage);
+    return;
+  }
+
+  showStatus("Login successful! Opening Dashboard...");
+  window.location.replace("./dashboard.html");
 }
 
 if (!client) {
