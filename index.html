@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +9,7 @@
 <meta name="description" content="Shop electronics, gadgets and digital products at India Digital Platform.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=51"></script>
+<script src="./supabase-config.js?v=52"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -18,15 +19,24 @@ button{cursor:pointer}
 
 .top{
 background:#14243a;color:white;padding:13px 3%;
-display:flex;align-items:center;gap:20px;
+display:flex;align-items:center;gap:16px;
 }
 .logo{font-size:20px;font-weight:800;white-space:nowrap}
 .logo span{color:#ffb34d}
+
 .search{display:flex;flex:1;height:42px;min-width:120px}
 .search input{flex:1;min-width:0;border:0;padding:10px;font-size:14px;border-radius:5px 0 0 5px}
 .search button{width:48px;border:0;background:#ffb84d;font-size:20px;border-radius:0 5px 5px 0}
-.toplink{font-size:12px;white-space:nowrap;line-height:1.5}
-.toplink strong{display:block;font-size:14px}
+
+.auth-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.auth-btn{
+display:inline-block;padding:10px 13px;border-radius:5px;
+font-size:13px;font-weight:bold;white-space:nowrap
+}
+.signin{background:#ffb84d;color:#14243a}
+.signup{background:white;color:#14243a}
+.dashboard-btn{background:#ffb84d;color:#14243a}
+
 .cart{font-weight:bold;white-space:nowrap;font-size:14px}
 
 .nav{
@@ -114,15 +124,22 @@ footer a{color:white;margin:0 8px}
 @media(max-width:1000px){
 .products{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
 @media(max-width:750px){
 .top{flex-wrap:wrap;gap:12px}
 .logo{flex:1}
-.search{order:4;flex-basis:100%}
+.search{order:5;flex-basis:100%}
 .products{grid-template-columns:repeat(3,minmax(0,1fr))}
 .product-image{height:125px}
 .hero{padding:25px;min-height:190px}
 }
+
 @media(max-width:520px){
+.top{gap:9px}
+.logo{font-size:18px}
+.auth-buttons{gap:5px}
+.auth-btn{padding:9px 10px;font-size:12px}
+.cart{font-size:13px}
 .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .product{padding:9px}
 .product-image{height:115px}
@@ -130,6 +147,7 @@ footer a{color:white;margin:0 8px}
 .hero-art{font-size:55px}
 .category{min-width:90px}
 }
+
 </style>
 </head>
 
@@ -146,15 +164,10 @@ footer a{color:white;margin:0 8px}
 <button type="submit">⌕</button>
 </form>
 
-<a class="toplink" id="accountLink" href="./login.html">
-Hello, Sign In
-<strong>My Account</strong>
-</a>
-
-<a class="toplink" href="./my-orders.html">
-Your Orders
-<strong>Track Orders</strong>
-</a>
+<div class="auth-buttons" id="authButtons">
+<a class="auth-btn signin" href="./login.html">Sign In</a>
+<a class="auth-btn signup" href="./register.html">Sign Up</a>
+</div>
 
 <a class="cart" href="./cart.html">
 🛒 Cart (<span id="cartCount">0</span>)
@@ -186,24 +199,31 @@ Shop Now →
 </section>
 
 <section id="categories" class="categories">
+
 <a class="category" href="#store" data-category="All">
 <span>🛍️</span>All Products
 </a>
+
 <a class="category" href="#store" data-category="Electronics">
 <span>🎧</span>Electronics
 </a>
+
 <a class="category" href="#store" data-category="Mobiles">
 <span>📱</span>Mobiles
 </a>
+
 <a class="category" href="#store" data-category="Watches">
 <span>⌚</span>Watches
 </a>
+
 <a class="category" href="#store" data-category="Accessories">
 <span>🔌</span>Accessories
 </a>
+
 <a class="category" href="#store" data-category="Fashion">
 <span>👕</span>Fashion
 </a>
+
 </section>
 
 <section class="section" id="store">
@@ -213,6 +233,7 @@ Shop Now →
 <h2>🛒 All Products</h2>
 <p class="muted">Explore products available in our store</p>
 </div>
+
 <p class="muted" id="productCount">Loading products...</p>
 </div>
 
@@ -264,42 +285,62 @@ return [];
 }
 
 function updateCartCount(){
+
 const count=readCart().reduce(
 (sum,item)=>sum+Number(item.quantity||0),0
 );
+
 document.getElementById("cartCount").textContent=count;
+
 }
 
 function addToCart(productId,button){
 
-const product=allProducts.find(p=>String(p.id)===String(productId));
+const product=allProducts.find(
+p=>String(p.id)===String(productId)
+);
+
 if(!product)return;
 
 let cart=readCart();
-let found=cart.find(x=>String(x.product_id)===String(productId));
+
+let found=cart.find(
+x=>String(x.product_id)===String(productId)
+);
 
 if(found){
+
 if(Number(found.quantity)>=Number(product.stock)){
 alert("Available stock limit reached.");
 return;
 }
+
 found.quantity=Number(found.quantity)+1;
+
 }else{
+
 cart.push({product_id:productId,quantity:1});
+
 }
 
 localStorage.setItem(CART_KEY,JSON.stringify(cart));
+
 updateCartCount();
 
 const oldText=button.textContent;
+
 button.textContent="Added ✓";
+
 setTimeout(()=>button.textContent=oldText,1200);
+
 }
 
 function renderProducts(){
 
 const box=document.getElementById("liveProducts");
-const search=document.getElementById("searchInput").value.trim().toLowerCase();
+
+const search=document.getElementById("searchInput")
+.value.trim().toLowerCase();
 
 box.innerHTML="";
 
@@ -313,7 +354,8 @@ String(p.description||"").toLowerCase().includes(search);
 
 const matchesCategory=
 selectedCategory==="All" ||
-String(p.category||"").toLowerCase().includes(selectedCategory.toLowerCase());
+String(p.category||"").toLowerCase()
+.includes(selectedCategory.toLowerCase());
 
 return matchesSearch&&matchesCategory;
 
@@ -323,8 +365,12 @@ document.getElementById("productCount").textContent=
 filtered.length+" Products";
 
 if(filtered.length===0){
-box.innerHTML='<div class="message">No matching products found.</div>';
+
+box.innerHTML=
+'<div class="message">No matching products found.</div>';
+
 return;
+
 }
 
 filtered.forEach(p=>{
@@ -338,25 +384,33 @@ imageBox.className="product-image";
 if(p.image_url){
 
 const img=document.createElement("img");
+
 img.src=p.image_url;
 img.alt=p.name||"Product";
 img.loading="lazy";
 
 img.onerror=()=>{
+
 img.remove();
+
 const fallback=document.createElement("span");
 fallback.className="placeholder";
 fallback.textContent="🛍️";
+
 imageBox.appendChild(fallback);
+
 };
 
 imageBox.appendChild(img);
 
 }else{
+
 const fallback=document.createElement("span");
 fallback.className="placeholder";
 fallback.textContent="🛍️";
+
 imageBox.appendChild(fallback);
+
 }
 
 const name=document.createElement("h3");
@@ -368,30 +422,44 @@ category.textContent=p.category||"General";
 
 const price=document.createElement("div");
 price.className="price";
-price.textContent="₹"+Number(p.selling_price||0).toLocaleString("en-IN");
+
+price.textContent=
+"₹"+Number(p.selling_price||0).toLocaleString("en-IN");
 
 card.append(imageBox,name,category,price);
 
 if(Number(p.mrp)>Number(p.selling_price)){
+
 const mrp=document.createElement("p");
 mrp.className="mrp";
-mrp.textContent="MRP ₹"+Number(p.mrp).toLocaleString("en-IN");
+
+mrp.textContent=
+"MRP ₹"+Number(p.mrp).toLocaleString("en-IN");
+
 card.appendChild(mrp);
+
 }
 
 const stock=document.createElement("p");
 stock.className="stock";
 
 const available=Number(p.stock||0)>0;
-stock.textContent=available?"In Stock: "+p.stock:"Out of Stock";
+
+stock.textContent=
+available?"In Stock: "+p.stock:"Out of Stock";
 
 if(!available)stock.classList.add("out-stock");
+
 card.appendChild(stock);
 
 const button=document.createElement("button");
+
 button.className="add-btn";
 button.type="button";
-button.textContent=available?"Add to Cart":"Out of Stock";
+
+button.textContent=
+available?"Add to Cart":"Out of Stock";
+
 button.disabled=!available;
 
 button.addEventListener("click",()=>{
@@ -399,6 +467,7 @@ addToCart(p.id,button);
 });
 
 card.appendChild(button);
+
 box.appendChild(card);
 
 });
@@ -408,11 +477,16 @@ box.appendChild(card);
 async function loadProducts(){
 
 const box=document.getElementById("liveProducts");
+
 const client=window.supabaseClient;
 
 if(!client){
-box.innerHTML='<div class="message error">Store connection failed. Please refresh.</div>';
+
+box.innerHTML=
+'<div class="message error">Store connection failed. Please refresh.</div>';
+
 return;
+
 }
 
 try{
@@ -442,32 +516,70 @@ document.getElementById("productCount").textContent="";
 
 }
 
-document.getElementById("searchForm").addEventListener("submit",function(e){
+document.getElementById("searchForm")
+.addEventListener("submit",function(e){
+
 e.preventDefault();
+
 renderProducts();
-document.getElementById("store").scrollIntoView({behavior:"smooth"});
+
+document.getElementById("store")
+.scrollIntoView({behavior:"smooth"});
+
 });
 
-document.getElementById("searchInput").addEventListener("input",renderProducts);
+document.getElementById("searchInput")
+.addEventListener("input",renderProducts);
 
 document.querySelectorAll(".category").forEach(link=>{
+
 link.addEventListener("click",()=>{
+
 selectedCategory=link.dataset.category||"All";
+
 renderProducts();
+
 });
+
 });
 
 async function checkLogin(){
 
 const client=window.supabaseClient;
+
 if(!client)return;
 
-const {data}=await client.auth.getSession();
+const buttons=document.getElementById("authButtons");
+
+try{
+
+const {data,error}=await client.auth.getSession();
+
+if(error)throw error;
 
 if(data.session){
-document.getElementById("accountLink").href="./dashboard.html";
-document.getElementById("accountLink").innerHTML=
-"Hello, Customer<strong>My Dashboard</strong>";
+
+buttons.innerHTML=`
+<a class="auth-btn dashboard-btn" href="./dashboard.html">
+My Dashboard
+</a>`;
+
+}else{
+
+buttons.innerHTML=`
+<a class="auth-btn signin" href="./login.html">
+Sign In
+</a>
+<a class="auth-btn signup" href="./register.html">
+Sign Up
+</a>`;
+
+}
+
+}catch(error){
+
+console.error("Login status error:",error);
+
 }
 
 }
