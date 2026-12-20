@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders - India Digital Platform</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f0f3fa;
+  color:#17213a;
+}
+header{
+  background:#142440;
+  color:white;
+  padding:18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+header h2{font-size:19px;margin:0}
+header a{color:white;text-decoration:none;font-size:14px}
+.container{max-width:950px;margin:25px auto;padding:15px}
+.heading{margin-bottom:20px}
+.heading h1{font-size:25px;margin:0 0 8px}
+.heading p{color:#687386;margin:0}
+.order-card{
+  background:white;
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:0 4px 18px #0000000a;
+}
+.order-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  border-bottom:1px solid #e8edf3;
+  padding-bottom:14px;
+}
+.order-id{font-size:13px;color:#687386;overflow-wrap:anywhere}
+.status{
+  display:inline-block;
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  text-transform:capitalize;
+}
+.pending{background:#fff1cc;color:#856000}
+.confirmed{background:#dcfce7;color:#16723c}
+.in_progress{background:#dbeafe;color:#1d4ed8}
+.shipped{background:#e0e7ff;color:#3730a3}
+.delivered{background:#d1fae5;color:#047857}
+.cancelled{background:#fee2e2;color:#b91c1c}
+.order-info{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:15px;
+  padding:16px 0;
+}
+.info-label{font-size:12px;color:#687386;margin-bottom:5px}
+.info-value{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.product-list{
+  background:#f7f9fc;
+  border-radius:10px;
+  padding:13px;
+  margin:10px 0;
+}
+.product-row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:7px 0;
+  font-size:14px;
+}
+.total{
+  border-top:1px solid #e0e6ef;
+  padding-top:13px;
+  display:flex;
+  justify-content:space-between;
+  font-size:17px;
+  font-weight:bold;
+}
+.message{
+  background:#eaf2ff;
+  padding:16px;
+  border-radius:10px;
+  color:#244d78;
+  line-height:1.5;
+}
+.error{background:#fee2e2;color:#b91c1c}
+button{
+  border:0;
+  border-radius:8px;
+  background:#24558b;
+  color:white;
+  padding:11px 16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+@media(max-width:600px){
+  .container{padding:12px}
+  .order-info{grid-template-columns:1fr}
+  .order-card{padding:15px}
+  header h2{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
+<a href="./dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<div class="heading">
+<h1>📦 My Orders</h1>
+<p>View your orders and track their current status.</p>
+</div>
+
+<div class="actions">
+<button id="refreshBtn">Refresh Orders</button>
+<button onclick="window.location.href='./index.html'">Continue Shopping</button>
+</div>
+
+<div id="ordersList" class="message">
+Loading your orders...
+</div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=51"></script>
+
+<script>
+const client = window.supabaseClient;
+const ordersList = document.getElementById("ordersList");
+const refreshBtn = document.getElementById("refreshBtn");
+
+function safeText(value){
+  return String(value ?? "");
+}
+
+function formatDate(value){
+  if(!value) return "Not available";
+  return new Date(value).toLocaleString("en-IN");
+}
+
+function money(value){
+  return "₹" + Number(value || 0).toLocaleString("en-IN");
+}
+
+function statusClass(status){
+  const allowed = [
+    "pending","confirmed","in_progress",
+    "shipped","delivered","cancelled"
+  ];
+  return allowed.includes(status) ? status : "pending";
+}
+
+function makeInfo(label,value){
+  const box=document.createElement("div");
+  const title=document.createElement("div");
+  title.className="info-label";
+  title.textContent=label;
+
+  const content=document.createElement("div");
+  content.className="info-value";
+  content.textContent=safeText(value || "Not available");
+
+  box.append(title,content);
+  return box;
+}
+
+function renderOrders(orders){
+  ordersList.replaceChildren();
+
+  if(!orders || orders.length===0){
+    ordersList.className="message";
+    ordersList.textContent="You have not placed any orders yet.";
+    return;
+  }
+
+  ordersList.className="";
+
+  orders.forEach(order=>{
+    const card=document.createElement("section");
+    card.className="order-card";
+
+    const top=document.createElement("div");
+    top.className="order-top";
+
+    const id=document.createElement("div");
+    id.className="order-id";
+    id.textContent="Order ID: "+order.id;
+
+    const badge=document.createElement("span");
+    badge.className="status "+statusClass(order.status);
+    badge.textContent=(order.status || "pending").replaceAll("_"," ");
+
+    top.append(id,badge);
+
+    const info=document.createElement("div");
+    info.className="order-info";
+    info.append(
+      makeInfo("Order Date",formatDate(order.created_at)),
+      makeInfo("Customer",order.customer_name),
+      makeInfo("Mobile",order.mobile),
+      makeInfo("Delivery Address",
+        [order.address,order.city,order.state,order.pincode]
+        .filter(Boolean).join(", "))
+    );
+
+    const products=document.createElement("div");
+    products.className="product-list";
+
+    const productTitle=document.createElement("strong");
+    productTitle.textContent="Products";
+    products.appendChild(productTitle);
+
+    (order.store_order_items || []).forEach(item=>{
+      const row=document.createElement("div");
+      row.className="product-row";
+
+      const name=document.createElement("span");
+      name.textContent=safeText(item.product_name)+
+        " × "+safeText(item.quantity);
+
+      const amount=document.createElement("strong");
+      amount.textContent=money(item.line_total);
+
+      row.append(name,amount);
+      products.appendChild(row);
+    });
+
+    const total=document.createElement("div");
+    total.className="total";
+
+    const totalLabel=document.createElement("span");
+    totalLabel.textContent="Total Amount";
+
+    const totalAmount=document.createElement("span");
+    totalAmount.textContent=money(order.total_amount);
+
+    total.append(totalLabel,totalAmount);
+
+    card.append(top,info,products,total);
+    ordersList.appendChild(card);
+  });
+}
+
+async function loadOrders(){
+  if(!client){
+    ordersList.className="message error";
+    ordersList.textContent="Supabase connection failed. Please refresh.";
+    return;
+  }
+
+  refreshBtn.disabled=true;
+  refreshBtn.textContent="Loading...";
+  ordersList.className="message";
+  ordersList.textContent="Loading your orders...";
+
+  try{
+    const {data:sessionData,error:sessionError} =
+      await client.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    if(!sessionData.session){
+      window.location.href="./login.html";
+      return;
+    }
+
+    const {data,error}=await client
+      .from("store_orders")
+      .select(`
+        id,
+        customer_name,
+        mobile,
+        address,
+        city,
+        state,
+        pincode,
+        total_amount,
+        status,
+        created_at,
+        store_order_items(
+          product_name,
+          unit_price,
+          quantity,
+          line_total
+        )
+      `)
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    renderOrders(data || []);
+
+  }catch(error){
+    console.error("My Orders Error:",error);
+    ordersList.className="message error";
+    ordersList.textContent="Unable to load orders: "+error.message;
+  }finally{
+    refreshBtn.disabled=false;
+    refreshBtn.textContent="Refresh Orders";
+  }
+}
+
+refreshBtn.addEventListener("click",loadOrders);
+loadOrders();
+</script>
+
+</body>
+</html>
