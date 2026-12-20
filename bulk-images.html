@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk Product Image Upload | India Digital Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js?v=58"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5fa;color:#17243b;font-family:Arial,sans-serif}
+header{background:#142e53;color:white;padding:20px}
+main{max-width:850px;margin:20px auto;padding:0 14px}
+.card{background:white;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 4px 15px #0000000a}
+h2,h3{margin-top:0}
+p{line-height:1.5;color:#526078}
+.btn{display:inline-block;border:0;border-radius:8px;padding:12px 16px;background:#24558b;color:white;font-weight:bold;cursor:pointer}
+.btn:disabled{opacity:.5}
+.secondary{background:#687789}
+input[type=file]{display:block;width:100%;margin:14px 0;padding:12px;border:1px solid #ccd5e0;border-radius:8px}
+.message{padding:12px;background:#eaf2ff;border-radius:8px;line-height:1.5;white-space:pre-wrap}
+.error{background:#fde8e8;color:#9c2525}
+.success{background:#e8f5e9;color:#24753c}
+.tablebox{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #e5eaf0;font-size:13px}
+th{background:#f5f7fb}
+.muted{font-size:12px;color:#718096}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
+<div>Bulk Product Image Upload</div>
+</header>
+
+<main>
+<div class="card">
+<h3>Upload Multiple Product Photos</h3>
+
+<p>
+Choose multiple image files. Each file name must match the product name.
+Example: <b>boat-airdopes-161.jpg</b> matches
+“boAt Airdopes 161”.
+</p>
+
+<p>
+Supported formats: JPG, PNG and WEBP.
+Photos will upload to Supabase Storage and automatically update the matching product.
+</p>
+
+<p class="muted">
+Use lowercase file names with hyphens instead of spaces.
+Do not upload ZIP files.
+</p>
+
+<input
+id="files"
+type="file"
+accept="image/jpeg,image/png,image/webp"
+multiple
+>
+
+<button class="btn" id="uploadBtn" type="button">
+Upload & Update Products
+</button>
+
+<a class="btn secondary"
+href="./admin.html"
+style="text-decoration:none;margin-left:6px">
+Back to Admin
+</a>
+
+<p id="status" class="message">Checking admin access...</p>
+</div>
+
+<div class="card">
+<h3>Upload Results</h3>
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Matched Product</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody id="results">
+<tr><td colspan="3">No uploads yet.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+
+<script>
+const client = window.supabaseClient;
+
+const el = id => document.getElementById(id);
+
+function slug(value) {
+ return String(value || "")
+  .toLowerCase()
+  .normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .replace(/&/g, " and ")
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-+|-+$/g, "");
+}
+
+function setStatus(message, type = "") {
+ el("status").textContent = message;
+ el("status").className = "message " + type;
+}
+
+function addResult(file, product, result) {
+ const tr = document.createElement("tr");
+
+ [file, product || "No match", result].forEach(value => {
+  const td = document.createElement("td");
+  td.textContent = value;
+  tr.appendChild(td);
+ });
+
+ el("results").appendChild(tr);
+}
+
+async function init() {
+ if (!client) {
+  throw new Error("Supabase connection missing. Check supabase-config.js.");
+ }
+
+ const {
+  data: { session },
+  error
+ } = await client.auth.getSession();
+
+ if (error) throw error;
+
+ if (!session) {
+  location.href = "./login.html?next=bulk-images.html";
+  return;
+ }
+
+ const { data, error: adminError } = await client.rpc("is_admin");
+
+ if (adminError) throw adminError;
+
+ if (data !== true) {
+  throw new Error("Admin access required.");
+ }
+
+ setStatus("Admin verified. Select product images to begin.", "success");
+}
+
+el("uploadBtn").addEventListener("click", async () => {
+ const files = Array.from(el("files").files || []);
+
+ if (!files.length) {
+  setStatus("Please choose one or more image files first.", "error");
+  return;
+ }
+
+ const btn = el("uploadBtn");
+ btn.disabled = true;
+ el("results").replaceChildren();
+
+ try {
+  const { data: products, error } = await client
+   .from("products")
+   .select("id,name");
+
+  if (error) throw error;
+
+  const productMap = new Map(
+   products.map(p => [slug(p.name), p])
+  );
+
+  let uploaded = 0;
+  let unmatched = 0;
+  let failed = 0;
+
+  for (let i = 0; i < files.length; i++) {
+   const file = files[i];
+   const ext = (file.name.split(".").pop() || "").toLowerCase();
+   const base = file.name.replace(/\.[^.]+$/, "");
+   const product = productMap.get(slug(base));
+
+   if (
+    !["jpg", "jpeg", "png", "webp"].includes(ext) ||
+    !file.type.startsWith("image/")
+   ) {
+    failed++;
+    addResult(file.name, "—", "Skipped: unsupported format");
+    continue;
+   }
+
+   if (!product) {
+    unmatched++;
+    addResult(
+     file.name,
+     "No matching product",
+     "Rename file to product-name.jpg"
+    );
+    continue;
+   }
+
+   try {
+    const path = product.id + "." + ext;
+
+    const { error: uploadError } = await client.storage
+     .from("product-images")
+     .upload(path, file, {
+      upsert: true,
+      contentType: file.type,
+      cacheControl: "3600"
+     });
+
+    if (uploadError) throw uploadError;
+
+    const { data: publicData } = client.storage
+     .from("product-images")
+     .getPublicUrl(path);
+
+    const { error: updateError } = await client
+     .from("products")
+     .update({
+      image_url: publicData.publicUrl,
+      updated_at: new Date().toISOString()
+     })
+     .eq("id", product.id);
+
+    if (updateError) throw updateError;
+
+    uploaded++;
+
+    addResult(
+     file.name,
+     product.name,
+     "Uploaded and product updated"
+    );
+
+   } catch (err) {
+    failed++;
+    addResult(file.name, product.name, "Failed: " + err.message);
+   }
+
+   setStatus("Processed " + (i + 1) + " of " + files.length + " files...");
+  }
+
+  setStatus(
+   "Finished. Updated: " + uploaded +
+   " | No product match: " + unmatched +
+   " | Failed/skipped: " + failed,
+   failed || unmatched ? "" : "success"
+  );
+
+ } catch (err) {
+  setStatus("Upload stopped: " + err.message, "error");
+
+ } finally {
+  btn.disabled = false;
+ }
+});
+
+init().catch(err => setStatus(err.message, "error"));
+</script>
+
+</body>
+</html>
