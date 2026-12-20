@@ -35,7 +35,7 @@ input,textarea{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;bo
 textarea{min-height:85px;resize:vertical}
 .full{grid-column:1/-1}
 .checkout{width:100%;background:#ffad36;color:#17243b;padding:15px;font-size:16px;margin-top:15px}
-.message{padding:12px;border-radius:7px;background:#eaf2ff;margin-top:12px;line-height:1.5}
+.message{padding:12px;border-radius:7px;background:#eaf2ff;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
 .error{background:#fde8e8;color:#9c2525}
 .success{background:#e5f7eb;color:#176b36}
 .empty{text-align:center;padding:35px;color:#667085}
@@ -395,8 +395,8 @@ async function startPayment(customer) {
 
           if (verifyError) {
             throw new Error(
-              "Payment verification could not be completed. Payment ID: " +
-              response.razorpay_payment_id
+              "Verification Error: " + verifyError.message +
+              " | Payment ID: " + response.razorpay_payment_id
             );
           }
 
