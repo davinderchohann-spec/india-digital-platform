@@ -8,44 +8,135 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
-header{height:72px;background:#111d35;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:fixed;top:0;left:0;right:0;z-index:10}
+
+header{
+height:72px;background:#111d35;color:white;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 18px;position:fixed;top:0;left:0;right:0;z-index:10
+}
 header h1{font-size:17px}
-.menu-btn{background:#ff9933;color:#17213a;border:0;padding:10px 14px;border-radius:8px;font-size:20px;cursor:pointer}
-.sidebar{position:fixed;top:72px;left:0;bottom:0;width:245px;background:#172b4d;color:white;padding:22px 15px;overflow-y:auto;z-index:20;transition:transform .25s}
-.sidebar a,.sidebar button{display:block;width:100%;text-align:left;padding:14px 15px;margin-bottom:7px;border:0;border-radius:9px;background:transparent;color:white;text-decoration:none;font-size:15px;cursor:pointer}
+.menu-btn{
+background:#ff9933;color:#17213a;border:0;
+padding:10px 14px;border-radius:8px;font-size:20px;cursor:pointer
+}
+
+.sidebar{
+position:fixed;top:72px;left:0;bottom:0;width:245px;
+background:#172b4d;color:white;padding:22px 15px;
+overflow-y:auto;z-index:20;transition:transform .25s
+}
+.sidebar a,.sidebar button{
+display:block;width:100%;text-align:left;padding:14px 15px;
+margin-bottom:7px;border:0;border-radius:9px;
+background:transparent;color:white;text-decoration:none;
+font-size:15px;cursor:pointer
+}
 .sidebar a:hover,.sidebar a.active{background:#285c91}
 .sidebar .logout{color:#ffb45c}
-.overlay{display:none;position:fixed;inset:72px 0 0;background:#0007;z-index:15}
-main{max-width:1000px;margin:100px auto 30px;margin-left:275px;width:calc(100% - 300px)}
-.welcome{background:linear-gradient(120deg,#172c50,#285c91);color:white;padding:30px;border-radius:20px;margin-bottom:20px}
+
+.overlay{
+display:none;position:fixed;inset:72px 0 0;
+background:#0007;z-index:15
+}
+
+main{
+max-width:1000px;margin:100px auto 30px;
+margin-left:275px;width:calc(100% - 300px)
+}
+
+.welcome{
+background:linear-gradient(120deg,#172c50,#285c91);
+color:white;padding:30px;border-radius:20px;margin-bottom:20px
+}
 .welcome h2{font-size:27px;margin-bottom:12px}
 .welcome p{margin:8px 0;overflow-wrap:anywhere}
-.card{background:white;border-radius:17px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #00000008}
+
+.card{
+background:white;border-radius:17px;padding:22px;
+margin-bottom:18px;box-shadow:0 5px 20px #00000008
+}
 .card h3{color:#697789;font-size:18px;margin-bottom:15px}
 .value{font-size:26px;font-weight:bold;overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.product{border:1px solid #e4eaf2;border-radius:15px;padding:20px;text-align:center;background:#fff}
+
+.summary-grid{
+display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+}
+.summary-card{
+background:linear-gradient(135deg,#fff,#f5f8ff);
+border:1px solid #e4eaf2;border-radius:14px;
+padding:18px;text-align:center
+}
+.summary-icon{font-size:32px;margin-bottom:10px}
+.summary-label{font-size:13px;color:#697789;margin-bottom:9px}
+.summary-value{font-size:24px;font-weight:bold;color:#172b4d}
+.summary-card.amount .summary-value{color:#187a42}
+
+.grid{
+display:grid;grid-template-columns:repeat(2,1fr);gap:14px
+}
+.product{
+border:1px solid #e4eaf2;border-radius:15px;
+padding:20px;text-align:center;background:#fff
+}
 .bulb{font-size:45px;margin:12px}
 .product h3{color:#172b4d;margin:10px}
 .price{font-size:25px;font-weight:bold;color:#187a42;margin:12px}
-.product button{background:#1e4777;color:white;border:0;padding:13px 17px;border-radius:8px;cursor:pointer;width:100%}
-.notice{font-size:13px;line-height:1.6;color:#687386;margin-top:12px;overflow-wrap:anywhere}
-.history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.7;overflow-wrap:anywhere}
-.site-footer{background:#111d35;color:white;padding:25px 15px;border-radius:16px;margin:25px 0;text-align:center;line-height:2}
-.site-footer a{color:white;text-decoration:none;margin:0 8px;font-size:13px}
-#productModal{display:none;position:fixed;inset:0;background:#0009;z-index:100;align-items:center;justify-content:center;padding:15px}
-.modal-content{background:white;border-radius:20px;padding:25px;width:100%;max-width:390px;text-align:center;max-height:90vh;overflow-y:auto}
-.close-btn{float:right;border:0;background:#eee;padding:8px 12px;border-radius:8px;font-size:18px;cursor:pointer}
+.product button{
+background:#1e4777;color:white;border:0;padding:13px 17px;
+border-radius:8px;cursor:pointer;width:100%
+}
+
+.notice{
+font-size:13px;line-height:1.6;color:#687386;
+margin-top:12px;overflow-wrap:anywhere
+}
+.history-item{
+padding:14px 0;border-bottom:1px solid #e5eaf1;
+line-height:1.7;overflow-wrap:anywhere
+}
+.history-item:last-child{border-bottom:0}
+
+.site-footer{
+background:#111d35;color:white;padding:25px 15px;
+border-radius:16px;margin:25px 0;text-align:center;line-height:2
+}
+.site-footer a{
+color:white;text-decoration:none;margin:0 8px;font-size:13px
+}
+
+#productModal{
+display:none;position:fixed;inset:0;background:#0009;
+z-index:100;align-items:center;justify-content:center;padding:15px
+}
+.modal-content{
+background:white;border-radius:20px;padding:25px;
+width:100%;max-width:390px;text-align:center;
+max-height:90vh;overflow-y:auto
+}
+.close-btn{
+float:right;border:0;background:#eee;padding:8px 12px;
+border-radius:8px;font-size:18px;cursor:pointer
+}
 .detail-bulb{font-size:65px;padding:20px}
 .detail-price{color:#16834a;margin:15px;font-size:28px}
-.purchase-btn{background:#ff9933;color:#17213a;border:0;padding:15px;border-radius:9px;width:100%;font-size:16px;font-weight:bold;cursor:pointer;margin-top:18px}
-.close-bottom{background:#e9edf4;color:#17213a;border:0;padding:12px;border-radius:9px;width:100%;margin-top:10px;cursor:pointer}
+.purchase-btn{
+background:#ff9933;color:#17213a;border:0;padding:15px;
+border-radius:9px;width:100%;font-size:16px;
+font-weight:bold;cursor:pointer;margin-top:18px
+}
+.close-bottom{
+background:#e9edf4;color:#17213a;border:0;padding:12px;
+border-radius:9px;width:100%;margin-top:10px;cursor:pointer
+}
+
 @media(max-width:750px){
 .sidebar{transform:translateX(-100%)}
 .sidebar.open{transform:translateX(0)}
 .overlay.show{display:block}
 main{width:92%;margin:95px auto 25px}
 .grid{grid-template-columns:1fr}
+.summary-grid{grid-template-columns:1fr}
+.welcome h2{font-size:23px}
 }
 </style>
 </head>
@@ -61,6 +152,7 @@ main{width:92%;margin:95px auto 25px}
 <a href="./dashboard.html" class="active">🏠 Dashboard</a>
 <a href="#products">💡 Virtual Products</a>
 <a href="#mybulbs">📦 My Bulbs</a>
+<a href="#summary">📊 Demo Summary</a>
 <a href="#history">📜 Purchase History</a>
 <a href="./profile.html">👤 My Profile</a>
 <a href="./account.html">📋 Account Details</a>
@@ -91,6 +183,34 @@ main{width:92%;margin:95px auto 25px}
 <h3>💡 My Virtual Bulbs</h3>
 <div class="value" id="bulbBalance">0 Bulbs</div>
 <p class="notice">Demo balance only. No real payment or financial value.</p>
+</section>
+
+<section class="card" id="summary">
+<h3>📊 Demo Summary</h3>
+
+<div class="summary-grid">
+
+<div class="summary-card">
+<div class="summary-icon">💡</div>
+<div class="summary-label">Total Demo Bulbs</div>
+<div class="summary-value" id="totalBulbs">0</div>
+</div>
+
+<div class="summary-card">
+<div class="summary-icon">📦</div>
+<div class="summary-label">Total Demo Orders</div>
+<div class="summary-value" id="totalOrders">0</div>
+</div>
+
+<div class="summary-card amount">
+<div class="summary-icon">🧾</div>
+<div class="summary-label">Total Demo Amount</div>
+<div class="summary-value" id="totalAmount">₹0</div>
+</div>
+
+</div>
+
+<p class="notice">ये केवल Demo आँकड़े हैं। कोई वास्तविक भुगतान या कमाई नहीं हुई है।</p>
 </section>
 
 <section class="card" id="products">
@@ -170,7 +290,7 @@ Professional Digital Services<br>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=37"></script>
+<script src="./supabase-config.js?v=38"></script>
 
 <script>
 let selectedProduct=null;
@@ -182,9 +302,13 @@ return "demo_bulb_data_"+currentUserId;
 
 function getSavedData(){
 try{
-return JSON.parse(localStorage.getItem(storageKey()))||{
-bulbs:0,
-history:[]
+const data=JSON.parse(localStorage.getItem(storageKey())||"null");
+if(!data || typeof data!=="object") {
+return {bulbs:0,history:[]};
+}
+return {
+bulbs:Number(data.bulbs)||0,
+history:Array.isArray(data.history)?data.history:[]
 };
 }catch(e){
 return {bulbs:0,history:[]};
@@ -211,10 +335,26 @@ document.getElementById("productModal").style.display="none";
 }
 
 function renderDemoData(){
+
 const saved=getSavedData();
 
+const totalBulbs=saved.history.reduce(
+(sum,item)=>sum+(Number(item.quantity)||0),0
+);
+
+const totalOrders=saved.history.length;
+
+const totalAmount=saved.history.reduce(
+(sum,item)=>sum+(Number(item.amount)||0),0
+);
+
 document.getElementById("bulbBalance").textContent=
-saved.bulbs+" Bulbs";
+totalBulbs+" Bulbs";
+
+document.getElementById("totalBulbs").textContent=totalBulbs;
+document.getElementById("totalOrders").textContent=totalOrders;
+document.getElementById("totalAmount").textContent=
+"₹"+totalAmount.toLocaleString("en-IN");
 
 const historyBox=document.getElementById("purchaseHistory");
 historyBox.replaceChildren();
@@ -224,40 +364,42 @@ historyBox.textContent="No demo purchases yet.";
 return;
 }
 
-saved.history.forEach(p=>{
-const item=document.createElement("div");
-item.className="history-item";
+saved.history.forEach(item=>{
+
+const row=document.createElement("div");
+row.className="history-item";
 
 const name=document.createElement("strong");
-name.textContent=p.product_name;
+name.textContent=item.product_name;
 
-const details=document.createElement("p");
-details.textContent="Quantity: "+p.quantity+" Bulbs";
+const quantity=document.createElement("p");
+quantity.textContent="Quantity: "+item.quantity+" Bulbs";
 
 const amount=document.createElement("p");
-amount.textContent="Demo Price: ₹"+p.amount;
+amount.textContent="Demo Price: ₹"+
+(Number(item.amount)||0).toLocaleString("en-IN");
 
 const status=document.createElement("p");
 status.textContent="Status: DEMO ONLY - NOT PAID";
 
 const date=document.createElement("p");
 date.className="notice";
-date.textContent=new Date(p.created_at).toLocaleString();
+date.textContent=new Date(item.created_at).toLocaleString();
 
-item.append(name,details,amount,status,date);
-historyBox.appendChild(item);
+row.append(name,quantity,amount,status,date);
+historyBox.appendChild(row);
+
 });
 }
 
 function purchaseNow(){
+
 if(!selectedProduct || !currentUserId)return;
 
 const quantity=selectedProduct.quantity;
 const price=selectedProduct.price;
 
 const saved=getSavedData();
-
-saved.bulbs+=quantity;
 
 saved.history.unshift({
 product_name:quantity+" Virtual Bulb"+(quantity>1?"s":""),
@@ -266,6 +408,10 @@ amount:price,
 payment_status:"DEMO ONLY",
 created_at:new Date().toISOString()
 });
+
+saved.bulbs=saved.history.reduce(
+(sum,item)=>sum+(Number(item.quantity)||0),0
+);
 
 localStorage.setItem(storageKey(),JSON.stringify(saved));
 
@@ -299,6 +445,7 @@ return;
 }
 
 try{
+
 const {data,error}=await client.auth.getSession();
 
 if(error)throw error;
@@ -322,18 +469,23 @@ user.email_confirmed_at?"Email Verified":"Email Not Verified";
 
 el("logoutBtn").onclick=async()=>{
 const {error}=await client.auth.signOut();
+
 if(error){
 alert("Logout failed: "+error.message);
 return;
 }
+
 window.location.href="./login.html";
 };
 
 renderDemoData();
 
 }catch(error){
+
 console.error("Dashboard Error:",error);
-el("purchaseHistory").textContent="Dashboard Error: "+error.message;
+el("purchaseHistory").textContent=
+"Dashboard Error: "+error.message;
+
 }
 
 })();
