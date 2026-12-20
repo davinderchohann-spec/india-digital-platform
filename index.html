@@ -3,55 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>India Digital Platform | Online Shopping</title>
+<title>India Digital Platform | Mega Sale</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=61"></script>
+<script src="./supabase-config.js?v=62"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f4f6fa;color:#17243a}
+body{font-family:Arial,sans-serif;background:#f3f5fa;color:#17243a}
 a{text-decoration:none;color:inherit}
 button,input{font-family:inherit}
 button{cursor:pointer}
-.top{background:#14243a;color:white;padding:13px 3%;display:flex;align-items:center;gap:14px}
+.top{background:#101d36;color:white;padding:13px 3%;display:flex;align-items:center;gap:14px}
 .logo{font-size:20px;font-weight:900;white-space:nowrap}
-.logo span{color:#ffb84d}
+.logo span{color:#ffbd32}
 .search{display:flex;flex:1;height:43px;min-width:100px}
 .search input{flex:1;min-width:0;padding:10px;border:0;border-radius:5px 0 0 5px}
-.search button{width:48px;border:0;background:#ffb84d;border-radius:0 5px 5px 0}
+.search button{width:48px;border:0;background:#ffbd32;border-radius:0 5px 5px 0}
 .auth-buttons{display:flex;gap:7px}
 .auth-btn{padding:10px 12px;border-radius:5px;font-size:12px;font-weight:bold;white-space:nowrap}
-.signin,.dashboard-btn{background:#ffb84d;color:#17243a}
+.signin,.dashboard-btn{background:#ffbd32;color:#17243a}
 .signup{background:white;color:#17243a}
 .cart{font-size:13px;font-weight:bold;white-space:nowrap}
-.offer-strip{background:#ffb84d;color:#17243a;overflow:hidden;padding:10px 0;font-size:13px;font-weight:bold}
-.offer-track{display:flex;width:max-content;gap:45px;white-space:nowrap;animation:marquee 26s linear infinite}
+.offer-strip{background:linear-gradient(90deg,#ffbd32,#ff8a00,#ffcf48);color:#17243a;overflow:hidden;padding:11px 0;font-size:14px;font-weight:900}
+.offer-track{display:flex;width:max-content;gap:48px;white-space:nowrap;animation:marquee 24s linear infinite}
 @keyframes marquee{to{transform:translateX(-50%)}}
-.nav{background:#243b56;color:white;padding:12px 3%;display:flex;gap:23px;overflow-x:auto;white-space:nowrap;font-size:13px}
+.nav{background:#203752;color:white;padding:12px 3%;display:flex;gap:23px;overflow-x:auto;white-space:nowrap;font-size:13px}
 .container{max-width:1500px;margin:auto;padding:18px 2.5%}
-.slider{position:relative;overflow:hidden;border-radius:15px;background:#142b49;color:white;min-height:350px;box-shadow:0 8px 25px #17243a18}
-.slides{display:flex;transition:transform .65s ease;width:100%}
-.slide{min-width:100%;min-height:350px;padding:35px 7%;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:25px;background:linear-gradient(110deg,#10243e,#225b80 68%,#e7a348)}
-.slide:nth-child(2n){background:linear-gradient(110deg,#25164d,#64418e 65%,#e99c49)}
-.slide:nth-child(3n){background:linear-gradient(110deg,#073d42,#147d79 65%,#d5a23c)}
-.slide:nth-child(4n){background:linear-gradient(110deg,#501d35,#9b405b 65%,#e5a44a)}
-.slide-copy small{color:#ffdc9b;font-weight:bold;letter-spacing:2px}
-.slide-copy h1{font-size:clamp(29px,4vw,49px);line-height:1.12;margin:15px 0}
-.slide-copy p{font-size:15px;line-height:1.6;color:#edf5ff}
-.slide-price{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:17px}
-.slide-price strong{font-size:29px;color:#fff}
-.slide-price del{color:#e3e6ec;font-size:15px}
-.slide-discount{background:#ffbd55;color:#17243a;padding:8px 12px;border-radius:5px;font-weight:900}
-.slide-btn{background:#ffbd55;color:#17243a;border:0;border-radius:6px;padding:13px 22px;font-weight:bold;margin-top:20px}
-.slide-image{height:270px;display:flex;align-items:center;justify-content:center;background:#ffffff18;border:1px solid #ffffff25;border-radius:16px;padding:15px}
-.slide-image img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 15px 14px #0004)}
-.slide-image .fallback{font-size:110px}
-.slider-arrow{position:absolute;top:46%;width:39px;height:39px;border:0;border-radius:50%;background:#ffffffdf;color:#17243a;font-size:23px;z-index:3}
+
+/* PREMIUM 10 SLIDE SALE BANNER */
+.slider{position:relative;overflow:hidden;border-radius:19px;background:#080d38;color:white;min-height:370px;box-shadow:0 12px 35px #15244730;border:2px solid #ffcf54}
+.slides{display:flex;transition:transform .7s cubic-bezier(.2,.7,.2,1);width:100%}
+.slide{min-width:100%;min-height:370px;padding:32px 6%;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;position:relative;overflow:hidden}
+.slide:before{content:"";position:absolute;width:330px;height:330px;border:2px solid #ffffff20;border-radius:50%;right:25%;top:-180px;box-shadow:0 0 0 25px #ffffff08,0 0 0 55px #ffffff05}
+.slide-copy{position:relative;z-index:2}
+.slide-kicker{display:inline-block;background:#ffcf38;color:#19122e;padding:8px 13px;border-radius:4px;font-size:11px;font-weight:900;letter-spacing:1.5px;box-shadow:0 4px 15px #0004}
+.slide-copy h1{font-size:clamp(32px,5vw,61px);line-height:1.02;margin:17px 0 10px;font-weight:1000;text-transform:uppercase;text-shadow:3px 5px 0 #0005,0 0 22px #ffffff35}
+.slide-copy h1 span{display:block;color:#ffdf45;text-shadow:2px 4px 0 #9d3d00,0 0 22px #ffb300}
+.slide-copy p{font-size:14px;line-height:1.6;color:#f3f3ff;margin-top:12px;max-width:420px}
+.offer-badge{display:inline-flex;align-items:center;gap:8px;margin-top:15px;background:linear-gradient(135deg,#fff36c,#ff9b00);color:#26122a;padding:9px 15px;border-radius:7px;font-weight:1000;font-size:14px;box-shadow:0 5px 18px #ffae0080;transform:rotate(-2deg)}
+.offer-badge b{font-size:25px}
+.slide-btn{background:linear-gradient(135deg,#ffed61,#ff9d00);color:#24132b;border:2px solid #fff2a8;border-radius:8px;padding:13px 23px;font-weight:1000;font-size:14px;margin-top:19px;box-shadow:0 6px 18px #0005}
+.slide-btn:active{transform:scale(.96)}
+.slide-visual{height:280px;position:relative;display:flex;align-items:center;justify-content:center;z-index:2}
+.visual-glow{position:absolute;width:240px;height:240px;border-radius:50%;background:#ffffff20;filter:blur(5px)}
+.slide-visual img{position:relative;z-index:2;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 18px 15px #0008)}
+.visual-emoji{position:relative;z-index:2;font-size:clamp(100px,15vw,175px);filter:drop-shadow(0 15px 12px #0008)}
+.visual-tag{position:absolute;right:0;bottom:10px;z-index:3;background:#fff;color:#1c2046;padding:9px 13px;border-radius:8px;font-size:12px;font-weight:900;box-shadow:0 5px 20px #0005}
+.slider-arrow{position:absolute;top:46%;width:40px;height:40px;border:2px solid #ffffff90;border-radius:50%;background:#11143bbd;color:white;font-size:25px;z-index:5}
 .slider-prev{left:12px}.slider-next{right:12px}
-.slider-dots{position:absolute;bottom:13px;left:0;right:0;display:flex;justify-content:center;gap:8px;z-index:4}
+.slider-dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:5}
 .slider-dot{width:9px;height:9px;border:0;border-radius:50%;background:#ffffff80;padding:0}
-.slider-dot.active{background:#ffbd55;width:24px;border-radius:8px}
-.slider-empty{padding:50px 25px;text-align:center;min-height:280px;display:flex;flex-direction:column;justify-content:center}
-.slider-empty h1{font-size:34px;margin:12px}
+.slider-dot.active{background:#ffdf40;width:25px;border-radius:8px;box-shadow:0 0 9px #ffdf40}
 .benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
 .benefit{background:white;border:1px solid #e7ebf1;border-radius:9px;padding:15px;display:flex;gap:10px;align-items:center}
 .benefit-icon{font-size:26px}
@@ -100,8 +101,8 @@ button{cursor:pointer}
 footer{background:#14243a;color:#dce5ee;text-align:center;padding:28px 15px;margin-top:25px;font-size:13px;line-height:2}
 footer a{color:white;margin:0 8px}
 @media(max-width:1000px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.benefits{grid-template-columns:repeat(2,1fr)}.shop-layout{grid-template-columns:190px minmax(0,1fr)}}
-@media(max-width:750px){.top{flex-wrap:wrap;gap:9px}.logo{flex:1;font-size:18px}.search{order:5;flex-basis:100%}.slide{min-height:300px;padding:27px 8%;grid-template-columns:1fr .8fr;gap:10px}.slide-image{height:200px}.slide-copy h1{font-size:29px}.slide-copy p{font-size:12px}.slide-price strong{font-size:23px}.shop-layout{display:block}.sidebar{position:static;margin-bottom:15px}.side-links{display:flex;gap:6px;overflow-x:auto}.side-link{white-space:nowrap;border:1px solid #edf0f4;padding:8px}.category-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.product-image{height:125px}}
-@media(max-width:520px){.top{gap:7px}.logo{font-size:16px}.auth-buttons{gap:4px}.auth-btn{padding:9px 8px;font-size:11px}.cart{font-size:11px}.nav{gap:17px;font-size:12px}.container{padding:13px 3%}.slider{border-radius:10px}.slide{min-height:275px;padding:23px 8%;grid-template-columns:1fr .78fr;gap:6px}.slide-copy small{font-size:9px;letter-spacing:1px}.slide-copy h1{font-size:24px;margin:11px 0}.slide-copy p{font-size:11px}.slide-price{gap:6px;margin-top:12px}.slide-price strong{font-size:21px}.slide-price del{font-size:11px}.slide-discount{font-size:10px;padding:6px}.slide-btn{padding:10px 12px;font-size:11px;margin-top:14px}.slide-image{height:145px;padding:7px}.slider-arrow{width:28px;height:28px;font-size:17px}.benefits{gap:8px}.benefit{padding:10px 7px;gap:6px}.benefit-icon{font-size:20px}.benefit strong{font-size:11px}.benefit small{font-size:9px}.category-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.category-card{padding:11px 4px}.category-card .emoji{font-size:25px}.category-card strong{font-size:10px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:9px}.product-image{height:115px}.product h3{font-size:13px}.price{font-size:17px}.section{padding:13px}.section h2{font-size:18px}.promo{padding:16px}.promo h2{font-size:17px}.about-grid{grid-template-columns:1fr}}
+@media(max-width:750px){.top{flex-wrap:wrap;gap:9px}.logo{flex:1;font-size:18px}.search{order:5;flex-basis:100%}.slide{min-height:315px;padding:27px 7%;grid-template-columns:1.1fr .9fr;gap:8px}.slide-visual{height:210px}.slide-copy h1{font-size:31px}.slide-copy p{font-size:12px}.shop-layout{display:block}.sidebar{position:static;margin-bottom:15px}.side-links{display:flex;gap:6px;overflow-x:auto}.side-link{white-space:nowrap;border:1px solid #edf0f4;padding:8px}.category-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.products{grid-template-columns:repeat(3,minmax(0,1fr))}.product-image{height:125px}}
+@media(max-width:520px){.top{gap:7px}.logo{font-size:16px}.auth-buttons{gap:4px}.auth-btn{padding:9px 8px;font-size:11px}.cart{font-size:11px}.nav{gap:17px;font-size:12px}.container{padding:13px 3%}.slider{border-radius:12px;min-height:300px}.slide{min-height:300px;padding:22px 8%;grid-template-columns:1.1fr .9fr;gap:3px}.slide-kicker{font-size:8px;padding:6px 8px;letter-spacing:.7px}.slide-copy h1{font-size:25px;margin:12px 0 7px}.slide-copy p{font-size:10px;line-height:1.4}.offer-badge{font-size:10px;padding:6px 8px;margin-top:10px}.offer-badge b{font-size:20px}.slide-btn{padding:10px 12px;font-size:11px;margin-top:13px}.slide-visual{height:155px}.visual-emoji{font-size:90px}.visual-tag{font-size:9px;padding:6px 8px;bottom:0}.slider-arrow{width:28px;height:28px;font-size:17px}.benefits{gap:8px}.benefit{padding:10px 7px;gap:6px}.benefit-icon{font-size:20px}.benefit strong{font-size:11px}.benefit small{font-size:9px}.category-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.category-card{padding:11px 4px}.category-card .emoji{font-size:25px}.category-card strong{font-size:10px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{padding:9px}.product-image{height:115px}.product h3{font-size:13px}.price{font-size:17px}.section{padding:13px}.section h2{font-size:18px}.promo{padding:16px}.promo h2{font-size:17px}.about-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -117,36 +118,37 @@ footer a{color:white;margin:0 8px}
 </div>
 <a class="cart" href="./cart.html">🛒 Cart (<span id="cartCount">0</span>)</a>
 </header>
+
 <div class="offer-strip"><div class="offer-track">
-<span>✨ INDIA DIGITAL PLATFORM • SHOP SMART</span>
-<span>🎁 EXPLORE PRODUCT DEALS</span>
-<span>📱 MOBILES • LED TVS • CCTV • SPEAKERS</span>
-<span>🚚 SHOP ONLINE FROM HOME</span>
-<span>🔒 SECURE SHOPPING EXPERIENCE</span>
-<span>✨ INDIA DIGITAL PLATFORM • SHOP SMART</span>
-<span>🎁 EXPLORE PRODUCT DEALS</span>
-<span>📱 MOBILES • LED TVS • CCTV • SPEAKERS</span>
-<span>🚚 SHOP ONLINE FROM HOME</span>
-<span>🔒 SECURE SHOPPING EXPERIENCE</span>
+<span>🔥 MEGA SALE • UP TO 80% OFF</span><span>⚡ LIMITED TIME DEALS • SHOP NOW</span>
+<span>📱 MOBILES • 📺 LED TVs • 🔊 AUDIO</span><span>🎁 BIG SAVINGS ON SELECTED PRODUCTS</span>
+<span>🚀 INDIA DIGITAL PLATFORM • SHOP SMART</span>
+<span>🔥 MEGA SALE • UP TO 80% OFF</span><span>⚡ LIMITED TIME DEALS • SHOP NOW</span>
+<span>📱 MOBILES • 📺 LED TVs • 🔊 AUDIO</span><span>🎁 BIG SAVINGS ON SELECTED PRODUCTS</span>
+<span>🚀 INDIA DIGITAL PLATFORM • SHOP SMART</span>
 </div></div>
+
 <nav class="nav">
 <a href="./index.html">Home</a><a href="#categories">Categories</a><a href="#store">All Products</a>
 <a href="#deals">Special Picks</a><a href="./cart.html">Shopping Cart</a>
 <a href="./my-orders.html">My Orders</a><a href="./dashboard.html">My Account</a>
 </nav>
+
 <main class="container">
 <section class="slider" id="productSlider">
-<div class="slides" id="slides"><div class="slider-empty"><h1>Welcome to India Digital Platform</h1><p>Discover products and special prices.</p></div></div>
+<div class="slides" id="slides"></div>
 <button class="slider-arrow slider-prev" id="prevSlide" aria-label="Previous">‹</button>
 <button class="slider-arrow slider-next" id="nextSlide" aria-label="Next">›</button>
 <div class="slider-dots" id="sliderDots"></div>
 </section>
+
 <section class="benefits">
 <div class="benefit"><span class="benefit-icon">🛒</span><div><strong>Easy Shopping</strong><small>Browse and add to cart</small></div></div>
 <div class="benefit"><span class="benefit-icon">🔒</span><div><strong>Secure Checkout</strong><small>Protected shopping experience</small></div></div>
 <div class="benefit"><span class="benefit-icon">📦</span><div><strong>Order Tracking</strong><small>Check your order status</small></div></div>
 <div class="benefit"><span class="benefit-icon">💬</span><div><strong>Customer Support</strong><small>We're here to help</small></div></div>
 </section>
+
 <div class="shop-layout">
 <aside class="sidebar" id="categories">
 <h3>☰ Shop By Category</h3>
@@ -161,6 +163,7 @@ footer a{color:white;margin:0 8px}
 <a href="#store" class="side-link" data-category="Networking"><span>📡</span>Networking</a>
 </div>
 </aside>
+
 <div class="content">
 <section class="section">
 <div class="section-head"><div><h2>Explore Popular Categories</h2><p class="muted">Find what you're looking for</p></div></div>
@@ -175,15 +178,18 @@ footer a{color:white;margin:0 8px}
 <a href="#store" class="category-card" data-category="All"><span class="emoji">✨</span><strong>All Products</strong></a>
 </div>
 </section>
+
 <section class="promo" id="deals">
-<div><h2>Discover Something New!</h2><p>Explore our latest collection and find products that match your needs.</p>
+<div><h2>🎁 Discover Something New!</h2><p>Explore our latest collection and find products that match your needs.</p>
 <button class="slide-btn" onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div>
 <div class="promo-icon">🎁</div>
 </section>
+
 <section class="section" id="store">
 <div class="section-head"><div><h2>🔥 Featured Products</h2><p class="muted">Explore our selected collection.</p></div><p class="muted" id="productCount">Loading...</p></div>
 <div class="products" id="liveProducts"><div class="message">Loading products...</div></div>
 </section>
+
 <section class="section">
 <h2>Why Shop With Us?</h2><p class="muted">A convenient way to shop online</p>
 <div class="about-grid">
@@ -192,15 +198,33 @@ footer a{color:white;margin:0 8px}
 <div class="about-item"><strong>📦 Order Information</strong><p>View your orders and check their latest status.</p></div>
 </div>
 </section>
-</div></div></main>
+</div>
+</div>
+</main>
+
 <footer>
 <h3>🇮🇳 INDIA DIGITAL PLATFORM</h3><p>Your Online Shopping Destination</p>
 <div><a href="./index.html">Home</a><a href="./legal.html">Legal</a><a href="./privacy.html">Privacy Policy</a><a href="./terms.html">Terms</a><a href="./refund.html">Refund Policy</a><a href="./support.html">Help & Support</a></div>
 <p>Support: indiadigitalplatform.support@gmail.com</p><p>© 2026 India Digital Platform. All rights reserved.</p>
 </footer>
+
 <script>
 const CART_KEY="idp_cart";
 let allProducts=[],selectedCategory="All",slideIndex=0,sliderTimer=null;
+
+const promoSlides=[
+{title:"MEGA SALE",line:"UP TO 80% OFF",tag:"GRAND SHOPPING FESTIVAL",desc:"Big savings are waiting. Explore amazing deals across popular categories.",emoji:"🛍️",category:"All",colors:["#07164a","#52208e","#e51b66"]},
+{title:"SMARTPHONE",line:"HOT DEALS",tag:"MOBILE MANIA",desc:"Explore smartphones and discover your next upgrade at India Digital.",emoji:"📱",category:"Mobiles",colors:["#071b50","#125ac1","#00c6d7"]},
+{title:"BIG SCREEN",line:"TV SPECIAL",tag:"ENTERTAINMENT SALE",desc:"Bring home a bigger viewing experience. Explore LED TVs and more.",emoji:"📺",category:"LED TVs",colors:["#210b47","#a32272","#ff8b3d"]},
+{title:"SOUND FEST",line:"AUDIO DEALS",tag:"FEEL THE MUSIC",desc:"Discover earbuds, headphones and powerful speakers.",emoji:"🔊",category:"Audio",colors:["#061c38","#087d83","#36d6b4"]},
+{title:"SMART SECURITY",line:"CAMERA DEALS",tag:"PROTECT WHAT MATTERS",desc:"Explore CCTV cameras and security products for your space.",emoji:"📹",category:"CCTV & Security",colors:["#171b36","#334f8e","#e5a22b"]},
+{title:"STYLE & TECH",line:"WATCH SALE",tag:"SMART WATCH COLLECTION",desc:"Explore smart watches, fitness bands and wearable accessories.",emoji:"⌚",category:"Watches",colors:["#34104e","#9b236f","#f5a63c"]},
+{title:"ACCESSORY",line:"BONANZA",tag:"POWER UP YOUR GADGETS",desc:"Discover chargers, cables, power banks and useful accessories.",emoji:"🔌",category:"Mobile Accessories",colors:["#092c48","#087f9e","#41d6db"]},
+{title:"NETWORKING",line:"SMART DEALS",tag:"STAY CONNECTED",desc:"Explore networking products and connectivity essentials.",emoji:"📡",category:"Networking",colors:["#10133f","#4a36a5","#d84c9d"]},
+{title:"PRICE DROP",line:"HOT PICKS",tag:"SHOP YOUR FAVOURITES",desc:"Find popular products and explore the latest collection.",emoji:"🎁",category:"All",colors:["#421029","#a31c42","#ff9d25"]},
+{title:"LAST CHANCE",line:"SHOP NOW",tag:"LIMITED TIME PROMOTION",desc:"Don't miss the shopping excitement. Explore India Digital today.",emoji:"🚀",category:"All",colors:["#101b4b","#164d83","#e89b28"]}
+];
+
 function readCart(){try{const d=JSON.parse(localStorage.getItem(CART_KEY)||"[]");return Array.isArray(d)?d:[]}catch(e){return []}}
 function updateCartCount(){document.getElementById("cartCount").textContent=readCart().reduce((s,i)=>s+Number(i.quantity||0),0)}
 function addToCart(id,button){
@@ -211,55 +235,64 @@ else cart.push({product_id:id,quantity:1});
 localStorage.setItem(CART_KEY,JSON.stringify(cart));updateCartCount();
 const old=button.textContent;button.textContent="Added ✓";setTimeout(()=>button.textContent=old,1200);
 }
+
 function productGroup(p){
 const n=String(p.name||"").toLowerCase();
-if(/samsung|iphone|oneplus|xiaomi|realme|vivo|redmi|oppo|poco|nothing phone|nokia|lava|itel|infinix|motorola|pixel|iqoo|sony xperia|asus rog phone/.test(n))return "Mobiles";
-if(/smart tv|led tv|qled tv|\btv\b|television/.test(n))return "LED TVs";
-if(/cctv|security camera|doorbell camera|solar security camera|camera kit|video doorbell/.test(n))return "CCTV & Security";
-if(/earbud|earphone|speaker|headphone|neckband|audio/.test(n))return "Audio";
-if(/watch|fitness band/.test(n))return "Watches";
-if(/charger|cable|power bank|otg|tempered glass|back cover|mobile stand|gimbal|tripod|ring light/.test(n))return "Mobile Accessories";
-if(/router|wi-fi|wifi|range extender|network/.test(n))return "Networking";
+const c=String(p.category||"").toLowerCase();
+if(/cctv|security|surveillance/.test(c)||/cctv|security camera|doorbell camera|camera kit|video doorbell|dash camera/.test(n))return "CCTV & Security";
+if(/television|led tv|smart tv|qled|oled/.test(c)||/smart tv|led tv|qled tv|television|\btv\b/.test(n))return "LED TVs";
+if(/speaker|audio|earbud|earphone|headphone/.test(c)||/earbud|earphone|speaker|headphone|neckband|audio|boat stone|jbl go/.test(n))return "Audio";
+if(/watch|wearable/.test(c)||/watch|fitness band/.test(n))return "Watches";
+if(/network|router/.test(c)||/router|wi-fi|wifi|range extender|network/.test(n))return "Networking";
+if(/accessor/.test(c)||/charger|cable|power bank|otg|tempered glass|back cover|mobile stand|gimbal|tripod|ring light/.test(n))return "Mobile Accessories";
+if(/mobile|smartphone|phone/.test(c)||/iphone|galaxy|redmi|poco|oneplus|realme|vivo|oppo|motorola|infinix|tecno|pixel|nokia|nothing phone|iqoo|smartphone|mobile phone/.test(n))return "Mobiles";
 return "Other Electronics";
 }
+
+function findProductForCategory(category){
+if(category==="All")return allProducts.find(p=>p.image_url);
+return allProducts.find(p=>p.image_url&&productGroup(p)===category);
+}
+
 function makeSlider(){
 const slides=document.getElementById("slides"),dots=document.getElementById("sliderDots");
-const featured=allProducts.filter(p=>p.image_url).slice(0,6);
 slides.innerHTML="";dots.innerHTML="";
-if(!featured.length){
-slides.innerHTML='<div class="slider-empty"><h1>Welcome to India Digital Platform</h1><p>Discover products and special prices.</p></div>';
-document.getElementById("prevSlide").style.display="none";document.getElementById("nextSlide").style.display="none";return;
-}
-featured.forEach((p,i)=>{
-const mrp=Number(p.mrp||0),price=Number(p.selling_price||0);
-const discount=mrp>price&&mrp>0?Math.round((mrp-price)/mrp*100):0;
+promoSlides.forEach((item,i)=>{
+const product=findProductForCategory(item.category);
 const slide=document.createElement("article");slide.className="slide";
+slide.style.background=`radial-gradient(circle at 75% 45%,${item.colors[2]}88,transparent 35%),linear-gradient(115deg,${item.colors[0]},${item.colors[1]} 65%,${item.colors[2]})`;
 const copy=document.createElement("div");copy.className="slide-copy";
-const small=document.createElement("small");small.textContent="FEATURED PRODUCT • INDIA DIGITAL";
-const heading=document.createElement("h1");heading.textContent=p.name||"Featured Product";
-const desc=document.createElement("p");desc.textContent=p.description||"Explore this product and shop online at India Digital Platform.";
-const priceRow=document.createElement("div");priceRow.className="slide-price";
-const current=document.createElement("strong");current.textContent=price>0?"₹"+price.toLocaleString("en-IN"):"Price coming soon";
-priceRow.appendChild(current);
-if(mrp>price&&mrp>0){const old=document.createElement("del");old.textContent="₹"+mrp.toLocaleString("en-IN");priceRow.appendChild(old);const badge=document.createElement("span");badge.className="slide-discount";badge.textContent=discount+"% OFF";priceRow.appendChild(badge)}
-else{const badge=document.createElement("span");badge.className="slide-discount";badge.textContent="NEW ARRIVAL";priceRow.appendChild(badge)}
-const btn=document.createElement("button");btn.className="slide-btn";btn.textContent="Shop This Product →";
-btn.addEventListener("click",()=>document.getElementById("store").scrollIntoView({behavior:"smooth"}));
-copy.append(small,heading,desc,priceRow,btn);
-const imageWrap=document.createElement("div");imageWrap.className="slide-image";
-const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"Product";img.loading="lazy";
-img.onerror=()=>{img.remove();const icon=document.createElement("span");icon.className="fallback";icon.textContent="🛍️";imageWrap.appendChild(icon)};
-imageWrap.appendChild(img);slide.append(copy,imageWrap);slides.appendChild(slide);
-const dot=document.createElement("button");dot.className="slider-dot";dot.setAttribute("aria-label","Go to slide "+(i+1));dot.addEventListener("click",()=>showSlide(i));dots.appendChild(dot);
+const kicker=document.createElement("span");kicker.className="slide-kicker";kicker.textContent=item.tag;
+const heading=document.createElement("h1");heading.append(document.createTextNode(item.title));const line=document.createElement("span");line.textContent=item.line;heading.appendChild(line);
+const desc=document.createElement("p");desc.textContent=item.desc;
+const badge=document.createElement("div");badge.className="offer-badge";
+if(i===0){badge.innerHTML='<b>80%</b> OFF • UP TO';}
+else{badge.textContent="🔥 EXPLORE DEALS";}
+const btn=document.createElement("button");btn.className="slide-btn";btn.textContent="SHOP NOW  →";
+btn.addEventListener("click",()=>chooseCategory(item.category));
+copy.append(kicker,heading,desc,badge,btn);
+const visual=document.createElement("div");visual.className="slide-visual";
+const glow=document.createElement("div");glow.className="visual-glow";visual.appendChild(glow);
+if(product&&product.image_url){
+const img=document.createElement("img");img.src=product.image_url;img.alt=product.name||"Product";img.onerror=()=>{img.remove();const em=document.createElement("span");em.className="visual-emoji";em.textContent=item.emoji;visual.appendChild(em)};visual.appendChild(img);
+}else{const em=document.createElement("span");em.className="visual-emoji";em.textContent=item.emoji;visual.appendChild(em)}
+const tag=document.createElement("span");tag.className="visual-tag";tag.textContent=item.category==="All"?"INDIA DIGITAL":item.category.toUpperCase();visual.appendChild(tag);
+slide.append(copy,visual);slides.appendChild(slide);
+const dot=document.createElement("button");dot.className="slider-dot";dot.setAttribute("aria-label","Go to slide "+(i+1));dot.addEventListener("click",()=>{showSlide(i);startSlider()});dots.appendChild(dot);
 });
-document.getElementById("prevSlide").style.display=featured.length>1?"block":"none";
-document.getElementById("nextSlide").style.display=featured.length>1?"block":"none";
 showSlide(0);startSlider();
 }
-function showSlide(index){const total=document.querySelectorAll(".slide").length;if(!total)return;slideIndex=(index+total)%total;document.getElementById("slides").style.transform="translateX(-"+(slideIndex*100)+"%)";document.querySelectorAll(".slider-dot").forEach((d,i)=>d.classList.toggle("active",i===slideIndex))}
-function startSlider(){if(sliderTimer)clearInterval(sliderTimer);if(document.querySelectorAll(".slide").length>1)sliderTimer=setInterval(()=>showSlide(slideIndex+1),4500)}
+
+function showSlide(index){
+const total=document.querySelectorAll(".slide").length;if(!total)return;
+slideIndex=(index+total)%total;
+document.getElementById("slides").style.transform="translateX(-"+(slideIndex*100)+"%)";
+document.querySelectorAll(".slider-dot").forEach((d,i)=>d.classList.toggle("active",i===slideIndex));
+}
+function startSlider(){if(sliderTimer)clearInterval(sliderTimer);sliderTimer=setInterval(()=>showSlide(slideIndex+1),4000)}
 document.getElementById("prevSlide").addEventListener("click",()=>{showSlide(slideIndex-1);startSlider()});
 document.getElementById("nextSlide").addEventListener("click",()=>{showSlide(slideIndex+1);startSlider()});
+
 function buildProductCard(p){
 const card=document.createElement("article");card.className="product";
 const imageBox=document.createElement("div");imageBox.className="product-image";
@@ -274,6 +307,7 @@ const stock=document.createElement("p");stock.className="stock";const available=
 const btn=document.createElement("button");btn.className="add-btn";btn.type="button";btn.textContent=available?"Add to Cart":"Coming Soon";btn.disabled=!available;btn.addEventListener("click",()=>addToCart(p.id,btn));card.appendChild(btn);
 return card;
 }
+
 function renderProducts(){
 const box=document.getElementById("liveProducts"),search=document.getElementById("searchInput").value.trim().toLowerCase();box.innerHTML="";
 const filtered=allProducts.filter(p=>{
@@ -292,18 +326,26 @@ items.forEach(p=>{box.appendChild(buildProductCard(p));shown++});
 });
 }else filtered.slice(0,60).forEach(p=>box.appendChild(buildProductCard(p)));
 }
+
 async function loadProducts(){
 const box=document.getElementById("liveProducts"),client=window.supabaseClient;
 if(!client){box.innerHTML='<div class="message">Store connection failed. Please refresh.</div>';return}
 try{
 const {data,error}=await client.from("products").select("id,name,category,mrp,selling_price,stock,image_url,description,active,created_at").eq("active",true).order("created_at",{ascending:false});
-if(error)throw error;allProducts=data||[];makeSlider();renderProducts();
+if(error)throw error;
+allProducts=data||[];makeSlider();renderProducts();
 }catch(error){console.error(error);box.innerHTML='<div class="message">Products could not be loaded. Please refresh.</div>';document.getElementById("productCount").textContent=""}
 }
-function chooseCategory(category){selectedCategory=category||"All";document.querySelectorAll(".side-link").forEach(a=>a.classList.toggle("active",a.dataset.category===selectedCategory));renderProducts();document.getElementById("store").scrollIntoView({behavior:"smooth"})}
+
+function chooseCategory(category){
+selectedCategory=category||"All";
+document.querySelectorAll(".side-link").forEach(a=>a.classList.toggle("active",a.dataset.category===selectedCategory));
+renderProducts();document.getElementById("store").scrollIntoView({behavior:"smooth"});
+}
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();renderProducts();document.getElementById("store").scrollIntoView({behavior:"smooth"})});
 document.getElementById("searchInput").addEventListener("input",renderProducts);
 document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>chooseCategory(a.dataset.category)));
+
 async function checkLogin(){
 const client=window.supabaseClient;if(!client)return;const buttons=document.getElementById("authButtons");
 try{const {data,error}=await client.auth.getSession();if(error)throw error;buttons.innerHTML=data.session?'<a class="auth-btn dashboard-btn" href="./dashboard.html">My Dashboard</a>':'<a class="auth-btn signin" href="./login.html">Sign In</a><a class="auth-btn signup" href="./register.html">Sign Up</a>'}catch(e){console.error(e)}
