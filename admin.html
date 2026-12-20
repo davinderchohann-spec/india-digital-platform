@@ -4,10 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin Dashboard | India Digital Platform</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=32"></script>
-
+<script src="./supabase-config.js?v=40"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5fa;color:#17243b;font-family:Arial,sans-serif}
@@ -21,7 +19,7 @@ small{color:#718096}
 button{border:0;border-radius:7px;padding:11px 15px;cursor:pointer;background:#24558b;color:white;font-weight:bold}
 button:disabled{opacity:.5}
 .logout{background:#fce5e5;color:#9c3030}
-input{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:8px;font-size:15px;margin:10px 0}
+input,textarea{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:8px;font-size:15px;margin:10px 0}
 .tablebox{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:750px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0;font-size:14px}
@@ -35,9 +33,17 @@ a{color:#24558b}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions button{padding:8px 10px}
 footer{text-align:center;padding:25px;color:#718096}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.formgrid label{font-size:13px;font-weight:bold;color:#526078}
+.formgrid input,.formgrid textarea{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:8px;margin:7px 0 12px;font:inherit}
+.formgrid textarea{min-height:75px}
+.form-actions{display:flex;gap:10px;flex-wrap:wrap}
+.secondary{background:#687789}
+.danger{background:#a83232}
+.product-photo{width:55px;height:55px;object-fit:contain;background:#f3f6fa;border-radius:7px}
+@media(max-width:650px){.formgrid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -84,12 +90,8 @@ footer{text-align:center;padding:25px;color:#718096}
 <table>
 <thead>
 <tr>
-<th>Name</th>
-<th>Email</th>
-<th>Mobile</th>
-<th>Referral Code</th>
-<th>Registration Date</th>
-<th>Email Status</th>
+<th>Name</th><th>Email</th><th>Mobile</th>
+<th>Referral Code</th><th>Registration Date</th><th>Email Status</th>
 </tr>
 </thead>
 <tbody id="usersTable">
@@ -104,12 +106,7 @@ footer{text-align:center;padding:25px;color:#718096}
 <div class="tablebox">
 <table>
 <thead>
-<tr>
-<th>Referrer ID</th>
-<th>New User ID</th>
-<th>Status</th>
-<th>Date</th>
-</tr>
+<tr><th>Referrer ID</th><th>New User ID</th><th>Status</th><th>Date</th></tr>
 </thead>
 <tbody id="referralsTable">
 <tr><td colspan="4">Loading referrals...</td></tr>
@@ -124,17 +121,77 @@ footer{text-align:center;padding:25px;color:#718096}
 <div class="tablebox">
 <table>
 <thead>
-<tr>
-<th>Amount</th>
-<th>Reference</th>
-<th>Date</th>
-<th>Status</th>
-<th>Receipt</th>
-<th>Action</th>
-</tr>
+<tr><th>Amount</th><th>Reference</th><th>Date</th><th>Status</th><th>Receipt</th><th>Action</th></tr>
 </thead>
 <tbody id="paymentsTable">
 <tr><td colspan="6">Loading payment records...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<!-- PRODUCT MANAGEMENT -->
+<div class="card" id="productManagement">
+<h3>🛍️ Store Product Management</h3>
+<p><small>Add real products, update prices and manage stock.</small></p>
+
+<form id="productForm">
+<input type="hidden" id="productId">
+
+<div class="formgrid">
+<label>Product Name
+<input id="productName" required maxlength="120" placeholder="Example: Smartphone">
+</label>
+
+<label>Category
+<input id="productCategory" required maxlength="80" placeholder="Mobiles">
+</label>
+
+<label>MRP (₹)
+<input id="productMrp" type="number" min="0" step="0.01" required>
+</label>
+
+<label>Selling Price (₹)
+<input id="productPrice" type="number" min="0" step="0.01" required>
+</label>
+
+<label>Stock Quantity
+<input id="productStock" type="number" min="0" step="1" required>
+</label>
+
+<label>Product Image URL
+<input id="productImage" type="url" placeholder="https://...">
+</label>
+
+<label style="grid-column:1/-1">Description
+<textarea id="productDescription" maxlength="1000" placeholder="Product details"></textarea>
+</label>
+
+<label>
+<input id="productActive" type="checkbox" checked style="width:auto">
+Active Product
+</label>
+</div>
+
+<div class="form-actions">
+<button type="submit" id="saveProductBtn">Add Product</button>
+<button type="button" class="secondary" id="clearProductBtn">Clear Form</button>
+</div>
+
+<p id="productMessage" class="message">Ready to manage products.</p>
+</form>
+
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>Photo</th><th>Name</th><th>Category</th>
+<th>MRP</th><th>Selling Price</th><th>Stock</th>
+<th>Status</th><th>Actions</th>
+</tr>
+</thead>
+<tbody id="productsTable">
+<tr><td colspan="8">Loading products...</td></tr>
 </tbody>
 </table>
 </div>
@@ -148,14 +205,9 @@ footer{text-align:center;padding:25px;color:#718096}
 <table>
 <thead>
 <tr>
-<th>Order ID</th>
-<th>Customer</th>
-<th>Mobile</th>
-<th>Quantity</th>
-<th>Total</th>
-<th>Delivery Address</th>
-<th>Status</th>
-<th>Action</th>
+<th>Order ID</th><th>Customer</th><th>Mobile</th>
+<th>Quantity</th><th>Total</th><th>Delivery Address</th>
+<th>Status</th><th>Action</th>
 </tr>
 </thead>
 <tbody id="bulbOrdersTable">
@@ -167,7 +219,7 @@ footer{text-align:center;padding:25px;color:#718096}
 
 <div class="card">
 <strong>Important</strong>
-<p>Admin tools are for managing legitimate product and service records only. Approval does not create investment balances, returns or referral rewards.</p>
+<p>Admin tools are for managing legitimate product and service records only. No investment returns or referral rewards are created.</p>
 </div>
 
 </main>
@@ -175,376 +227,443 @@ footer{text-align:center;padding:25px;color:#718096}
 <footer>© 2026 India Digital Platform</footer>
 
 <script>
-const client = window.supabaseClient;
-let currentUsers = [];
+const client=window.supabaseClient;
 
 function el(id){
-  return document.getElementById(id);
+ return document.getElementById(id);
 }
 
 function safeText(value){
-  return value == null || value === "" ? "—" : String(value);
+ return value==null||value===""?"—":String(value);
 }
 
 function makeCell(row,value){
-  const td=document.createElement("td");
-  td.textContent=safeText(value);
-  row.appendChild(td);
-  return td;
+ const td=document.createElement("td");
+ td.textContent=safeText(value);
+ row.appendChild(td);
+ return td;
 }
 
 function dateText(value){
-  if(!value) return "—";
-  const d=new Date(value);
-  return isNaN(d) ? "—" : d.toLocaleString("en-IN");
+ if(!value)return "—";
+ const d=new Date(value);
+ return isNaN(d)?"—":d.toLocaleString("en-IN");
 }
 
 function showMessage(message,isError=false){
-  el("mainMessage").textContent=message;
-  el("mainMessage").className=isError?"message error":"message";
+ el("mainMessage").textContent=message;
+ el("mainMessage").className=isError?"message error":"message";
 }
 
 async function checkAdmin(){
-  if(!client) throw new Error("Supabase connection not available.");
-
-  const {data:{session},error}=await client.auth.getSession();
-
-  if(error || !session){
-    location.href="./login.html";
-    throw new Error("Please login first.");
-  }
-
-  el("adminEmail").textContent=session.user.email || "Admin";
-  return session;
+ if(!client)throw new Error("Supabase connection not available.");
+ const {data:{session},error}=await client.auth.getSession();
+ if(error||!session){
+  location.href="./login.html";
+  throw new Error("Please login first.");
+ }
+ const {data,is_admin_error}=await client.rpc("is_admin");
+ if(is_admin_error||data!==true){
+  throw new Error("Admin permission could not be verified.");
+ }
+ el("adminEmail").textContent=session.user.email||"Admin";
+ return session;
 }
 
 async function loadUsers(){
-  const search=el("userSearch").value.trim();
+ const search=el("userSearch").value.trim();
+ const {data,error}=await client.functions.invoke("admin-users",{
+  body:{search:search,page:1}
+ });
+ if(error)throw new Error("User list: "+error.message);
+ if(data?.error)throw new Error(data.error);
 
-  const {data,error}=await client.functions.invoke("admin-users",{
-    body:{search:search,page:1}
-  });
+ const users=data.users||[];
+ const tbody=el("usersTable");
+ tbody.replaceChildren();
 
-  if(error) throw new Error("User list: "+error.message);
-  if(data?.error) throw new Error(data.error);
+ if(!users.length){
+  const tr=document.createElement("tr");
+  const td=makeCell(tr,"No users found");
+  td.colSpan=6;
+  tbody.appendChild(tr);
+  return;
+ }
 
-  currentUsers=data.users || [];
-  const tbody=el("usersTable");
-  tbody.replaceChildren();
-
-  if(!currentUsers.length){
-    const tr=document.createElement("tr");
-    makeCell(tr,"No users found");
-    tbody.appendChild(tr);
-    return;
-  }
-
-  currentUsers.forEach(user=>{
-    const tr=document.createElement("tr");
-    makeCell(tr,user.name);
-    makeCell(tr,user.email);
-    makeCell(tr,user.mobile);
-    makeCell(tr,user.referral_code);
-    makeCell(tr,dateText(user.created_at));
-
-    const status=makeCell(tr,"");
-    const badge=document.createElement("span");
-    badge.className="badge";
-    badge.textContent=user.email_verified?"Verified":"Not Verified";
-    if(!user.email_verified) badge.classList.add("pending");
-    status.appendChild(badge);
-
-    tbody.appendChild(tr);
-  });
+ users.forEach(user=>{
+  const tr=document.createElement("tr");
+  makeCell(tr,user.name);
+  makeCell(tr,user.email);
+  makeCell(tr,user.mobile);
+  makeCell(tr,user.referral_code);
+  makeCell(tr,dateText(user.created_at));
+  const status=makeCell(tr,"");
+  const badge=document.createElement("span");
+  badge.className="badge";
+  badge.textContent=user.email_verified?"Verified":"Not Verified";
+  if(!user.email_verified)badge.classList.add("pending");
+  status.appendChild(badge);
+  tbody.appendChild(tr);
+ });
 }
 
 async function loadStats(){
-  const [
-    profilesResult,
-    referralsResult,
-    paymentsResult
-  ]=await Promise.all([
-    client.from("profiles").select("id",{count:"exact",head:true}),
-    client.from("referrals").select("id,status,referrer_id,referred_user_id,created_at"),
-    client.from("payment_records").select("id",{count:"exact",head:true})
-  ]);
+ const [profiles,referrals,payments]=await Promise.all([
+  client.from("profiles").select("id",{count:"exact",head:true}),
+  client.from("referrals").select("id,status,referrer_id,referred_user_id,created_at"),
+  client.from("payment_records").select("id",{count:"exact",head:true})
+ ]);
 
-  if(profilesResult.error) throw profilesResult.error;
-  if(referralsResult.error) throw referralsResult.error;
-  if(paymentsResult.error) throw paymentsResult.error;
+ if(profiles.error)throw profiles.error;
+ if(referrals.error)throw referrals.error;
+ if(payments.error)throw payments.error;
 
-  el("totalUsers").textContent=profilesResult.count ?? 0;
-  el("totalReferrals").textContent=referralsResult.data.length;
-  el("verifiedReferrals").textContent=
-    referralsResult.data.filter(x=>x.status==="verified").length;
-  el("totalPayments").textContent=paymentsResult.count ?? 0;
+ el("totalUsers").textContent=profiles.count??0;
+ el("totalReferrals").textContent=referrals.data.length;
+ el("verifiedReferrals").textContent=referrals.data.filter(x=>x.status==="verified").length;
+ el("totalPayments").textContent=payments.count??0;
 
-  const tbody=el("referralsTable");
-  tbody.replaceChildren();
+ const tbody=el("referralsTable");
+ tbody.replaceChildren();
 
-  if(!referralsResult.data.length){
-    const tr=document.createElement("tr");
-    makeCell(tr,"No referral records");
-    tbody.appendChild(tr);
-  }else{
-    referralsResult.data.forEach(item=>{
-      const tr=document.createElement("tr");
-      makeCell(tr,item.referrer_id);
-      makeCell(tr,item.referred_user_id);
-      makeCell(tr,item.status);
-      makeCell(tr,dateText(item.created_at));
-      tbody.appendChild(tr);
-    });
-  }
+ if(!referrals.data.length){
+  const tr=document.createElement("tr");
+  makeCell(tr,"No referral records");
+  tbody.appendChild(tr);
+ }else{
+  referrals.data.forEach(item=>{
+   const tr=document.createElement("tr");
+   makeCell(tr,item.referrer_id);
+   makeCell(tr,item.referred_user_id);
+   makeCell(tr,item.status);
+   makeCell(tr,dateText(item.created_at));
+   tbody.appendChild(tr);
+  });
+ }
 }
 
 async function loadPayments(){
-  const {data,error}=await client
-    .from("payment_records")
-    .select("*")
-    .order("created_at",{ascending:false});
+ const {data,error}=await client.from("payment_records")
+  .select("*").order("created_at",{ascending:false});
+ if(error)throw error;
 
-  if(error) throw error;
+ const tbody=el("paymentsTable");
+ tbody.replaceChildren();
 
-  const tbody=el("paymentsTable");
-  tbody.replaceChildren();
+ if(!data.length){
+  const tr=document.createElement("tr");
+  makeCell(tr,"No payment records");
+  tbody.appendChild(tr);
+  return;
+ }
 
-  if(!data.length){
-    const tr=document.createElement("tr");
-    makeCell(tr,"No payment records");
-    tbody.appendChild(tr);
-    return;
-  }
+ data.forEach(item=>{
+  const tr=document.createElement("tr");
+  makeCell(tr,"₹"+Number(item.amount).toFixed(2));
+  makeCell(tr,item.transaction_reference);
+  makeCell(tr,item.payment_date);
 
-  data.forEach(item=>{
-    const tr=document.createElement("tr");
-    makeCell(tr,"₹"+Number(item.amount).toFixed(2));
-    makeCell(tr,item.transaction_reference);
-    makeCell(tr,item.payment_date);
+  const statusCell=makeCell(tr,"");
+  const badge=document.createElement("span");
+  badge.className="badge";
+  badge.textContent=item.status;
+  if(item.status==="pending")badge.classList.add("pending");
+  if(item.status==="rejected")badge.classList.add("rejected");
+  statusCell.appendChild(badge);
 
-    const statusCell=makeCell(tr,"");
-    const badge=document.createElement("span");
-    badge.className="badge";
-    badge.textContent=item.status;
-    if(item.status==="pending") badge.classList.add("pending");
-    if(item.status==="rejected") badge.classList.add("rejected");
-    statusCell.appendChild(badge);
+  const receipt=makeCell(tr,"");
+  if(item.receipt_path){
+   const link=document.createElement("a");
+   link.href="#";
+   link.textContent="View Receipt";
+   link.addEventListener("click",async event=>{
+    event.preventDefault();
+    const {data:signed,error}=await client.storage
+     .from("payment-receipts").createSignedUrl(item.receipt_path,60);
+    if(error){alert("Unable to open receipt: "+error.message);return;}
+    window.open(signed.signedUrl,"_blank","noopener");
+   });
+   receipt.appendChild(link);
+  }else receipt.textContent="No receipt";
 
-    const receiptCell=makeCell(tr,"");
-    if(item.receipt_path){
-      const link=document.createElement("a");
-      link.href="#";
-      link.textContent="View Receipt";
-      link.addEventListener("click",async event=>{
-        event.preventDefault();
-        const {data:signed,error:signedError}=await client.storage
-          .from("payment-receipts")
-          .createSignedUrl(item.receipt_path,60);
-
-        if(signedError){
-          alert("Unable to open receipt: "+signedError.message);
-          return;
-        }
-        window.open(signed.signedUrl,"_blank","noopener");
-      });
-      receiptCell.appendChild(link);
-    }else{
-      receiptCell.textContent="No receipt";
-    }
-
-    const actionCell=makeCell(tr,"");
-    const actions=document.createElement("div");
-    actions.className="actions";
-
-    if(item.status==="pending"){
-      const approve=document.createElement("button");
-      approve.textContent="Approve";
-      approve.addEventListener("click",()=>updatePayment(item.id,"approved"));
-
-      const reject=document.createElement("button");
-      reject.textContent="Reject";
-      reject.style.background="#a83232";
-      reject.addEventListener("click",()=>updatePayment(item.id,"rejected"));
-
-      actions.append(approve,reject);
-    }else{
-      actions.textContent="Reviewed";
-    }
-
-    actionCell.appendChild(actions);
-    tbody.appendChild(tr);
-  });
-}
-
-/* LOAD PHYSICAL BULB ORDERS */
-async function loadBulbOrders(){
-  const {data,error}=await client
-    .from("bulb_orders")
-    .select("id,customer_name,mobile,quantity,total_amount,address,city,state,pincode,order_status,created_at")
-    .order("created_at",{ascending:false});
-
-  if(error) throw new Error("Bulb orders: "+error.message);
-
-  const tbody=el("bulbOrdersTable");
-  tbody.replaceChildren();
-
-  if(!data || !data.length){
-    const tr=document.createElement("tr");
-    const td=makeCell(tr,"No bulb orders yet");
-    td.colSpan=8;
-    tbody.appendChild(tr);
-    return;
-  }
-
-  data.forEach(item=>{
-    const tr=document.createElement("tr");
-
-    makeCell(tr,item.id);
-    makeCell(tr,item.customer_name);
-    makeCell(tr,item.mobile);
-    makeCell(tr,item.quantity);
-    makeCell(tr,"₹"+Number(item.total_amount||0).toFixed(2));
-
-    makeCell(
-      tr,
-      [item.address,item.city,item.state,item.pincode]
-        .filter(Boolean).join(", ")
-    );
-
-    const statusCell=makeCell(tr,"");
-    const badge=document.createElement("span");
-    badge.className="badge";
-    badge.textContent=item.order_status||"Pending";
-
-    if((item.order_status||"").toLowerCase()==="pending"){
-      badge.classList.add("pending");
-    }
-
-    if((item.order_status||"").toLowerCase()==="cancelled"){
-      badge.classList.add("rejected");
-    }
-
-    statusCell.appendChild(badge);
-
-    const actionCell=makeCell(tr,"");
-    const actions=document.createElement("div");
-    actions.className="actions";
-
-    const current=(item.order_status||"Pending").toLowerCase();
-
-    const next=current==="pending"?"Confirmed":
-      current==="confirmed"?"Shipped":
-      current==="shipped"?"Delivered":null;
-
-    if(next){
-      const btn=document.createElement("button");
-      btn.textContent=next;
-      btn.addEventListener("click",()=>updateBulbOrder(item.id,next));
-      actions.appendChild(btn);
-    }
-
-    if(current==="pending" || current==="confirmed"){
-      const cancel=document.createElement("button");
-      cancel.textContent="Cancel";
-      cancel.style.background="#a83232";
-      cancel.addEventListener("click",()=>updateBulbOrder(item.id,"Cancelled"));
-      actions.appendChild(cancel);
-    }
-
-    if(!actions.children.length){
-      actions.textContent="No action";
-    }
-
-    actionCell.appendChild(actions);
-    tbody.appendChild(tr);
-  });
-}
-
-/* UPDATE BULB ORDER STATUS */
-async function updateBulbOrder(id,status){
-  if(!confirm("Change this bulb order status to "+status+"?")) return;
-
-  const {error}=await client
-    .from("bulb_orders")
-    .update({order_status:status})
-    .eq("id",id);
-
-  if(error){
-    alert("Order update failed: "+error.message);
-    return;
-  }
-
-  alert("Bulb order status updated.");
-  await loadBulbOrders();
+  const action=makeCell(tr,"");
+  if(item.status==="pending"){
+   const approve=document.createElement("button");
+   approve.textContent="Approve";
+   approve.onclick=()=>updatePayment(item.id,"approved");
+   const reject=document.createElement("button");
+   reject.textContent="Reject";
+   reject.className="danger";
+   reject.onclick=()=>updatePayment(item.id,"rejected");
+   const wrap=document.createElement("div");
+   wrap.className="actions";
+   wrap.append(approve,reject);
+   action.appendChild(wrap);
+  }else action.textContent="Reviewed";
+ });
 }
 
 async function updatePayment(id,status){
-  const confirmText=status==="approved"
-    ?"Confirm this legitimate product/service payment record?"
-    :"Reject this payment record?";
+ if(!confirm("Confirm this payment record change?"))return;
+ const {error}=await client.from("payment_records")
+  .update({status}).eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadPayments();
+}
 
-  if(!confirm(confirmText)) return;
+/* PRODUCT MANAGEMENT */
 
-  const {error}=await client
-    .from("payment_records")
-    .update({status})
-    .eq("id",id);
+function productMessage(message,isError=false){
+ const box=el("productMessage");
+ box.textContent=message;
+ box.className=isError?"message error":"message";
+}
 
-  if(error){
-    alert("Update failed: "+error.message);
-    return;
+function clearProductForm(){
+ el("productForm").reset();
+ el("productId").value="";
+ el("productActive").checked=true;
+ el("saveProductBtn").textContent="Add Product";
+}
+
+async function loadProducts(){
+ const {data,error}=await client.from("products")
+  .select("*").order("created_at",{ascending:false});
+ if(error)throw error;
+
+ const tbody=el("productsTable");
+ tbody.replaceChildren();
+
+ if(!data.length){
+  const tr=document.createElement("tr");
+  const td=makeCell(tr,"No products added yet");
+  td.colSpan=8;
+  tbody.appendChild(tr);
+  return;
+ }
+
+ data.forEach(p=>{
+  const tr=document.createElement("tr");
+  const photo=makeCell(tr,"");
+
+  if(p.image_url){
+   const img=document.createElement("img");
+   img.src=p.image_url;
+   img.alt=p.name;
+   img.className="product-photo";
+   img.onerror=()=>{img.remove();photo.textContent="No image";};
+   photo.appendChild(img);
+  }else photo.textContent="No image";
+
+  makeCell(tr,p.name);
+  makeCell(tr,p.category);
+  makeCell(tr,"₹"+Number(p.mrp).toLocaleString("en-IN"));
+  makeCell(tr,"₹"+Number(p.selling_price).toLocaleString("en-IN"));
+  makeCell(tr,p.stock);
+  makeCell(tr,p.active?"Active":"Hidden");
+
+  const cell=makeCell(tr,"");
+  const edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.onclick=()=>editProduct(p);
+
+  const del=document.createElement("button");
+  del.textContent="Delete";
+  del.className="danger";
+  del.onclick=()=>deleteProduct(p.id,p.name);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+  actions.append(edit,del);
+  cell.appendChild(actions);
+ });
+}
+
+function editProduct(p){
+ el("productId").value=p.id;
+ el("productName").value=p.name;
+ el("productCategory").value=p.category;
+ el("productMrp").value=p.mrp;
+ el("productPrice").value=p.selling_price;
+ el("productStock").value=p.stock;
+ el("productImage").value=p.image_url||"";
+ el("productDescription").value=p.description||"";
+ el("productActive").checked=!!p.active;
+ el("saveProductBtn").textContent="Save Changes";
+ productMessage("Editing: "+p.name);
+ el("productManagement").scrollIntoView({behavior:"smooth"});
+}
+
+el("productForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const id=el("productId").value;
+ const mrp=Number(el("productMrp").value);
+ const price=Number(el("productPrice").value);
+ const stock=Number(el("productStock").value);
+
+ if(price>mrp||price<0||mrp<0||!Number.isInteger(stock)||stock<0){
+  productMessage("Check MRP, selling price and stock.",true);
+  return;
+ }
+
+ const payload={
+  name:el("productName").value.trim(),
+  category:el("productCategory").value.trim(),
+  mrp,
+  selling_price:price,
+  stock,
+  image_url:el("productImage").value.trim()||null,
+  description:el("productDescription").value.trim()||null,
+  active:el("productActive").checked,
+  updated_at:new Date().toISOString()
+ };
+
+ if(!payload.name||!payload.category){
+  productMessage("Name and category are required.",true);
+  return;
+ }
+
+ const btn=el("saveProductBtn");
+ btn.disabled=true;
+
+ try{
+  const result=id
+   ?await client.from("products").update(payload).eq("id",id)
+   :await client.from("products").insert(payload);
+
+  if(result.error)throw result.error;
+
+  clearProductForm();
+  productMessage(id?"Product updated.":"Product added.");
+  await loadProducts();
+ }catch(error){
+  productMessage("Save failed: "+error.message,true);
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+async function deleteProduct(id,name){
+ if(!confirm('Delete "'+name+'"?'))return;
+ const {error}=await client.from("products").delete().eq("id",id);
+ if(error){productMessage(error.message,true);return;}
+ productMessage("Product deleted.");
+ await loadProducts();
+}
+
+el("clearProductBtn").addEventListener("click",clearProductForm);
+
+/* PHYSICAL BULB ORDERS */
+
+async function loadBulbOrders(){
+ const {data,error}=await client.from("bulb_orders")
+  .select("id,customer_name,mobile,quantity,total_amount,address,city,state,pincode,order_status,created_at")
+  .order("created_at",{ascending:false});
+ if(error)throw new Error("Bulb orders: "+error.message);
+
+ const tbody=el("bulbOrdersTable");
+ tbody.replaceChildren();
+
+ if(!data||!data.length){
+  const tr=document.createElement("tr");
+  const td=makeCell(tr,"No bulb orders yet");
+  td.colSpan=8;
+  tbody.appendChild(tr);
+  return;
+ }
+
+ data.forEach(item=>{
+  const tr=document.createElement("tr");
+  makeCell(tr,item.id);
+  makeCell(tr,item.customer_name);
+  makeCell(tr,item.mobile);
+  makeCell(tr,item.quantity);
+  makeCell(tr,"₹"+Number(item.total_amount||0).toFixed(2));
+  makeCell(tr,[item.address,item.city,item.state,item.pincode].filter(Boolean).join(", "));
+
+  const status=makeCell(tr,"");
+  const badge=document.createElement("span");
+  badge.className="badge";
+  badge.textContent=item.order_status||"Pending";
+  if((item.order_status||"").toLowerCase()==="pending")badge.classList.add("pending");
+  if((item.order_status||"").toLowerCase()==="cancelled")badge.classList.add("rejected");
+  status.appendChild(badge);
+
+  const action=makeCell(tr,"");
+  const actions=document.createElement("div");
+  actions.className="actions";
+  const current=(item.order_status||"Pending").toLowerCase();
+  const next=current==="pending"?"Confirmed":current==="confirmed"?"Shipped":current==="shipped"?"Delivered":null;
+
+  if(next){
+   const btn=document.createElement("button");
+   btn.textContent=next;
+   btn.onclick=()=>updateBulbOrder(item.id,next);
+   actions.appendChild(btn);
   }
 
-  alert("Payment record status updated.");
-  await loadPayments();
+  if(current==="pending"||current==="confirmed"){
+   const cancel=document.createElement("button");
+   cancel.textContent="Cancel";
+   cancel.className="danger";
+   cancel.onclick=()=>updateBulbOrder(item.id,"Cancelled");
+   actions.appendChild(cancel);
+  }
+
+  if(!actions.children.length)actions.textContent="No action";
+  action.appendChild(actions);
+ });
+}
+
+async function updateBulbOrder(id,status){
+ if(!confirm("Change order status to "+status+"?"))return;
+ const {error}=await client.from("bulb_orders")
+  .update({order_status:status}).eq("id",id);
+ if(error){alert(error.message);return;}
+ await loadBulbOrders();
 }
 
 async function refreshDashboard(){
-  try{
-    showMessage("Refreshing dashboard...");
-    await checkAdmin();
-
-    await Promise.all([
-      loadUsers(),
-      loadStats(),
-      loadPayments(),
-      loadBulbOrders()
-    ]);
-
-    showMessage("Dashboard data loaded successfully.");
-  }catch(error){
-    showMessage(error.message || "Unable to load dashboard.",true);
-  }
+ try{
+  showMessage("Refreshing dashboard...");
+  await checkAdmin();
+  await Promise.all([
+   loadUsers(),
+   loadStats(),
+   loadPayments(),
+   loadProducts(),
+   loadBulbOrders()
+  ]);
+  showMessage("Dashboard data loaded successfully.");
+ }catch(error){
+  showMessage(error.message||"Unable to load dashboard.",true);
+ }
 }
 
 async function logout(){
-  if(!client) return;
-  await client.auth.signOut();
-  location.href="./login.html";
+ if(!client)return;
+ await client.auth.signOut();
+ location.href="./login.html";
 }
 
 let searchTimer;
-
 el("userSearch").addEventListener("input",()=>{
-  clearTimeout(searchTimer);
-  searchTimer=setTimeout(async()=>{
-    try{
-      await loadUsers();
-    }catch(error){
-      showMessage(error.message,true);
-    }
-  },400);
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(async()=>{
+  try{await loadUsers();}
+  catch(error){showMessage(error.message,true);}
+ },400);
 });
 
 (async()=>{
-  try{
-    await checkAdmin();
-    await refreshDashboard();
-  }catch(error){
-    showMessage(error.message || "Login required.",true);
-  }
+ try{
+  await checkAdmin();
+  await refreshDashboard();
+ }catch(error){
+  showMessage(error.message||"Login required.",true);
+ }
 })();
 </script>
-
 </body>
 </html>
