@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - India Digital Platform</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f3fa;color:#17213a}
+header{background:#111d35;color:white;padding:20px;text-align:center}
+.container{max-width:600px;margin:30px auto;padding:15px}
+.card{background:white;padding:25px;border-radius:18px;margin-bottom:18px;box-shadow:0 5px 20px #00000008}
+h2{margin-bottom:20px}
+.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eee;gap:10px}
+.amount{font-size:27px;color:#16834a;font-weight:bold}
+input{width:100%;padding:14px;border:1px solid #d5dce8;border-radius:8px;margin:9px 0 17px;font-size:16px}
+label{font-weight:bold}
+button{width:100%;padding:15px;background:#ff9933;color:#17213a;border:0;border-radius:9px;font-size:16px;font-weight:bold;cursor:pointer}
+.back{display:block;text-align:center;margin-top:18px;color:#1e4777;text-decoration:none}
+.notice{font-size:13px;color:#687386;line-height:1.6;margin-top:15px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
+<p>Secure Checkout Demo</p>
+</header>
+
+<div class="container">
+
+<section class="card">
+<h2>📦 Order Summary</h2>
+<div class="row">
+<span>Product</span>
+<strong id="productName">Loading...</strong>
+</div>
+<div class="row">
+<span>Quantity</span>
+<strong id="quantity">-</strong>
+</div>
+<div class="row">
+<span>Total Amount</span>
+<strong class="amount" id="totalAmount">₹0</strong>
+</div>
+</section>
+
+<section class="card">
+<h2>👤 Customer Details</h2>
+
+<label>Full Name</label>
+<input id="customerName" type="text" readonly placeholder="Loading...">
+
+<label>Email Address</label>
+<input id="customerEmail" type="email" readonly placeholder="Loading...">
+
+</section>
+
+<section class="card">
+<h2>💳 Payment Details</h2>
+<p>Checkout is currently in demonstration mode.</p>
+<br>
+<button onclick="demoPayment()">Continue to Demo</button>
+<p class="notice">
+No money will be collected. This page does not create an order or record a payment.
+</p>
+<div id="paymentMessage" class="notice"></div>
+</section>
+
+<a class="back" href="./dashboard.html">← Back to Dashboard</a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="./supabase-config.js?v=33"></script>
+
+<script>
+(async function(){
+
+const params=new URLSearchParams(location.search);
+const quantity=Number(params.get("quantity"));
+const price=Number(params.get("price"));
+
+const validProducts={
+1:100,
+3:300,
+5:500,
+7:700
+};
+
+if(!validProducts[quantity] || validProducts[quantity]!==price){
+document.getElementById("productName").textContent="Invalid Product";
+document.getElementById("paymentMessage").textContent=
+"Invalid product details. Please return to the dashboard.";
+return;
+}
+
+document.getElementById("productName").textContent=
+quantity+" Virtual Bulb"+(quantity>1?"s":"");
+
+document.getElementById("quantity").textContent=quantity;
+document.getElementById("totalAmount").textContent="₹"+price;
+
+const client=window.supabaseClient;
+
+if(!client){
+document.getElementById("paymentMessage").textContent=
+"Account connection unavailable.";
+return;
+}
+
+try{
+const {data,error}=await client.auth.getSession();
+if(error)throw error;
+
+if(!data.session){
+location.href="./login.html";
+return;
+}
+
+const user=data.session.user;
+const metadata=user.user_metadata||{};
+
+document.getElementById("customerName").value=
+metadata.full_name||"Registered User";
+
+document.getElementById("customerEmail").value=
+user.email||"";
+
+}catch(error){
+document.getElementById("paymentMessage").textContent=
+"Account Error: "+error.message;
+}
+
+})();
+
+function demoPayment(){
+document.getElementById("paymentMessage").textContent=
+"Demo checkout only. No payment has been made and no product has been purchased.";
+}
+
+</script>
+</body>
+</html>
