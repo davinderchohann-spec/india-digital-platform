@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopping Cart | India Digital Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js?v=50"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:#17243b;font-family:Arial,sans-serif}
+header{background:#142e53;color:white;padding:17px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:white;text-decoration:none;font-weight:bold}
+main{max-width:1050px;margin:25px auto;padding:0 15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 14px #0000000a}
+h2{margin-top:0}
+.product{display:flex;align-items:center;gap:15px;border-bottom:1px solid #e4e8ef;padding:15px 0}
+.photo{width:85px;height:85px;flex-shrink:0;background:#f0f3f7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:35px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain}
+.info{flex:1;min-width:0}
+.info h3{font-size:15px;margin:0 0 7px}
+.price{font-weight:bold;color:#16804b}
+.controls{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+button{border:0;border-radius:7px;padding:10px 14px;background:#24558b;color:white;font-weight:bold;cursor:pointer}
+.qty{background:#edf2f8;color:#17243b;min-width:34px;padding:8px}
+.remove{background:#fde8e8;color:#a32e2e}
+.total{font-size:22px;font-weight:bold;color:#147a43}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:13px;font-weight:bold}
+input,textarea{display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin-top:7px;font:inherit}
+textarea{min-height:85px;resize:vertical}
+.full{grid-column:1/-1}
+.checkout{width:100%;background:#ffad36;color:#17243b;padding:15px;font-size:16px;margin-top:15px}
+.message{padding:12px;border-radius:7px;background:#eaf2ff;margin-top:12px;line-height:1.5}
+.error{background:#fde8e8;color:#9c2525}
+.success{background:#e5f7eb;color:#176b36}
+.empty{text-align:center;padding:35px;color:#667085}
+a{color:#24558b}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:600px){
+.formgrid{grid-template-columns:1fr}
+.full{grid-column:auto}
+.product{align-items:flex-start}
+.photo{width:65px;height:65px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<strong>🇮🇳 INDIA DIGITAL PLATFORM</strong>
+<a href="./index.html">← Continue Shopping</a>
+</header>
+
+<main>
+
+<section class="card">
+<h2>🛒 My Shopping Cart</h2>
+<div id="cartItems">Loading cart...</div>
+</section>
+
+<section class="card" id="checkoutSection">
+<h2>Delivery Details</h2>
+
+<div id="summary">
+<p>Subtotal: <strong id="subtotal">₹0</strong></p>
+<p class="total">Total: <span id="total">₹0</span></p>
+</div>
+
+<form id="checkoutForm">
+
+<div class="formgrid">
+
+<label>Full Name
+<input id="customerName" required maxlength="100" autocomplete="name">
+</label>
+
+<label>Mobile Number
+<input id="mobile" type="tel" inputmode="numeric"
+pattern="[6-9][0-9]{9}" maxlength="10" required autocomplete="tel">
+</label>
+
+<label>Email Address
+<input id="email" type="email" autocomplete="email">
+</label>
+
+<label>PIN Code
+<input id="pincode" inputmode="numeric" pattern="[0-9]{6}"
+maxlength="6" required>
+</label>
+
+<label>City
+<input id="city" required maxlength="80">
+</label>
+
+<label>State
+<input id="state" required maxlength="80">
+</label>
+
+<label class="full">Complete Delivery Address
+<textarea id="address" required maxlength="500"
+placeholder="House number, street, area, landmark..."></textarea>
+</label>
+
+</div>
+
+<p class="message">
+Order payment is not collected on this page. Online payment will be enabled after payment gateway integration.
+</p>
+
+<button class="checkout" id="placeOrderBtn" type="submit">
+Place Order
+</button>
+
+<p id="status" class="message" role="status">
+Please check your cart and delivery details.
+</p>
+
+</form>
+</section>
+
+</main>
+
+<script>
+const client=window.supabaseClient;
+const CART_KEY="idp_cart";
+
+let cart=[];
+let products=[];
+
+const el=id=>document.getElementById(id);
+
+function money(value){
+ return "₹"+Number(value||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+
+function showStatus(message,type="message"){
+ el("status").textContent=message;
+ el("status").className="message "+type;
+}
+
+function readCart(){
+ try{
+  const data=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+  if(!Array.isArray(data))return [];
+  return data.filter(x=>
+   x&&typeof x.product_id==="string"&&
+   Number.isInteger(Number(x.quantity))&&Number(x.quantity)>0
+  ).map(x=>({product_id:x.product_id,quantity:Number(x.quantity)}));
+ }catch(e){return []}
+}
+
+function saveCart(){
+ localStorage.setItem(CART_KEY,JSON.stringify(cart));
+}
+
+function renderCart(){
+ const box=el("cartItems");
+ box.replaceChildren();
+
+ if(!cart.length){
+  box.innerHTML='<div class="empty">Your cart is empty.<br><br><a href="./index.html">Explore Products</a></div>';
+  el("subtotal").textContent="₹0";
+  el("total").textContent="₹0";
+  el("placeOrderBtn").disabled=true;
+  return;
+ }
+
+ let sum=0;
+
+ cart.forEach(item=>{
+  const p=products.find(x=>x.id===item.product_id);
+  if(!p)return;
+
+  const price=Number(p.selling_price||0);
+  sum+=price*item.quantity;
+
+  const row=document.createElement("div");
+  row.className="product";
+
+  const photo=document.createElement("div");
+  photo.className="photo";
+
+  if(p.image_url){
+   const img=document.createElement("img");
+   img.src=p.image_url;
+   img.alt=p.name;
+   img.onerror=()=>{img.remove();photo.textContent="🛍️"};
+   photo.appendChild(img);
+  }else photo.textContent="🛍️";
+
+  const info=document.createElement("div");
+  info.className="info";
+
+  const name=document.createElement("h3");
+  name.textContent=p.name;
+
+  const amount=document.createElement("div");
+  amount.className="price";
+  amount.textContent=money(price);
+
+  const controls=document.createElement("div");
+  controls.className="controls";
+
+  const minus=document.createElement("button");
+  minus.className="qty";
+  minus.textContent="−";
+  minus.onclick=()=>changeQty(item.product_id,-1);
+
+  const quantity=document.createElement("strong");
+  quantity.textContent=item.quantity;
+
+  const plus=document.createElement("button");
+  plus.className="qty";
+  plus.textContent="+";
+  plus.disabled=item.quantity>=Number(p.stock);
+  plus.onclick=()=>changeQty(item.product_id,1);
+
+  const remove=document.createElement("button");
+  remove.className="remove";
+  remove.textContent="Remove";
+  remove.onclick=()=>removeItem(item.product_id);
+
+  controls.append(minus,quantity,plus,remove);
+  info.append(name,amount,controls);
+  row.append(photo,info);
+  box.appendChild(row);
+ });
+
+ el("subtotal").textContent=money(sum);
+ el("total").textContent=money(sum);
+ el("placeOrderBtn").disabled=!cart.length;
+}
+
+function changeQty(id,change){
+ const item=cart.find(x=>x.product_id===id);
+ const p=products.find(x=>x.id===id);
+ if(!item||!p)return;
+
+ const next=item.quantity+change;
+
+ if(next<=0){
+  removeItem(id);
+  return;
+ }
+
+ if(next>Number(p.stock)){
+  showStatus("Available stock is only "+p.stock,"error");
+  return;
+ }
+
+ item.quantity=next;
+ saveCart();
+ renderCart();
+}
+
+function removeItem(id){
+ cart=cart.filter(x=>x.product_id!==id);
+ saveCart();
+ renderCart();
+}
+
+async function loadCart(){
+ if(!client){
+  showStatus("Supabase connection not available.","error");
+  return;
+ }
+
+ cart=readCart();
+
+ if(!cart.length){
+  renderCart();
+  return;
+ }
+
+ const ids=[...new Set(cart.map(x=>x.product_id))];
+
+ const {data,error}=await client
+  .from("products")
+  .select("id,name,selling_price,stock,image_url,active")
+  .in("id",ids);
+
+ if(error){
+  showStatus("Products could not be loaded: "+error.message,"error");
+  return;
+ }
+
+ products=data||[];
+
+ cart=cart.filter(item=>{
+  const p=products.find(x=>x.id===item.product_id);
+  return p&&p.active&&Number(p.stock)>0;
+ });
+
+ saveCart();
+ renderCart();
+
+ if(!cart.length){
+  showStatus("Some products are unavailable. Please add available products again.","error");
+ }
+}
+
+/* Load logged-in customer details */
+
+async function loadCustomer(){
+ if(!client)return;
+
+ const {data:{user},error}=await client.auth.getUser();
+
+ if(error||!user)return;
+
+ el("email").value=user.email||"";
+
+ const meta=user.user_metadata||{};
+ el("customerName").value=meta.full_name||meta.name||"";
+ el("mobile").value=meta.mobile||"";
+}
+
+/* Secure order submission */
+
+el("checkoutForm").addEventListener("submit",async function(event){
+ event.preventDefault();
+
+ if(!client)return;
+
+ if(!cart.length){
+  showStatus("Your cart is empty.","error");
+  return;
+ }
+
+ const {data:{user},error:userError}=await client.auth.getUser();
+
+ if(userError||!user){
+  showStatus("Please login before placing your order.","error");
+  setTimeout(()=>location.href="./login.html",1200);
+  return;
+ }
+
+ const customer={
+  customer_name:el("customerName").value.trim(),
+  mobile:el("mobile").value.trim(),
+  email:el("email").value.trim(),
+  address:el("address").value.trim(),
+  city:el("city").value.trim(),
+  state:el("state").value.trim(),
+  pincode:el("pincode").value.trim()
+ };
+
+ if(!/^[6-9][0-9]{9}$/.test(customer.mobile)){
+  showStatus("Enter a valid 10-digit Indian mobile number.","error");
+  return;
+ }
+
+ if(!/^[0-9]{6}$/.test(customer.pincode)){
+  showStatus("Enter a valid 6-digit PIN code.","error");
+  return;
+ }
+
+ const items=cart.map(x=>({
+  product_id:x.product_id,
+  quantity:x.quantity
+ }));
+
+ const btn=el("placeOrderBtn");
+ btn.disabled=true;
+ btn.textContent="Placing Order...";
+
+ showStatus("Checking products and placing your order...");
+
+ try{
+
+  const {data,error}=await client.rpc("place_store_order",{
+   p_customer:customer,
+   p_items:items
+  });
+
+  if(error)throw error;
+
+  if(!data)throw new Error("Order confirmation was not received.");
+
+  localStorage.removeItem(CART_KEY);
+  cart=[];
+  products=[];
+  renderCart();
+
+  el("checkoutForm").reset();
+  el("checkoutForm").style.display="none";
+
+  showStatus("Order placed successfully! Order ID: "+data+
+   ". Please save this Order ID.","success");
+
+  el("checkoutSection").scrollIntoView({behavior:"smooth"});
+
+ }catch(error){
+  showStatus("Order failed: "+error.message,"error");
+  btn.disabled=false;
+  btn.textContent="Place Order";
+ }
+
+});
+
+async function start(){
+ await loadCart();
+ await loadCustomer();
+}
+
+start();
+</script>
+
+</body>
+</html>
