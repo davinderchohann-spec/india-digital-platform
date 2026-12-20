@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Digital Platform - Bulb Store</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
+header{background:#111d35;color:white;padding:18px;text-align:center}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:16px;margin-bottom:18px;box-shadow:0 5px 20px #0001}
+h2{margin-bottom:15px;color:#172b4d}
+label{display:block;margin:13px 0 6px;font-weight:bold}
+input,textarea{width:100%;padding:13px;border:1px solid #ccd4e0;border-radius:8px;font-size:15px}
+button{width:100%;padding:14px;background:#ff9933;color:#17213a;border:0;border-radius:9px;font-weight:bold;font-size:16px;margin-top:15px}
+.price{font-size:26px;color:#187a42;font-weight:bold;margin:12px 0}
+.notice{font-size:13px;color:#697789;line-height:1.6;margin-top:12px}
+.result{background:#f5f8ff;padding:15px;border-radius:10px;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
+<p>Bulb Store - Home Delivery</p>
+</header>
+<main>
+<section class="card">
+<h2>💡 Standard LED Bulb</h2>
+<div style="font-size:55px;text-align:center">💡</div>
+<div class="price">₹100 / Piece</div>
+<p>सामान्य LED Bulb की खरीद और घर पर डिलीवरी।</p>
+</section>
+
+<section class="card">
+<h2>Place Your Order</h2>
+<form id="orderForm">
+<label>Customer Name</label>
+<input id="name" required maxlength="80" placeholder="पूरा नाम">
+
+<label>Mobile Number</label>
+<input id="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+
+<label>Bulb Quantity</label>
+<input id="quantity" type="number" min="1" max="50" value="1" required>
+
+<label>Address</label>
+<textarea id="address" required maxlength="300" placeholder="घर का पूरा पता"></textarea>
+
+<label>City</label>
+<input id="city" required maxlength="80">
+
+<label>State</label>
+<input id="state" required maxlength="80">
+
+<label>PIN Code</label>
+<input id="pincode" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6">
+
+<div class="result">
+<strong>Total Amount</strong>
+<div class="price" id="total">₹100</div>
+<p class="notice">₹100 प्रति Bulb। यह केवल ऑर्डर अनुरोध है, भुगतान की पुष्टि नहीं।</p>
+</div>
+
+<button type="submit" id="submitBtn">Submit Order Request</button>
+</form>
+<div id="message" class="notice"></div>
+</section>
+</main>
+
+<script>
+const quantity=document.getElementById("quantity");
+const total=document.getElementById("total");
+const form=document.getElementById("orderForm");
+const message=document.getElementById("message");
+
+quantity.addEventListener("input",()=>{
+const q=Math.max(1,Math.min(50,Number(quantity.value)||1));
+total.textContent="₹"+(q*100).toLocaleString("en-IN");
+});
+
+form.addEventListener("submit",async(e)=>{
+e.preventDefault();
+message.textContent="";
+
+const q=Number(quantity.value);
+if(!Number.isInteger(q)||q<1||q>50){
+message.textContent="Quantity 1 से 50 के बीच रखें।";
+return;
+}
+
+const order={
+customer_name:document.getElementById("name").value.trim(),
+mobile:document.getElementById("mobile").value.trim(),
+quantity:q,
+unit_price:100,
+total_amount:q*100,
+address:document.getElementById("address").value.trim(),
+city:document.getElementById("city").value.trim(),
+state:document.getElementById("state").value.trim(),
+pincode:document.getElementById("pincode").value.trim()
+};
+
+if(!/^[6-9][0-9]{9}$/.test(order.mobile)){
+message.textContent="सही 10 अंकों का मोबाइल नंबर डालें।";
+return;
+}
+if(!/^[0-9]{6}$/.test(order.pincode)){
+message.textContent="सही 6 अंकों का PIN Code डालें।";
+return;
+}
+
+message.textContent="यह Store Form अभी Database से जुड़ा नहीं है। ऑर्डर अभी जमा नहीं हुआ है।";
+});
+</script>
+</body>
+</html>
