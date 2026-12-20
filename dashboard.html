@@ -3,59 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>India Digital Platform - Dashboard</title>
+<title>My Dashboard | India Digital Platform</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js?v=51"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
-header{height:72px;background:#111d35;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:fixed;top:0;left:0;right:0;z-index:10}
-header h1{font-size:17px}
-.menu-btn{background:#ff9933;color:#17213a;border:0;padding:10px 14px;border-radius:8px;font-size:20px;cursor:pointer}
-.sidebar{position:fixed;top:72px;left:0;bottom:0;width:245px;background:#172b4d;color:white;padding:22px 15px;overflow-y:auto;z-index:20;transition:transform .25s}
-.sidebar a,.sidebar button{display:block;width:100%;text-align:left;padding:14px 15px;margin-bottom:7px;border:0;border-radius:9px;background:transparent;color:white;text-decoration:none;font-size:15px;cursor:pointer}
-.sidebar a:hover,.sidebar a.active{background:#285c91}
-.sidebar .logout{color:#ffb45c}
-.overlay{display:none;position:fixed;inset:72px 0 0;background:#0007;z-index:15}
-main{max-width:1000px;margin:100px auto 30px;margin-left:275px;width:calc(100% - 300px)}
-.welcome{background:linear-gradient(120deg,#172c50,#285c91);color:white;padding:30px;border-radius:20px;margin-bottom:20px}
-.welcome h2{font-size:27px;margin-bottom:12px}
-.welcome p{margin:8px 0;overflow-wrap:anywhere}
-.card{background:white;border-radius:17px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #00000008}
-.card h3{color:#697789;font-size:18px;margin-bottom:15px}
-.value{font-size:26px;font-weight:bold;overflow-wrap:anywhere}
-.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.summary-card{background:#f5f8ff;border:1px solid #e4eaf2;border-radius:14px;padding:18px;text-align:center}
-.summary-icon{font-size:32px;margin-bottom:10px}
-.summary-label{font-size:13px;color:#697789;margin-bottom:9px}
-.summary-value{font-size:24px;font-weight:bold;color:#172b4d}
-.amount-value{color:#187a42}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.product{border:1px solid #e4eaf2;border-radius:15px;padding:20px;text-align:center;background:#fff}
-.bulb{font-size:45px;margin:12px}
-.product h3{color:#172b4d;margin:10px}
-.price{font-size:25px;font-weight:bold;color:#187a42;margin:12px}
-.product button{background:#1e4777;color:white;border:0;padding:13px 17px;border-radius:8px;cursor:pointer;width:100%}
-.notice{font-size:13px;line-height:1.6;color:#687386;margin-top:12px;overflow-wrap:anywhere}
-.history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.7;overflow-wrap:anywhere}
-.site-footer{background:#111d35;color:white;padding:25px 15px;border-radius:16px;margin:25px 0;text-align:center;line-height:2}
-.site-footer a{color:white;text-decoration:none;margin:0 8px;font-size:13px}
-#productModal{display:none;position:fixed;inset:0;background:#0009;z-index:100;align-items:center;justify-content:center;padding:15px}
-.modal-content{background:white;border-radius:20px;padding:25px;width:100%;max-width:390px;text-align:center;max-height:90vh;overflow-y:auto}
-.close-btn{float:right;border:0;background:#eee;padding:8px 12px;border-radius:8px;font-size:18px;cursor:pointer}
-.detail-bulb{font-size:65px;padding:20px}
-.detail-price{color:#16834a;margin:15px;font-size:28px}
-.purchase-btn{background:#ff9933;color:#17213a;border:0;padding:15px;border-radius:9px;width:100%;font-size:16px;font-weight:bold;cursor:pointer;margin-top:18px}
-.close-bottom{background:#e9edf4;color:#17213a;border:0;padding:12px;border-radius:9px;width:100%;margin-top:10px;cursor:pointer}
-button:disabled{opacity:.6;cursor:not-allowed}
+body{font-family:Arial,sans-serif;background:#f1f4f9;color:#17243a}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer}
 
-@media(max-width:750px){
-.sidebar{transform:translateX(-100%)}
-.sidebar.open{transform:translateX(0)}
-.overlay.show{display:block}
-main{width:92%;margin:95px auto 25px}
-.grid{grid-template-columns:1fr}
-.summary-grid{grid-template-columns:1fr}
-.welcome h2{font-size:23px}
+header{
+background:#14243a;color:white;padding:15px 20px;
+display:flex;align-items:center;justify-content:space-between;
+position:sticky;top:0;z-index:10;gap:12px
+}
+header h1{font-size:17px}
+.header-links{display:flex;gap:12px;align-items:center;font-size:13px}
+.header-links a{background:#285781;padding:9px 12px;border-radius:6px}
+.menu-btn{background:#ffad42;border:0;padding:9px 13px;border-radius:7px;font-size:19px}
+
+.layout{display:flex;min-height:calc(100vh - 55px)}
+.sidebar{
+width:245px;flex-shrink:0;background:#172b4d;color:white;
+padding:20px 13px
+}
+.sidebar a,.sidebar button{
+display:block;width:100%;text-align:left;padding:13px;
+margin-bottom:7px;border:0;border-radius:7px;
+background:transparent;color:white;font-size:14px
+}
+.sidebar a:hover,.sidebar a.active{background:#285c91}
+.sidebar button{color:#ffb45c}
+
+main{flex:1;min-width:0;padding:22px;max-width:1200px;margin:auto;width:100%}
+
+.welcome{
+background:linear-gradient(120deg,#173253,#286b9d);
+color:white;padding:25px;border-radius:13px;margin-bottom:18px
+}
+.welcome h2{font-size:25px;margin-bottom:12px}
+.welcome p{margin-top:7px;font-size:14px;overflow-wrap:anywhere}
+
+.grid{
+display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+margin-bottom:18px
+}
+.card{
+background:white;padding:19px;border-radius:12px;
+box-shadow:0 3px 14px #00000008;margin-bottom:17px
+}
+.stat{font-size:25px;font-weight:bold;margin:10px 0;color:#1e4777}
+.muted{font-size:13px;color:#758195;line-height:1.6}
+.card h3{font-size:17px;margin-bottom:12px}
+
+.quick-link{
+display:block;background:#f4f7fb;border:1px solid #e3e9f1;
+padding:16px;border-radius:9px;text-align:center
+}
+.quick-link span{display:block;font-size:28px;margin-bottom:8px}
+.quick-link strong{font-size:14px}
+
+.order{
+border:1px solid #e3e8ef;padding:15px;border-radius:9px;
+margin:12px 0;line-height:1.7;overflow-wrap:anywhere
+}
+.order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.status{
+display:inline-block;padding:5px 10px;border-radius:20px;
+font-size:12px;font-weight:bold;background:#edf0f4;color:#46566a
+}
+.status.confirmed{background:#dcfce7;color:#166534}
+.status.shipped{background:#dbeafe;color:#1d4ed8}
+.status.delivered{background:#d1fae5;color:#047857}
+.status.cancelled{background:#fee2e2;color:#b91c1c}
+.status.pending{background:#fff2cc;color:#946200}
+
+.btn{
+background:#245581;color:white;border:0;padding:11px 16px;
+border-radius:6px;font-weight:bold;display:inline-block
+}
+.btn.secondary{background:#e8edf4;color:#24364a}
+.empty{text-align:center;padding:25px;color:#758195;line-height:1.7}
+footer{text-align:center;background:#14243a;color:white;padding:22px;font-size:13px;line-height:2}
+footer a{margin:0 7px}
+
+@media(max-width:760px){
+.layout{display:block}
+.sidebar{
+display:none;position:fixed;top:57px;bottom:0;left:0;
+width:250px;z-index:20;overflow-y:auto
+}
+.sidebar.open{display:block}
+main{padding:13px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.welcome h2{font-size:21px}
+}
+@media(max-width:420px){
+.grid{grid-template-columns:1fr 1fr;gap:8px}
+.card{padding:13px}
+.header-links{gap:5px}
+.header-links a{padding:8px;font-size:11px}
 }
 </style>
 </head>
@@ -63,317 +112,207 @@ main{width:92%;margin:95px auto 25px}
 <body>
 
 <header>
+<div style="display:flex;align-items:center;gap:12px">
 <button class="menu-btn" id="menuBtn">☰</button>
 <h1>🇮🇳 INDIA DIGITAL PLATFORM</h1>
+</div>
+
+<div class="header-links">
+<a href="./index.html">Shop</a>
+<a href="./cart.html">🛒 Cart</a>
+</div>
 </header>
 
+<div class="layout">
+
 <aside class="sidebar" id="sidebar">
-<a href="./dashboard.html" class="active">🏠 Dashboard</a>
-<a href="#products">💡 Virtual Products</a>
-<a href="#mybulbs">📦 My Bulbs</a>
-<a href="#summary">📊 Demo Summary</a>
-<a href="#history">📜 Purchase History</a>
+<a href="./dashboard.html" class="active">🏠 My Dashboard</a>
+<a href="./index.html">🛍️ Shop Products</a>
+<a href="./cart.html">🛒 Shopping Cart</a>
 <a href="./my-orders.html">📦 My Orders</a>
 <a href="./profile.html">👤 My Profile</a>
 <a href="./account.html">📋 Account Details</a>
-<a href="./bank-details.html">🏦 Bank Details</a>
-<a href="./payment-records.html">💳 Payment Records</a>
 <a href="./support.html">🎧 Help & Support</a>
-<button class="logout" id="logoutBtn">🚪 Logout</button>
+<button id="logoutBtn">🚪 Logout</button>
 </aside>
-
-<div class="overlay" id="overlay"></div>
 
 <main>
 
 <section class="welcome">
 <h2>Welcome to Your Dashboard</h2>
-<p>Your personal account overview</p>
-<p>Account: <strong id="userName">Loading...</strong></p>
+<p>Your India Digital Platform customer account</p>
+<p>Customer: <strong id="userName">Loading...</strong></p>
 <p>Email: <span id="userEmail">Loading...</span></p>
 <p>Mobile: <span id="userMobile">Loading...</span></p>
 </section>
 
+<section class="grid">
+
+<div class="card">
+<p class="muted">Account Status</p>
+<div class="stat" id="accountStatus">Checking...</div>
+</div>
+
+<div class="card">
+<p class="muted">Total Orders</p>
+<div class="stat" id="totalOrders">0</div>
+</div>
+
+<div class="card">
+<p class="muted">Shopping Cart</p>
+<div class="stat" id="cartCount">0</div>
+<a class="muted" href="./cart.html">View Cart →</a>
+</div>
+
+</section>
+
 <section class="card">
-<h3>Account Status</h3>
-<div class="value" id="accountStatus">Checking...</div>
-</section>
-
-<section class="card" id="mybulbs">
-<h3>💡 My Virtual Bulbs</h3>
-<div class="value" id="bulbBalance">0 Bulbs</div>
-<p class="notice">Demo balance only. No real payment or financial value.</p>
-</section>
-
-<section class="card" id="summary">
-<h3>📊 Demo Summary</h3>
-<div class="summary-grid">
-<div class="summary-card">
-<div class="summary-icon">💡</div>
-<div class="summary-label">Total Demo Bulbs</div>
-<div class="summary-value" id="totalBulbs">0</div>
-</div>
-<div class="summary-card">
-<div class="summary-icon">📦</div>
-<div class="summary-label">Total Demo Orders</div>
-<div class="summary-value" id="totalOrders">0</div>
-</div>
-<div class="summary-card">
-<div class="summary-icon">🧾</div>
-<div class="summary-label">Total Demo Amount</div>
-<div class="summary-value amount-value" id="totalAmount">₹0</div>
-</div>
-</div>
-<p class="notice">ये केवल Demo आँकड़े हैं। कोई वास्तविक भुगतान या कमाई नहीं हुई है।</p>
-</section>
-
-<section class="card" id="products">
-<h3>💡 Virtual Products</h3>
-<p class="notice">अपना Demo Product चुनें।</p>
-
+<h3>🛍️ Quick Shopping</h3>
 <div class="grid">
-
-<div class="product">
-<div class="bulb">💡</div>
-<h3>1 Virtual Bulb</h3>
-<div class="price">₹100</div>
-<button onclick="showInfo(1,100)">View Product</button>
+<a class="quick-link" href="./index.html">
+<span>🛒</span><strong>Shop Products</strong>
+</a>
+<a class="quick-link" href="./cart.html">
+<span>🛍️</span><strong>My Cart</strong>
+</a>
+<a class="quick-link" href="./my-orders.html">
+<span>📦</span><strong>My Orders</strong>
+</a>
 </div>
-
-<div class="product">
-<div class="bulb">💡💡💡</div>
-<h3>3 Virtual Bulbs</h3>
-<div class="price">₹300</div>
-<button onclick="showInfo(3,300)">View Product</button>
-</div>
-
-<div class="product">
-<div class="bulb">💡💡💡💡💡</div>
-<h3>5 Virtual Bulbs</h3>
-<div class="price">₹500</div>
-<button onclick="showInfo(5,500)">View Product</button>
-</div>
-
-<div class="product">
-<div class="bulb">💡💡💡💡💡💡💡</div>
-<h3>7 Virtual Bulbs</h3>
-<div class="price">₹700</div>
-<button onclick="showInfo(7,700)">View Product</button>
-</div>
-
-</div>
-</section>
-
-<section class="card" id="history">
-<h3>📜 Purchase History</h3>
-<div id="purchaseHistory">Loading...</div>
-<p class="notice">Demo records only. These are not verified payments.</p>
 </section>
 
 <section class="card">
-<p class="notice">
-India Digital Platform is an independent platform and is not operated or endorsed by the Government of India. Demo Virtual Bulbs have no cash or investment value.
-</p>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<h3>📦 My Recent Orders</h3>
+<a class="btn" href="./my-orders.html">View All Orders</a>
+</div>
+
+<div id="ordersList">
+<div class="empty">Loading your orders...</div>
+</div>
 </section>
 
-<footer class="site-footer">
-<strong>INDIA DIGITAL PLATFORM</strong><br>
-Professional Digital Services<br>
-<a href="./legal.html">Legal Information</a>
-<a href="./support.html">Contact Us</a>
-<a href="./privacy.html">Privacy Policy</a>
+<section class="card">
+<h3>👤 Account Information</h3>
+<p class="muted">Manage your customer account and personal information.</p>
+<br>
+<a class="btn secondary" href="./profile.html">My Profile</a>
+<a class="btn secondary" href="./account.html">Account Details</a>
+</section>
+
+<section class="card">
+<h3>🎧 Need Help?</h3>
+<p class="muted">Contact our support team for order and account assistance.</p>
+<br>
+<a class="btn" href="./support.html">Help & Support</a>
+</section>
+
+</main>
+</div>
+
+<footer>
+<strong>🇮🇳 INDIA DIGITAL PLATFORM</strong>
+<p>Your Online Shopping Destination</p>
+<a href="./index.html">Home</a>
+<a href="./legal.html">Legal</a>
+<a href="./privacy.html">Privacy</a>
 <a href="./terms.html">Terms</a>
 <a href="./refund.html">Refund Policy</a>
+<a href="./support.html">Support</a>
 <p>© 2026 India Digital Platform. All rights reserved.</p>
 </footer>
 
-</main>
-
-<div id="productModal">
-<div class="modal-content">
-<button class="close-btn" onclick="closeProduct()">×</button>
-<div class="detail-bulb" id="detailBulb">💡</div>
-<h2 id="detailName">Virtual Bulb</h2>
-<div class="detail-price" id="detailPrice">₹100</div>
-<p id="detailQuantity"></p>
-<p id="detailDescription" style="color:#687386;line-height:1.7;margin:20px 0"></p>
-<button class="purchase-btn" id="purchaseBtn" onclick="purchaseNow()">Add Demo Bulbs</button>
-<button class="close-bottom" onclick="closeProduct()">Close</button>
-<p class="notice">Demo only. No payment will be collected.</p>
-</div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=39"></script>
-
 <script>
-let selectedProduct=null;
-let currentUser=null;
-let purchaseBusy=false;
+const client=window.supabaseClient;
 
-function showInfo(quantity,price){
-selectedProduct={quantity,price};
-
-document.getElementById("detailBulb").textContent="💡".repeat(quantity);
-document.getElementById("detailName").textContent=
-quantity+" Virtual Bulb"+(quantity>1?"s":"");
-document.getElementById("detailPrice").textContent="₹"+price;
-document.getElementById("detailQuantity").textContent=
-"Quantity: "+quantity+" Bulb(s)";
-document.getElementById("detailDescription").textContent=
-"This is a demo-only virtual product. It has no cash value and does not provide investment returns.";
-
-document.getElementById("productModal").style.display="flex";
+function updateCartCount(){
+try{
+const cart=JSON.parse(localStorage.getItem("idp_cart")||"[]");
+const count=Array.isArray(cart)?
+cart.reduce((sum,item)=>sum+Number(item.quantity||0),0):0;
+document.getElementById("cartCount").textContent=count;
+}catch(e){
+document.getElementById("cartCount").textContent="0";
+}
 }
 
-function closeProduct(){
-document.getElementById("productModal").style.display="none";
+function statusClass(status){
+return String(status||"pending").toLowerCase().replace(/[^a-z]/g,"");
 }
 
-function showHistory(purchases){
-const historyBox=document.getElementById("purchaseHistory");
-historyBox.replaceChildren();
+function showOrders(orders){
 
-if(!purchases || purchases.length===0){
-historyBox.textContent="No demo purchases yet.";
+const box=document.getElementById("ordersList");
+box.replaceChildren();
+
+document.getElementById("totalOrders").textContent=orders.length;
+
+if(!orders.length){
+box.innerHTML='<div class="empty">You have not placed any orders yet.<br><br><a class="btn" href="./index.html">Start Shopping</a></div>';
 return;
 }
 
-purchases.forEach(item=>{
-const row=document.createElement("div");
-row.className="history-item";
+orders.slice(0,5).forEach(order=>{
 
-const name=document.createElement("strong");
-name.textContent=item.product_name;
+const item=document.createElement("div");
+item.className="order";
 
-const quantity=document.createElement("p");
-quantity.textContent="Quantity: "+item.quantity+" Bulbs";
+const head=document.createElement("div");
+head.className="order-head";
 
-const amount=document.createElement("p");
-amount.textContent="Demo Amount: ₹"+
-Number(item.amount).toLocaleString("en-IN");
+const id=document.createElement("strong");
+id.textContent="Order #"+String(order.id).slice(0,8);
 
-const status=document.createElement("p");
-status.textContent="Status: DEMO ONLY - NOT PAID";
+const status=document.createElement("span");
+status.className="status "+statusClass(order.status);
+status.textContent=order.status||"Pending";
+
+head.append(id,status);
 
 const date=document.createElement("p");
-date.className="notice";
-date.textContent=new Date(item.created_at).toLocaleString();
+date.className="muted";
+date.textContent="Date: "+new Date(order.created_at).toLocaleString("en-IN");
 
-row.append(name,quantity,amount,status,date);
-historyBox.appendChild(row);
+const total=document.createElement("p");
+total.innerHTML="<strong>Total Amount: ₹"+
+Number(order.total_amount||0).toLocaleString("en-IN")+"</strong>";
+
+const products=document.createElement("p");
+products.className="muted";
+
+const names=(order.store_order_items||[]).map(
+p=>p.product_name+" × "+p.quantity
+);
+products.textContent=names.length?names.join(", "):"Order details";
+
+item.append(head,date,products,total);
+box.appendChild(item);
+
 });
+
 }
 
-function updateSummary(purchases){
-const totalBulbs=purchases.reduce(
-(sum,item)=>sum+Number(item.quantity),0
-);
-const totalOrders=purchases.length;
-const totalAmount=purchases.reduce(
-(sum,item)=>sum+Number(item.amount),0
-);
+async function loadOrders(user){
 
-document.getElementById("bulbBalance").textContent=totalBulbs+" Bulbs";
-document.getElementById("totalBulbs").textContent=totalBulbs;
-document.getElementById("totalOrders").textContent=totalOrders;
-document.getElementById("totalAmount").textContent=
-"₹"+totalAmount.toLocaleString("en-IN");
-
-showHistory(purchases);
-}
-
-async function loadPurchases(){
-const client=window.supabaseClient;
-const historyBox=document.getElementById("purchaseHistory");
+const box=document.getElementById("ordersList");
 
 const {data,error}=await client
-.from("demo_bulb_purchases")
-.select("id,product_name,quantity,amount,purchase_type,created_at")
-.eq("user_id",currentUser.id)
+.from("store_orders")
+.select("id,total_amount,status,created_at,store_order_items(product_name,quantity)")
+.eq("user_id",user.id)
 .order("created_at",{ascending:false});
 
 if(error){
-historyBox.textContent="Could not load Demo History: "+error.message;
 console.error(error);
+box.textContent="Could not load orders: "+error.message;
 return;
 }
 
-updateSummary(data||[]);
+showOrders(data||[]);
+
 }
 
-async function purchaseNow(){
-if(!selectedProduct || !currentUser || purchaseBusy)return;
-
-const quantity=selectedProduct.quantity;
-const price=selectedProduct.price;
-
-const allowed={
-1:100,
-3:300,
-5:500,
-7:700
-};
-
-if(allowed[quantity]!==price){
-alert("Invalid Demo Product.");
-return;
-}
-
-const client=window.supabaseClient;
-const button=document.getElementById("purchaseBtn");
-
-purchaseBusy=true;
-button.disabled=true;
-button.textContent="Saving Demo...";
-
-try{
-const {data,error}=await client
-.from("demo_bulb_purchases")
-.insert({
-user_id:currentUser.id,
-product_name:quantity+" Virtual Bulb"+(quantity>1?"s":""),
-quantity:quantity,
-amount:price,
-purchase_type:"demo_only"
-})
-.select("id,product_name,quantity,amount,purchase_type,created_at")
-.single();
-
-if(error)throw error;
-
-closeProduct();
-await loadPurchases();
-
-alert(quantity+" Demo Bulb(s) saved successfully!");
-
-}catch(error){
-console.error("Demo purchase error:",error);
-alert("Demo purchase could not be saved: "+error.message);
-}finally{
-purchaseBusy=false;
-button.disabled=false;
-button.textContent="Add Demo Bulbs";
-}
-}
-
-(async function(){
-
-const el=id=>document.getElementById(id);
-const client=window.supabaseClient;
-
-const sidebar=el("sidebar");
-const overlay=el("overlay");
-
-el("menuBtn").onclick=()=>{
-sidebar.classList.toggle("open");
-overlay.classList.toggle("show");
-};
-
-overlay.onclick=()=>{
-sidebar.classList.remove("open");
-overlay.classList.remove("show");
-};
+async function init(){
 
 if(!client){
 alert("Supabase connection failed. Please refresh.");
@@ -381,8 +320,8 @@ return;
 }
 
 try{
-const {data,error}=await client.auth.getSession();
 
+const {data,error}=await client.auth.getSession();
 if(error)throw error;
 
 if(!data.session){
@@ -390,36 +329,46 @@ window.location.href="./login.html";
 return;
 }
 
-currentUser=data.session.user;
+const user=data.session.user;
+const meta=user.user_metadata||{};
 
-const metadata=currentUser.user_metadata||{};
+document.getElementById("userName").textContent=
+meta.full_name||meta.name||"Registered Customer";
 
-el("userName").textContent=metadata.full_name||"Registered User";
-el("userEmail").textContent=currentUser.email||"Not available";
-el("userMobile").textContent=metadata.mobile||"Not provided";
+document.getElementById("userEmail").textContent=
+user.email||"Not available";
 
-el("accountStatus").textContent=
-currentUser.email_confirmed_at?"Email Verified":"Email Not Verified";
+document.getElementById("userMobile").textContent=
+meta.mobile||"Not provided";
 
-el("logoutBtn").onclick=async()=>{
+document.getElementById("accountStatus").textContent=
+user.email_confirmed_at?"Verified":"Not Verified";
+
+updateCartCount();
+await loadOrders(user);
+
+}catch(error){
+console.error(error);
+document.getElementById("ordersList").textContent=
+"Dashboard error: "+error.message;
+}
+
+}
+
+document.getElementById("menuBtn").addEventListener("click",()=>{
+document.getElementById("sidebar").classList.toggle("open");
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
 const {error}=await client.auth.signOut();
-
 if(error){
 alert("Logout failed: "+error.message);
 return;
 }
-
 window.location.href="./login.html";
-};
+});
 
-await loadPurchases();
-
-}catch(error){
-console.error("Dashboard Error:",error);
-el("purchaseHistory").textContent="Dashboard Error: "+error.message;
-}
-
-})();
+init();
 </script>
 
 </body>
