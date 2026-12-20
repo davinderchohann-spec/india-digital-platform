@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>India Digital Platform - Dashboard</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
@@ -29,8 +28,8 @@ main{max-width:1000px;margin:100px auto 30px;margin-left:275px;width:calc(100% -
 .product h3{color:#172b4d;margin:10px}
 .price{font-size:25px;font-weight:bold;color:#187a42;margin:12px}
 .product button{background:#1e4777;color:white;border:0;padding:13px 17px;border-radius:8px;cursor:pointer;width:100%}
-.notice{font-size:13px;line-height:1.6;color:#687386;margin-top:12px}
-.history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.7}
+.notice{font-size:13px;line-height:1.6;color:#687386;margin-top:12px;overflow-wrap:anywhere}
+.history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.7;overflow-wrap:anywhere}
 .site-footer{background:#111d35;color:white;padding:25px 15px;border-radius:16px;margin:25px 0;text-align:center;line-height:2}
 .site-footer a{color:white;text-decoration:none;margin:0 8px;font-size:13px}
 #productModal{display:none;position:fixed;inset:0;background:#0009;z-index:100;align-items:center;justify-content:center;padding:15px}
@@ -49,7 +48,6 @@ main{width:92%;margin:95px auto 25px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -90,14 +88,14 @@ main{width:92%;margin:95px auto 25px}
 <section class="card" id="mybulbs">
 <h3>💡 My Virtual Bulbs</h3>
 <div class="value">0 Bulbs</div>
-<p class="notice">Demo balance. Verified purchases are not yet connected to this balance.</p>
+<p class="notice">Demo balance. Verified purchases are not yet connected.</p>
 </section>
 
 <section class="card" id="products">
 <h3>💡 Virtual Products</h3>
 <p class="notice">अपना प्रोडक्ट चुनें और उसकी जानकारी देखें।</p>
-
 <div class="grid">
+
 <div class="product">
 <div class="bulb">💡</div>
 <h3>1 Virtual Bulb</h3>
@@ -125,6 +123,7 @@ main{width:92%;margin:95px auto 25px}
 <div class="price">₹700</div>
 <button onclick="showInfo(7,700)">View Product</button>
 </div>
+
 </div>
 </section>
 
@@ -168,7 +167,7 @@ Professional Digital Services<br>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=35"></script>
+<script src="./supabase-config.js?v=36"></script>
 
 <script>
 let selectedProduct=null;
@@ -196,12 +195,9 @@ document.getElementById("productModal").style.display="none";
 function purchaseNow(){
 if(!selectedProduct)return;
 
-const quantity=selectedProduct.quantity;
-const price=selectedProduct.price;
-
 window.location.href=
-"./checkout.html?quantity="+encodeURIComponent(quantity)+
-"&price="+encodeURIComponent(price);
+"./checkout.html?quantity="+encodeURIComponent(selectedProduct.quantity)+
+"&price="+encodeURIComponent(selectedProduct.price);
 }
 
 (async function(){
@@ -252,8 +248,9 @@ if(error){alert("Logout failed: "+error.message);return;}
 window.location.href="./login.html";
 };
 
-// Load only this user's purchase history
+// Load purchase history
 const historyBox=el("purchaseHistory");
+
 const {data:purchases,error:purchaseError}=await client
 .from("product_purchases")
 .select("id,product_name,quantity,amount,payment_status,created_at")
@@ -263,14 +260,23 @@ const {data:purchases,error:purchaseError}=await client
 historyBox.replaceChildren();
 
 if(purchaseError){
+
 const message=document.createElement("p");
-message.textContent="Purchase history could not be loaded.";
+message.textContent=
+"Purchase Error: "+purchaseError.message+
+" | Code: "+(purchaseError.code||"Unknown");
+
 historyBox.appendChild(message);
 console.error("Purchase history error:",purchaseError);
+
 }else if(!purchases||purchases.length===0){
+
 historyBox.textContent="No purchases yet.";
+
 }else{
+
 purchases.forEach(p=>{
+
 const item=document.createElement("div");
 item.className="history-item";
 
@@ -278,7 +284,8 @@ const name=document.createElement("strong");
 name.textContent=p.product_name;
 
 const details=document.createElement("p");
-details.textContent="Quantity: "+p.quantity+" | Amount: ₹"+p.amount;
+details.textContent=
+"Quantity: "+p.quantity+" | Amount: ₹"+p.amount;
 
 const status=document.createElement("p");
 status.textContent="Payment Status: "+p.payment_status;
@@ -289,12 +296,17 @@ date.textContent=new Date(p.created_at).toLocaleString();
 
 item.append(name,details,status,date);
 historyBox.appendChild(item);
+
 });
+
 }
 
 }catch(error){
+
 console.error("Dashboard Error:",error);
-el("purchaseHistory").textContent="Dashboard Error: "+error.message;
+el("purchaseHistory").textContent=
+"Dashboard Error: "+error.message;
+
 }
 
 })();
