@@ -7,7 +7,7 @@
 <meta name="description" content="Shop smartphones, smart watches, cameras and electronics at India Digital Platform.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=43"></script>
+<script src="./supabase-config.js?v=50"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -50,6 +50,7 @@ main{max-width:1450px;margin:auto;padding:18px 2.5%}
 .product .live-price{font-size:18px;color:#147a43;font-weight:bold;margin:8px 0}
 .product .old-price{font-size:12px;color:#778392;text-decoration:line-through}
 .product button{margin-top:auto;padding:10px;border:0;border-radius:20px;background:#ffd36a;cursor:pointer;font-weight:bold}
+.product button:disabled{opacity:.6;cursor:not-allowed}
 .notice{background:#fff7e7;border-left:4px solid #f0a333;padding:13px;margin-top:14px;font-size:13px;line-height:1.6}
 #liveProductsMessage{padding:15px;color:#667384;font-size:14px}
 footer{background:#17283a;color:#dce5ee;text-align:center;padding:28px 15px;margin-top:25px;font-size:13px;line-height:2}
@@ -90,7 +91,7 @@ footer a{margin:0 8px;color:white}
 
 <a class="toplink" href="./login.html">Hello, sign in<strong>Account & Lists</strong></a>
 <a class="toplink" href="./login.html">Returns<strong>& Orders</strong></a>
-<a class="cart" href="./login.html">🛒 Cart</a>
+<a class="cart" href="./cart.html">🛒 Cart (<span id="cartCount">0</span>)</a>
 </header>
 
 <nav class="nav">
@@ -247,8 +248,6 @@ footer a{margin:0 8px;color:white}
 </div>
 </section>
 
-<!-- LIVE PRODUCTS FROM SUPABASE -->
-
 <section class="section" id="live-store">
 <div class="section-head">
 <div>
@@ -290,8 +289,44 @@ Product prices and stock are loaded from our live product catalogue. Product ava
 
 <script>
 
+const CART_KEY="idp_cart";
+
 function shop(){
-window.location.href="./login.html";
+ window.location.href="./login.html";
+}
+
+function readCart(){
+ try{
+  const data=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+  return Array.isArray(data)?data:[];
+ }catch(e){
+  return [];
+ }
+}
+
+function updateCartCount(){
+ const cart=readCart();
+ const count=cart.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+ const el=document.getElementById("cartCount");
+ if(el)el.textContent=count;
+}
+
+function addToCart(productId,button){
+ let cart=readCart();
+ const found=cart.find(x=>x.product_id===productId);
+
+ if(found){
+  found.quantity=Number(found.quantity||0)+1;
+ }else{
+  cart.push({product_id:productId,quantity:1});
+ }
+
+ localStorage.setItem(CART_KEY,JSON.stringify(cart));
+ updateCartCount();
+
+ const original="Add to Cart";
+ button.textContent="Added ✓";
+ setTimeout(()=>button.textContent=original,1200);
 }
 
 /* LOAD LIVE PRODUCTS FROM SUPABASE */
@@ -370,12 +405,10 @@ async function loadLiveProducts(){
    card.appendChild(price);
 
    if(Number(p.mrp)>Number(p.selling_price)){
-
     const mrp=document.createElement("p");
     mrp.className="old-price";
     mrp.textContent="MRP ₹"+Number(p.mrp).toLocaleString("en-IN");
     card.appendChild(mrp);
-
    }
 
    const stock=document.createElement("p");
@@ -384,9 +417,9 @@ async function loadLiveProducts(){
 
    const button=document.createElement("button");
    button.type="button";
-   button.textContent="Login to Buy";
+   button.textContent="Add to Cart";
    button.addEventListener("click",()=>{
-    window.location.href="./login.html";
+    addToCart(p.id,button);
    });
 
    card.appendChild(button);
@@ -451,6 +484,7 @@ document.getElementById("searchForm").addEventListener("submit",function(e){
 
 /* INITIAL LOAD */
 
+updateCartCount();
 loadLiveProducts();
 
 </script>
