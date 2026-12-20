@@ -1,83 +1,126 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Register | India Digital Platform</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.card{width:100%;max-width:440px;background:white;padding:28px;border-radius:16px;box-shadow:0 8px 30px #14213d18}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f3f6fb;color:#172033;
+ min-height:100vh;display:flex;
+ align-items:center;justify-content:center;padding:20px
+}
+.card{
+ width:100%;max-width:440px;background:white;
+ padding:28px;border-radius:16px;
+ box-shadow:0 8px 30px #14213d18
+}
 h1{text-align:center;color:#12336b;font-size:25px}
 p{text-align:center;color:#64748b}
 label{display:block;margin:16px 0 7px;font-weight:600}
-input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
-button{width:100%;padding:14px;margin-top:20px;border:0;border-radius:8px;background:#12336b;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6}
+input{
+ width:100%;padding:13px;border:1px solid #cbd5e1;
+ border-radius:8px;font-size:16px
+}
+button{
+ width:100%;padding:14px;margin-top:20px;
+ border:0;border-radius:8px;background:#12336b;
+ color:white;font-size:16px;font-weight:bold;cursor:pointer
+}
+button:disabled{opacity:.6;cursor:not-allowed}
 .note{font-size:12px;line-height:1.5;margin-top:18px}
 #status{font-size:14px;line-height:1.5;margin-top:14px;overflow-wrap:anywhere}
 a{color:#12336b}
 .hidden{display:none}
 </style>
 </head>
+
 <body>
 
 <main class="card">
+
 <h1>India Digital Platform</h1>
 <p>Create Your Account</p>
 
 <form id="registerForm">
 
 <label for="fullName">Full Name</label>
-<input id="fullName" type="text" placeholder="Enter your full name" required>
+<input id="fullName" type="text"
+placeholder="Enter your full name" required>
 
 <label for="mobile">Mobile Number</label>
 <input id="mobile" type="tel" inputmode="numeric"
-placeholder="10-digit mobile number" pattern="[6-9][0-9]{9}" required>
+placeholder="10-digit mobile number"
+pattern="[6-9][0-9]{9}" maxlength="10" required>
 
 <label for="email">Email Address</label>
-<input id="email" type="email" placeholder="Enter your email address" required>
+<input id="email" type="email"
+placeholder="Enter your email address" required>
 
 <label for="password">Create Password</label>
 <input id="password" type="password" minlength="8"
-placeholder="Minimum 8 characters" autocomplete="new-password" required>
+placeholder="Minimum 8 characters"
+autocomplete="new-password" required>
 
 <label for="confirmPassword">Confirm Password</label>
 <input id="confirmPassword" type="password" minlength="8"
-placeholder="Enter password again" autocomplete="new-password" required>
+placeholder="Enter password again"
+autocomplete="new-password" required>
 
-<label for="referral">Referral Code (Optional)</label>
-<input id="referral" type="text" placeholder="Enter referral code">
+<button id="sendButton" type="submit">
+Register & Send Email OTP
+</button>
 
-<button id="sendButton" type="submit">Register & Send Email OTP</button>
 </form>
 
 <div id="otpSection" class="hidden">
-<label for="otp">Enter 8-Digit Email OTP</label>
-<input id="otp" type="text" inputmode="numeric"
-maxlength="8" pattern="[0-9]{8}" placeholder="Enter 8-digit OTP">
-<button id="verifyButton" type="button">Verify OTP</button>
-<button id="resendButton" type="button">Resend OTP</button>
+
+<label for="otp">Enter 6-Digit Email OTP</label>
+
+<input id="otp" type="text"
+inputmode="numeric" maxlength="6"
+pattern="[0-9]{6}" placeholder="Enter 6-digit OTP">
+
+<button id="verifyButton" type="button">
+Verify OTP
+</button>
+
+<button id="resendButton" type="button">
+Resend OTP
+</button>
+
 </div>
 
 <p id="status" role="status"></p>
 
 <p class="note">
-Email verification is required. Mobile number is collected,
-but SMS verification is not enabled yet. Keep your password private.
+Email verification is required.
+Mobile number is collected, but SMS verification
+is not enabled yet. Keep your password private.
 </p>
 
-<p><a id="loginLink" href="login.html">Already have an account? Login</a></p>
+<p>
+<a id="loginLink" href="login.html">
+Already have an account? Login
+</a>
+</p>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=53"></script>
+<script src="./supabase-config.js?v=54"></script>
 
 <script>
 const client = window.supabaseClient;
+
 const form = document.getElementById("registerForm");
 const otpSection = document.getElementById("otpSection");
 const statusBox = document.getElementById("status");
+
 const sendButton = document.getElementById("sendButton");
 const verifyButton = document.getElementById("verifyButton");
 const resendButton = document.getElementById("resendButton");
@@ -85,14 +128,9 @@ const resendButton = document.getElementById("resendButton");
 let registration = null;
 
 const urlParams = new URLSearchParams(window.location.search);
-const referralFromUrl = urlParams.get("ref");
 const nextPage = urlParams.get("next");
-const allowedPages = ["cart.html", "checkout.html"];
 
-if (referralFromUrl) {
-  document.getElementById("referral").value =
-    referralFromUrl.trim().toUpperCase();
-}
+const allowedPages = ["cart.html", "checkout.html"];
 
 if (allowedPages.includes(nextPage)) {
   document.getElementById("loginLink").href =
@@ -104,6 +142,7 @@ function showStatus(message) {
 }
 
 async function sendOtp() {
+
   if (!client || !registration) {
     showStatus("Supabase connection or registration details missing.");
     return;
@@ -111,17 +150,18 @@ async function sendOtp() {
 
   sendButton.disabled = true;
   resendButton.disabled = true;
-  showStatus("Creating account and sending OTP...");
+
+  showStatus("Creating account and sending verification OTP...");
 
   try {
-    const { error } = await client.auth.signUp({
+
+    const { data, error } = await client.auth.signUp({
       email: registration.email,
       password: registration.password,
       options: {
         data: {
           full_name: registration.name,
-          mobile: registration.mobile,
-          referral_code_entered: registration.referral
+          mobile: registration.mobile
         }
       }
     });
@@ -130,24 +170,41 @@ async function sendOtp() {
 
     form.classList.add("hidden");
     otpSection.classList.remove("hidden");
-    showStatus("Verification email sent. Check your inbox and spam folder.");
+
+    showStatus(
+      "Verification email requested. Please check your inbox and spam folder for the 6-digit OTP."
+    );
+
   } catch (error) {
-    showStatus("Error: " + error.message);
+
+    showStatus("Registration Error: " + error.message);
+
   } finally {
+
     sendButton.disabled = false;
     resendButton.disabled = false;
+
   }
 }
 
 form.addEventListener("submit", async function(event) {
+
   event.preventDefault();
 
-  const name = document.getElementById("fullName").value.trim();
-  const mobile = document.getElementById("mobile").value.trim();
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const password = document.getElementById("password").value;
-  const confirmPassword = document.getElementById("confirmPassword").value;
-  const referral = document.getElementById("referral").value.trim().toUpperCase();
+  const name =
+    document.getElementById("fullName").value.trim();
+
+  const mobile =
+    document.getElementById("mobile").value.trim();
+
+  const email =
+    document.getElementById("email").value.trim().toLowerCase();
+
+  const password =
+    document.getElementById("password").value;
+
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
 
   if (!name || !/^[6-9][0-9]{9}$/.test(mobile) || !email) {
     showStatus("Please enter valid registration details.");
@@ -164,20 +221,29 @@ form.addEventListener("submit", async function(event) {
     return;
   }
 
-  registration = { name, mobile, email, password, referral };
+  registration = {
+    name,
+    mobile,
+    email,
+    password
+  };
+
   await sendOtp();
+
 });
 
 verifyButton.addEventListener("click", async function() {
+
   if (!client || !registration) {
     showStatus("Registration details are missing. Please restart registration.");
     return;
   }
 
-  const token = document.getElementById("otp").value.trim();
+  const token =
+    document.getElementById("otp").value.trim();
 
-  if (!/^[0-9]{8}$/.test(token)) {
-    showStatus("Please enter the 8-digit OTP.");
+  if (!/^[0-9]{6}$/.test(token)) {
+    showStatus("Please enter the 6-digit OTP.");
     return;
   }
 
@@ -185,6 +251,7 @@ verifyButton.addEventListener("click", async function() {
   showStatus("Verifying OTP...");
 
   try {
+
     const { data, error } = await client.auth.verifyOtp({
       email: registration.email,
       token: token,
@@ -192,8 +259,11 @@ verifyButton.addEventListener("click", async function() {
     });
 
     if (error) throw error;
+
     if (!data.session) {
-      throw new Error("Account verified, but login session was not created. Please login.");
+      throw new Error(
+        "Email verified, but login session was not created. Please login."
+      );
     }
 
     showStatus("Email verified successfully!");
@@ -205,14 +275,48 @@ verifyButton.addEventListener("click", async function() {
     }
 
   } catch (error) {
-    showStatus("Verification error: " + error.message);
+
+    showStatus("Verification Error: " + error.message);
+
   } finally {
+
     verifyButton.disabled = false;
+
   }
+
 });
 
-resendButton.addEventListener("click", function() {
-  showStatus("If the verification email is still valid, check your inbox. Otherwise restart registration.");
+resendButton.addEventListener("click", async function() {
+
+  if (!client || !registration) {
+    showStatus("Please restart registration.");
+    return;
+  }
+
+  resendButton.disabled = true;
+  showStatus("Requesting a new OTP...");
+
+  try {
+
+    const { error } = await client.auth.resend({
+      type: "signup",
+      email: registration.email
+    });
+
+    if (error) throw error;
+
+    showStatus("New verification email requested. Check your inbox and spam folder.");
+
+  } catch (error) {
+
+    showStatus("Resend Error: " + error.message);
+
+  } finally {
+
+    resendButton.disabled = false;
+
+  }
+
 });
 
 if (!client) {
@@ -220,6 +324,7 @@ if (!client) {
   sendButton.disabled = true;
   verifyButton.disabled = true;
 }
+
 </script>
 
 </body>
