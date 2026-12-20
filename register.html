@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -68,11 +67,11 @@ Email verification is required. Mobile number is collected,
 but SMS verification is not enabled yet. Keep your password private.
 </p>
 
-<p><a href="login.html">Already have an account? Login</a></p>
+<p><a id="loginLink" href="login.html">Already have an account? Login</a></p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=10"></script>
+<script src="./supabase-config.js?v=53"></script>
 
 <script>
 const client = window.supabaseClient;
@@ -87,10 +86,17 @@ let registration = null;
 
 const urlParams = new URLSearchParams(window.location.search);
 const referralFromUrl = urlParams.get("ref");
+const nextPage = urlParams.get("next");
+const allowedPages = ["cart.html", "checkout.html"];
 
 if (referralFromUrl) {
   document.getElementById("referral").value =
     referralFromUrl.trim().toUpperCase();
+}
+
+if (allowedPages.includes(nextPage)) {
+  document.getElementById("loginLink").href =
+    "./login.html?next=" + encodeURIComponent(nextPage);
 }
 
 function showStatus(message) {
@@ -163,6 +169,11 @@ form.addEventListener("submit", async function(event) {
 });
 
 verifyButton.addEventListener("click", async function() {
+  if (!client || !registration) {
+    showStatus("Registration details are missing. Please restart registration.");
+    return;
+  }
+
   const token = document.getElementById("otp").value.trim();
 
   if (!/^[0-9]{8}$/.test(token)) {
@@ -181,10 +192,17 @@ verifyButton.addEventListener("click", async function() {
     });
 
     if (error) throw error;
+    if (!data.session) {
+      throw new Error("Account verified, but login session was not created. Please login.");
+    }
 
-    showStatus("Email verified successfully! Opening dashboard...");
+    showStatus("Email verified successfully!");
 
-    window.location.href = "./dashboard.html";
+    if (allowedPages.includes(nextPage)) {
+      window.location.replace("./" + nextPage);
+    } else {
+      window.location.replace("./dashboard.html");
+    }
 
   } catch (error) {
     showStatus("Verification error: " + error.message);
@@ -193,9 +211,15 @@ verifyButton.addEventListener("click", async function() {
   }
 });
 
-resendButton.addEventListener("click", async function() {
+resendButton.addEventListener("click", function() {
   showStatus("If the verification email is still valid, check your inbox. Otherwise restart registration.");
 });
+
+if (!client) {
+  showStatus("Supabase connection not available. Please refresh the page.");
+  sendButton.disabled = true;
+  verifyButton.disabled = true;
+}
 </script>
 
 </body>
