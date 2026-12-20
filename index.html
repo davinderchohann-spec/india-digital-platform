@@ -1,166 +1,244 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>India Digital Platform | Online Shopping</title>
-<meta name="description" content="Shop electronics, gadgets and digital products at India Digital Platform.">
+<meta name="description" content="Shop electronics, mobiles, gadgets, accessories and more at India Digital Platform.">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=52"></script>
+<script src="./supabase-config.js?v=56"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f3f5f8;color:#17212f}
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#17243a}
 a{text-decoration:none;color:inherit}
 button{cursor:pointer}
+button,input{font-family:inherit}
 
 .top{
-background:#14243a;color:white;padding:13px 3%;
-display:flex;align-items:center;gap:16px;
+background:#14243a;color:white;padding:14px 3%;
+display:flex;align-items:center;gap:18px;
 }
-.logo{font-size:20px;font-weight:800;white-space:nowrap}
-.logo span{color:#ffb34d}
+.logo{font-size:22px;font-weight:900;white-space:nowrap}
+.logo span{color:#ffb84d}
+.search{display:flex;flex:1;height:44px;min-width:100px}
+.search input{flex:1;min-width:0;padding:12px;border:0;border-radius:6px 0 0 6px;font-size:14px}
+.search button{width:52px;border:0;background:#ffb84d;border-radius:0 6px 6px 0;font-size:21px}
+.auth-buttons{display:flex;gap:8px;align-items:center}
+.auth-btn{padding:11px 14px;border-radius:5px;font-size:13px;font-weight:bold;white-space:nowrap}
+.signin,.dashboard-btn{background:#ffb84d;color:#17243a}
+.signup{background:white;color:#17243a}
+.cart{font-size:14px;font-weight:bold;white-space:nowrap}
 
-.search{display:flex;flex:1;height:42px;min-width:120px}
-.search input{flex:1;min-width:0;border:0;padding:10px;font-size:14px;border-radius:5px 0 0 5px}
-.search button{width:48px;border:0;background:#ffb84d;font-size:20px;border-radius:0 5px 5px 0}
-
-.auth-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.auth-btn{
-display:inline-block;padding:10px 13px;border-radius:5px;
-font-size:13px;font-weight:bold;white-space:nowrap
+.offer-strip{
+background:#ffb84d;color:#17243a;overflow:hidden;
+padding:10px 0;font-size:13px;font-weight:bold;
 }
-.signin{background:#ffb84d;color:#14243a}
-.signup{background:white;color:#14243a}
-.dashboard-btn{background:#ffb84d;color:#14243a}
-
-.cart{font-weight:bold;white-space:nowrap;font-size:14px}
+.offer-track{
+display:flex;width:max-content;gap:55px;
+white-space:nowrap;animation:marquee 27s linear infinite;
+}
+.offer-track span{padding-left:10px}
+@keyframes marquee{
+from{transform:translateX(0)}
+to{transform:translateX(-50%)}
+}
 
 .nav{
 background:#243b56;color:white;padding:12px 3%;
-display:flex;gap:24px;overflow-x:auto;white-space:nowrap;font-size:13px
+display:flex;gap:25px;overflow-x:auto;white-space:nowrap;font-size:13px
 }
 .nav a:hover{color:#ffbd65}
 
-.container{max-width:1450px;margin:auto;padding:18px 2.5%}
+.container{max-width:1500px;margin:auto;padding:20px 2.5%}
 
 .hero{
-background:linear-gradient(110deg,#102945,#24618b 65%,#e99c3b);
-color:white;border-radius:12px;padding:35px 5%;
-display:flex;align-items:center;justify-content:space-between;
-gap:20px;min-height:230px
+min-height:280px;border-radius:13px;overflow:hidden;
+background:linear-gradient(110deg,#10263f,#1e638d 65%,#e7a047);
+color:white;padding:38px 5%;
+display:flex;align-items:center;justify-content:space-between;gap:20px;
 }
-.hero h1{font-size:clamp(27px,4vw,44px);margin:12px 0}
-.hero p{line-height:1.6;color:#edf5fc}
-.hero-art{font-size:clamp(65px,10vw,120px)}
-.hero button{
-background:#ffb84d;color:#17212f;border:0;
-padding:13px 22px;border-radius:5px;font-weight:bold;margin-top:18px
+.hero small{font-weight:bold;letter-spacing:1.5px;color:#ffd58c}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.13;margin:15px 0}
+.hero p{line-height:1.7;color:#edf5fc;max-width:550px}
+.hero-art{font-size:clamp(75px,10vw,135px);filter:drop-shadow(0 10px 10px #0003)}
+.primary-btn{
+display:inline-block;background:#ffb84d;color:#17243a;
+border:0;border-radius:6px;padding:14px 22px;
+font-weight:bold;margin-top:20px
 }
 
-.categories{
-display:flex;gap:12px;overflow-x:auto;margin:20px 0;
-padding-bottom:5px
+.benefits{
+display:grid;grid-template-columns:repeat(4,1fr);
+gap:12px;margin:18px 0;
 }
-.category{
-background:white;border:1px solid #e1e6ed;border-radius:8px;
-min-width:105px;padding:15px 10px;text-align:center;
-font-size:13px;font-weight:bold
+.benefit{
+background:white;border:1px solid #e7ebf1;border-radius:9px;
+padding:16px;display:flex;align-items:center;gap:12px;
 }
-.category span{display:block;font-size:28px;margin-bottom:8px}
+.benefit-icon{font-size:28px}
+.benefit strong{font-size:13px;display:block}
+.benefit small{font-size:11px;color:#7b8796;display:block;margin-top:5px}
 
+.shop-layout{
+display:grid;grid-template-columns:225px minmax(0,1fr);
+gap:18px;align-items:start;
+}
+
+.sidebar{
+background:white;border:1px solid #e5e9ef;border-radius:10px;
+padding:17px;position:sticky;top:12px;
+}
+.sidebar h3{font-size:17px;margin-bottom:13px}
+.side-link{
+display:flex;align-items:center;gap:11px;
+padding:11px 9px;border-radius:6px;
+font-size:13px;color:#38475b;
+}
+.side-link:hover,.side-link.active{background:#fff2dc;color:#9a5b00;font-weight:bold}
+.side-link span{font-size:19px;width:25px;text-align:center}
+
+.content{min-width:0}
 .section{
-background:white;border-radius:10px;padding:20px;margin-top:18px
+background:white;border:1px solid #e6eaf0;
+border-radius:10px;padding:20px;margin-bottom:18px;
 }
 .section-head{
 display:flex;align-items:center;justify-content:space-between;
-gap:10px;margin-bottom:18px;flex-wrap:wrap
+gap:10px;margin-bottom:17px;flex-wrap:wrap
 }
 .section h2{font-size:21px}
-.muted{font-size:13px;color:#6c7888;margin-top:5px}
+.muted{font-size:13px;color:#7b8796;margin-top:5px}
+
+.category-cards{
+display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px
+}
+.category-card{
+border:1px solid #e8ebf0;background:#fff;
+border-radius:9px;padding:16px 8px;text-align:center;
+transition:.2s;display:block;
+}
+.category-card:hover{transform:translateY(-3px);box-shadow:0 5px 16px #00000012}
+.category-card .emoji{font-size:34px;display:block;margin-bottom:9px}
+.category-card strong{font-size:12px}
 
 .products{
-display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px
+display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px
 }
 .product{
-border:1px solid #e1e6ed;border-radius:8px;padding:12px;
-display:flex;flex-direction:column;min-width:0;background:white
+border:1px solid #e5e9ef;border-radius:9px;padding:11px;
+display:flex;flex-direction:column;min-width:0;background:white;
+transition:.2s
 }
-.product:hover{box-shadow:0 4px 15px #00000012}
+.product:hover{box-shadow:0 5px 18px #00000012;transform:translateY(-2px)}
 .product-image{
-height:155px;background:#f6f8fb;border-radius:6px;
+height:165px;background:#f7f8fa;border-radius:7px;
 display:flex;align-items:center;justify-content:center;
 overflow:hidden;margin-bottom:12px
 }
 .product-image img{width:100%;height:100%;object-fit:contain}
-.product-image .placeholder{font-size:65px}
+.placeholder{font-size:65px}
 .product h3{font-size:14px;line-height:1.4;min-height:40px}
-.category-name{font-size:12px;color:#718096;margin:7px 0}
-.price{font-size:19px;font-weight:bold;color:#168047;margin-top:8px}
-.mrp{font-size:12px;color:#84909e;text-decoration:line-through;margin-top:4px}
-.stock{font-size:12px;color:#168047;margin:8px 0}
+.category-name{font-size:12px;color:#7b8796;margin:6px 0}
+.price{font-size:19px;font-weight:bold;color:#168047;margin-top:7px}
+.price-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.mrp{font-size:12px;color:#8993a0;text-decoration:line-through}
+.discount{font-size:11px;color:#168047;font-weight:bold}
+.stock{font-size:11px;color:#168047;margin:8px 0}
 .out-stock{color:#c0392b}
 .add-btn{
 margin-top:auto;border:0;background:#ffbd55;color:#17212f;
 padding:11px;border-radius:5px;font-weight:bold;width:100%
 }
 .add-btn:disabled{background:#ddd;color:#777;cursor:not-allowed}
-
-.message{
-padding:25px;text-align:center;color:#687789;
-grid-column:1/-1;line-height:1.6
-}
+.message{padding:25px;text-align:center;color:#687789;grid-column:1/-1;line-height:1.6}
 .error{color:#b42318}
+
+.promo{
+background:linear-gradient(110deg,#182d49,#315f83);
+color:white;border-radius:10px;padding:24px;
+display:flex;align-items:center;justify-content:space-between;gap:15px;
+margin-bottom:18px;
+}
+.promo h2{font-size:22px;margin-bottom:8px}
+.promo p{font-size:13px;color:#e2edf7;line-height:1.6}
+.promo-icon{font-size:55px}
+
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.about-item{background:#f7f9fc;border-radius:8px;padding:17px}
+.about-item strong{font-size:14px}
+.about-item p{font-size:12px;color:#7b8796;line-height:1.6;margin-top:7px}
 
 footer{
 background:#14243a;color:#dce5ee;text-align:center;
-padding:28px 15px;margin-top:25px;font-size:13px;line-height:2
+padding:30px 15px;margin-top:25px;font-size:13px;line-height:2
 }
 footer a{color:white;margin:0 8px}
 
-@media(max-width:1000px){
-.products{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-
-@media(max-width:750px){
-.top{flex-wrap:wrap;gap:12px}
-.logo{flex:1}
-.search{order:5;flex-basis:100%}
+@media(max-width:1050px){
 .products{grid-template-columns:repeat(3,minmax(0,1fr))}
-.product-image{height:125px}
-.hero{padding:25px;min-height:190px}
+.category-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shop-layout{grid-template-columns:195px minmax(0,1fr)}
+.benefits{grid-template-columns:repeat(2,1fr)}
 }
-
+@media(max-width:750px){
+.top{flex-wrap:wrap;gap:10px}
+.logo{flex:1;font-size:19px}
+.search{order:5;flex-basis:100%}
+.hero{min-height:220px;padding:25px}
+.shop-layout{display:block}
+.sidebar{position:static;margin-bottom:16px;padding:13px}
+.sidebar h3{margin-bottom:9px}
+.side-links{display:flex;gap:7px;overflow-x:auto}
+.side-link{white-space:nowrap;border:1px solid #edf0f4;padding:9px}
+.category-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.products{grid-template-columns:repeat(3,minmax(0,1fr))}
+.product-image{height:130px}
+}
 @media(max-width:520px){
-.top{gap:9px}
-.logo{font-size:18px}
+.top{gap:8px}
+.logo{font-size:17px}
 .auth-buttons{gap:5px}
-.auth-btn{padding:9px 10px;font-size:12px}
-.cart{font-size:13px}
+.auth-btn{padding:9px 10px;font-size:11px}
+.cart{font-size:12px}
+.nav{gap:18px;font-size:12px}
+.container{padding:13px 3%}
+.hero{padding:22px;min-height:190px}
+.hero h1{font-size:29px}
+.hero p{font-size:13px}
+.hero-art{font-size:53px}
+.benefits{gap:8px}
+.benefit{padding:11px 8px;gap:7px}
+.benefit-icon{font-size:22px}
+.benefit strong{font-size:11px}
+.benefit small{font-size:10px}
+.category-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.category-card{padding:12px 5px}
+.category-card .emoji{font-size:27px}
+.category-card strong{font-size:11px}
 .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .product{padding:9px}
-.product-image{height:115px}
+.product-image{height:120px}
+.product h3{font-size:13px}
+.price{font-size:17px}
 .section{padding:13px}
-.hero-art{font-size:55px}
-.category{min-width:90px}
+.section h2{font-size:18px}
+.promo{padding:17px}
+.promo h2{font-size:18px}
+.promo-icon{font-size:40px}
+.about-grid{grid-template-columns:1fr}
 }
-
 </style>
 </head>
 
 <body>
 
 <header class="top">
-
-<a class="logo" href="./index.html">
-🇮🇳 INDIA <span>DIGITAL</span>
-</a>
+<a class="logo" href="./index.html">🇮🇳 INDIA <span>DIGITAL</span></a>
 
 <form class="search" id="searchForm">
-<input id="searchInput" type="search" placeholder="Search products...">
+<input id="searchInput" type="search" placeholder="Search mobiles, earphones, watches and more...">
 <button type="submit">⌕</button>
 </form>
 
@@ -169,93 +247,134 @@ footer a{color:white;margin:0 8px}
 <a class="auth-btn signup" href="./register.html">Sign Up</a>
 </div>
 
-<a class="cart" href="./cart.html">
-🛒 Cart (<span id="cartCount">0</span>)
-</a>
-
+<a class="cart" href="./cart.html">🛒 Cart (<span id="cartCount">0</span>)</a>
 </header>
+
+<div class="offer-strip">
+<div class="offer-track">
+<span>✨ WELCOME TO INDIA DIGITAL PLATFORM</span>
+<span>🛍️ EXPLORE OUR LATEST PRODUCTS</span>
+<span>🎁 GREAT PRODUCTS • GREAT PRICES</span>
+<span>🚚 SHOP ONLINE FROM THE COMFORT OF YOUR HOME</span>
+<span>🔒 SECURE SHOPPING EXPERIENCE</span>
+<span>✨ WELCOME TO INDIA DIGITAL PLATFORM</span>
+<span>🛍️ EXPLORE OUR LATEST PRODUCTS</span>
+<span>🎁 GREAT PRODUCTS • GREAT PRICES</span>
+<span>🚚 SHOP ONLINE FROM THE COMFORT OF YOUR HOME</span>
+<span>🔒 SECURE SHOPPING EXPERIENCE</span>
+</div>
+</div>
 
 <nav class="nav">
 <a href="./index.html">Home</a>
 <a href="#categories">Categories</a>
 <a href="#store">All Products</a>
+<a href="#deals">Special Picks</a>
 <a href="./cart.html">Shopping Cart</a>
 <a href="./my-orders.html">My Orders</a>
-<a href="./dashboard.html">Dashboard</a>
+<a href="./dashboard.html">My Account</a>
 </nav>
 
 <main class="container">
 
 <section class="hero">
 <div>
-<p><strong>WELCOME TO INDIA DIGITAL PLATFORM</strong></p>
-<h1>Smart Shopping Starts Here</h1>
-<p>Discover quality products at great prices.</p>
-<button onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">
-Shop Now →
-</button>
+<small>WELCOME TO INDIA DIGITAL PLATFORM</small>
+<h1>Everything You Love.<br>All in One Place.</h1>
+<p>Discover electronics, gadgets, accessories and everyday favourites. Explore our collection and enjoy a simple shopping experience.</p>
+<button class="primary-btn" onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">Explore Products →</button>
 </div>
-<div class="hero-art">🛍️📱</div>
+<div class="hero-art">🛍️📱🎧</div>
 </section>
 
-<section id="categories" class="categories">
+<section class="benefits">
+<div class="benefit"><span class="benefit-icon">🛒</span><div><strong>Easy Shopping</strong><small>Browse and add to cart</small></div></div>
+<div class="benefit"><span class="benefit-icon">🔒</span><div><strong>Secure Checkout</strong><small>Protected shopping experience</small></div></div>
+<div class="benefit"><span class="benefit-icon">📦</span><div><strong>Order Tracking</strong><small>Check your order status</small></div></div>
+<div class="benefit"><span class="benefit-icon">💬</span><div><strong>Customer Support</strong><small>We're here to help</small></div></div>
+</section>
 
-<a class="category" href="#store" data-category="All">
-<span>🛍️</span>All Products
-</a>
+<div class="shop-layout">
 
-<a class="category" href="#store" data-category="Electronics">
-<span>🎧</span>Electronics
-</a>
+<aside class="sidebar" id="categories">
+<h3>☰ Shop By Category</h3>
+<div class="side-links">
+<a href="#store" class="side-link active" data-category="All"><span>🛍️</span>All Products</a>
+<a href="#store" class="side-link" data-category="Electronics"><span>🎧</span>Electronics</a>
+<a href="#store" class="side-link" data-category="Mobiles"><span>📱</span>Mobiles</a>
+<a href="#store" class="side-link" data-category="Watches"><span>⌚</span>Watches</a>
+<a href="#store" class="side-link" data-category="Accessories"><span>🔌</span>Accessories</a>
+<a href="#store" class="side-link" data-category="Fashion"><span>👕</span>Fashion</a>
+<a href="#store" class="side-link" data-category="Home"><span>🏠</span>Home Products</a>
+<a href="#store" class="side-link" data-category="Gaming"><span>🎮</span>Gaming</a>
+</div>
+</aside>
 
-<a class="category" href="#store" data-category="Mobiles">
-<span>📱</span>Mobiles
-</a>
+<div class="content">
 
-<a class="category" href="#store" data-category="Watches">
-<span>⌚</span>Watches
-</a>
+<section class="section">
+<div class="section-head">
+<div>
+<h2>Explore Popular Categories</h2>
+<p class="muted">Find what you're looking for</p>
+</div>
+</div>
 
-<a class="category" href="#store" data-category="Accessories">
-<span>🔌</span>Accessories
-</a>
+<div class="category-cards">
+<a href="#store" class="category-card" data-category="Electronics"><span class="emoji">🎧</span><strong>Electronics</strong></a>
+<a href="#store" class="category-card" data-category="Mobiles"><span class="emoji">📱</span><strong>Mobiles</strong></a>
+<a href="#store" class="category-card" data-category="Watches"><span class="emoji">⌚</span><strong>Watches</strong></a>
+<a href="#store" class="category-card" data-category="Accessories"><span class="emoji">🔌</span><strong>Accessories</strong></a>
+<a href="#store" class="category-card" data-category="Fashion"><span class="emoji">👕</span><strong>Fashion</strong></a>
+<a href="#store" class="category-card" data-category="Gaming"><span class="emoji">🎮</span><strong>Gaming</strong></a>
+<a href="#store" class="category-card" data-category="Home"><span class="emoji">🏠</span><strong>Home</strong></a>
+<a href="#store" class="category-card" data-category="All"><span class="emoji">✨</span><strong>All Products</strong></a>
+</div>
+</section>
 
-<a class="category" href="#store" data-category="Fashion">
-<span>👕</span>Fashion
-</a>
-
+<section class="promo" id="deals">
+<div>
+<h2>Discover Something New!</h2>
+<p>Explore our latest collection and find products that match your needs.<br>New products and special prices are waiting for you.</p>
+<button class="primary-btn" onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">Shop Now →</button>
+</div>
+<div class="promo-icon">🎁</div>
 </section>
 
 <section class="section" id="store">
-
 <div class="section-head">
 <div>
-<h2>🛒 All Products</h2>
-<p class="muted">Explore products available in our store</p>
+<h2>🔥 All Products</h2>
+<p class="muted">Browse our available products and add your favourites to cart.</p>
 </div>
-
 <p class="muted" id="productCount">Loading products...</p>
 </div>
-
 <div class="products" id="liveProducts">
 <div class="message">Loading products from our store...</div>
 </div>
-
 </section>
 
 <section class="section">
-<h2>Welcome to India Digital Platform</h2>
-<p class="muted">
-Browse products, add your favourite items to cart and place your order online.
-</p>
+<div class="section-head">
+<div>
+<h2>Why Shop With Us?</h2>
+<p class="muted">A convenient way to shop online</p>
+</div>
+</div>
+<div class="about-grid">
+<div class="about-item"><strong>🛍️ Easy Product Discovery</strong><p>Search, browse categories and explore products in one place.</p></div>
+<div class="about-item"><strong>🧾 Simple Order Process</strong><p>Add products to your cart and continue to checkout when ready.</p></div>
+<div class="about-item"><strong>📦 Order Information</strong><p>View your orders and check their latest status from your account.</p></div>
+</div>
 </section>
 
+</div>
+</div>
 </main>
 
 <footer>
 <h3>🇮🇳 INDIA DIGITAL PLATFORM</h3>
 <p>Your Online Shopping Destination</p>
-
 <div>
 <a href="./index.html">Home</a>
 <a href="./legal.html">Legal</a>
@@ -264,13 +383,11 @@ Browse products, add your favourite items to cart and place your order online.
 <a href="./refund.html">Refund Policy</a>
 <a href="./support.html">Help & Support</a>
 </div>
-
 <p>Support: indiadigitalplatform.support@gmail.com</p>
 <p>© 2026 India Digital Platform. All rights reserved.</p>
 </footer>
 
 <script>
-
 const CART_KEY="idp_cart";
 let allProducts=[];
 let selectedCategory="All";
@@ -279,102 +396,64 @@ function readCart(){
 try{
 const data=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
 return Array.isArray(data)?data:[];
-}catch(e){
-return [];
-}
+}catch(e){return [];}
 }
 
 function updateCartCount(){
-
-const count=readCart().reduce(
-(sum,item)=>sum+Number(item.quantity||0),0
-);
-
+const count=readCart().reduce((sum,item)=>sum+Number(item.quantity||0),0);
 document.getElementById("cartCount").textContent=count;
-
 }
 
 function addToCart(productId,button){
-
-const product=allProducts.find(
-p=>String(p.id)===String(productId)
-);
-
+const product=allProducts.find(p=>String(p.id)===String(productId));
 if(!product)return;
 
 let cart=readCart();
-
-let found=cart.find(
-x=>String(x.product_id)===String(productId)
-);
+let found=cart.find(x=>String(x.product_id)===String(productId));
 
 if(found){
-
 if(Number(found.quantity)>=Number(product.stock)){
 alert("Available stock limit reached.");
 return;
 }
-
 found.quantity=Number(found.quantity)+1;
-
 }else{
-
 cart.push({product_id:productId,quantity:1});
-
 }
 
 localStorage.setItem(CART_KEY,JSON.stringify(cart));
-
 updateCartCount();
 
 const oldText=button.textContent;
-
 button.textContent="Added ✓";
-
 setTimeout(()=>button.textContent=oldText,1200);
-
 }
 
 function renderProducts(){
-
 const box=document.getElementById("liveProducts");
-
-const search=document.getElementById("searchInput")
-.value.trim().toLowerCase();
-
+const search=document.getElementById("searchInput").value.trim().toLowerCase();
 box.innerHTML="";
 
 const filtered=allProducts.filter(p=>{
-
-const matchesSearch=
-!search ||
-String(p.name||"").toLowerCase().includes(search) ||
-String(p.category||"").toLowerCase().includes(search) ||
+const matchesSearch=!search||
+String(p.name||"").toLowerCase().includes(search)||
+String(p.category||"").toLowerCase().includes(search)||
 String(p.description||"").toLowerCase().includes(search);
 
-const matchesCategory=
-selectedCategory==="All" ||
-String(p.category||"").toLowerCase()
-.includes(selectedCategory.toLowerCase());
+const matchesCategory=selectedCategory==="All"||
+String(p.category||"").toLowerCase().includes(selectedCategory.toLowerCase());
 
 return matchesSearch&&matchesCategory;
-
 });
 
-document.getElementById("productCount").textContent=
-filtered.length+" Products";
+document.getElementById("productCount").textContent=filtered.length+" Products";
 
 if(filtered.length===0){
-
-box.innerHTML=
-'<div class="message">No matching products found.</div>';
-
+box.innerHTML='<div class="message">No matching products found. Try another search or category.</div>';
 return;
-
 }
 
 filtered.forEach(p=>{
-
 const card=document.createElement("article");
 card.className="product";
 
@@ -382,35 +461,23 @@ const imageBox=document.createElement("div");
 imageBox.className="product-image";
 
 if(p.image_url){
-
 const img=document.createElement("img");
-
 img.src=p.image_url;
 img.alt=p.name||"Product";
 img.loading="lazy";
-
 img.onerror=()=>{
-
 img.remove();
-
 const fallback=document.createElement("span");
 fallback.className="placeholder";
 fallback.textContent="🛍️";
-
 imageBox.appendChild(fallback);
-
 };
-
 imageBox.appendChild(img);
-
 }else{
-
 const fallback=document.createElement("span");
 fallback.className="placeholder";
 fallback.textContent="🛍️";
-
 imageBox.appendChild(fallback);
-
 }
 
 const name=document.createElement("h3");
@@ -422,75 +489,55 @@ category.textContent=p.category||"General";
 
 const price=document.createElement("div");
 price.className="price";
-
-price.textContent=
-"₹"+Number(p.selling_price||0).toLocaleString("en-IN");
+price.textContent="₹"+Number(p.selling_price||0).toLocaleString("en-IN");
 
 card.append(imageBox,name,category,price);
 
 if(Number(p.mrp)>Number(p.selling_price)){
+const row=document.createElement("div");
+row.className="price-row";
 
-const mrp=document.createElement("p");
+const mrp=document.createElement("span");
 mrp.className="mrp";
+mrp.textContent="MRP ₹"+Number(p.mrp).toLocaleString("en-IN");
 
-mrp.textContent=
-"MRP ₹"+Number(p.mrp).toLocaleString("en-IN");
+const discount=document.createElement("span");
+discount.className="discount";
+discount.textContent=Math.round((Number(p.mrp)-Number(p.selling_price))/Number(p.mrp)*100)+"% OFF";
 
-card.appendChild(mrp);
-
+row.append(mrp,discount);
+card.appendChild(row);
 }
 
 const stock=document.createElement("p");
 stock.className="stock";
-
 const available=Number(p.stock||0)>0;
-
-stock.textContent=
-available?"In Stock: "+p.stock:"Out of Stock";
-
+stock.textContent=available?"In Stock: "+p.stock:"Out of Stock";
 if(!available)stock.classList.add("out-stock");
-
 card.appendChild(stock);
 
 const button=document.createElement("button");
-
 button.className="add-btn";
 button.type="button";
-
-button.textContent=
-available?"Add to Cart":"Out of Stock";
-
+button.textContent=available?"Add to Cart":"Out of Stock";
 button.disabled=!available;
-
-button.addEventListener("click",()=>{
-addToCart(p.id,button);
-});
-
+button.addEventListener("click",()=>addToCart(p.id,button));
 card.appendChild(button);
 
 box.appendChild(card);
-
 });
-
 }
 
 async function loadProducts(){
-
 const box=document.getElementById("liveProducts");
-
 const client=window.supabaseClient;
 
 if(!client){
-
-box.innerHTML=
-'<div class="message error">Store connection failed. Please refresh.</div>';
-
+box.innerHTML='<div class="message error">Store connection failed. Please refresh.</div>';
 return;
-
 }
 
 try{
-
 const {data,error}=await client
 .from("products")
 .select("id,name,category,mrp,selling_price,stock,image_url,description,active,created_at")
@@ -498,97 +545,61 @@ const {data,error}=await client
 .order("created_at",{ascending:false});
 
 if(error)throw error;
-
 allProducts=data||[];
-
 renderProducts();
-
 }catch(error){
-
 console.error("Product loading error:",error);
-
-box.innerHTML=
-'<div class="message error">Products could not be loaded. '+error.message+'</div>';
-
+box.innerHTML='<div class="message error">Products could not be loaded. Please refresh and try again.</div>';
 document.getElementById("productCount").textContent="";
-
+}
 }
 
+function chooseCategory(category){
+selectedCategory=category||"All";
+document.querySelectorAll(".side-link").forEach(link=>{
+link.classList.toggle("active",link.dataset.category===selectedCategory);
+});
+renderProducts();
+document.getElementById("store").scrollIntoView({behavior:"smooth"});
 }
 
-document.getElementById("searchForm")
-.addEventListener("submit",function(e){
-
+document.getElementById("searchForm").addEventListener("submit",function(e){
 e.preventDefault();
-
 renderProducts();
-
-document.getElementById("store")
-.scrollIntoView({behavior:"smooth"});
-
+document.getElementById("store").scrollIntoView({behavior:"smooth"});
 });
 
-document.getElementById("searchInput")
-.addEventListener("input",renderProducts);
+document.getElementById("searchInput").addEventListener("input",renderProducts);
 
-document.querySelectorAll(".category").forEach(link=>{
-
+document.querySelectorAll("[data-category]").forEach(link=>{
 link.addEventListener("click",()=>{
-
-selectedCategory=link.dataset.category||"All";
-
-renderProducts();
-
+chooseCategory(link.dataset.category);
 });
-
 });
 
 async function checkLogin(){
-
 const client=window.supabaseClient;
-
 if(!client)return;
 
 const buttons=document.getElementById("authButtons");
 
 try{
-
 const {data,error}=await client.auth.getSession();
-
 if(error)throw error;
 
 if(data.session){
-
-buttons.innerHTML=`
-<a class="auth-btn dashboard-btn" href="./dashboard.html">
-My Dashboard
-</a>`;
-
+buttons.innerHTML='<a class="auth-btn dashboard-btn" href="./dashboard.html">My Dashboard</a>';
 }else{
-
-buttons.innerHTML=`
-<a class="auth-btn signin" href="./login.html">
-Sign In
-</a>
-<a class="auth-btn signup" href="./register.html">
-Sign Up
-</a>`;
-
+buttons.innerHTML='<a class="auth-btn signin" href="./login.html">Sign In</a><a class="auth-btn signup" href="./register.html">Sign Up</a>';
 }
-
 }catch(error){
-
 console.error("Login status error:",error);
-
 }
-
 }
 
 updateCartCount();
 checkLogin();
 loadProducts();
-
 </script>
-
 </body>
 </html>
