@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shopping Cart | India Digital Platform</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=50"></script>
+<script src="./supabase-config.js?v=51"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -49,14 +48,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </head>
 
 <body>
-
 <header>
 <strong>🇮🇳 INDIA DIGITAL PLATFORM</strong>
 <a href="./index.html">← Continue Shopping</a>
 </header>
 
 <main>
-
 <section class="card">
 <h2>🛒 My Shopping Cart</h2>
 <div id="cartItems">Loading cart...</div>
@@ -71,7 +68,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 
 <form id="checkoutForm">
-
 <div class="formgrid">
 
 <label>Full Name
@@ -104,7 +100,6 @@ maxlength="6" required>
 <textarea id="address" required maxlength="500"
 placeholder="House number, street, area, landmark..."></textarea>
 </label>
-
 </div>
 
 <p class="message">
@@ -118,10 +113,8 @@ Place Order
 <p id="status" class="message" role="status">
 Please check your cart and delivery details.
 </p>
-
 </form>
 </section>
-
 </main>
 
 <script>
@@ -303,13 +296,10 @@ async function loadCart(){
  }
 }
 
-/* Load logged-in customer details */
-
 async function loadCustomer(){
  if(!client)return;
 
  const {data:{user},error}=await client.auth.getUser();
-
  if(error||!user)return;
 
  el("email").value=user.email||"";
@@ -318,8 +308,6 @@ async function loadCustomer(){
  el("customerName").value=meta.full_name||meta.name||"";
  el("mobile").value=meta.mobile||"";
 }
-
-/* Secure order submission */
 
 el("checkoutForm").addEventListener("submit",async function(event){
  event.preventDefault();
@@ -335,7 +323,9 @@ el("checkoutForm").addEventListener("submit",async function(event){
 
  if(userError||!user){
   showStatus("Please login before placing your order.","error");
-  setTimeout(()=>location.href="./login.html",1200);
+  setTimeout(()=>{
+   location.href="./login.html?next=cart.html";
+  },1200);
   return;
  }
 
@@ -371,14 +361,12 @@ el("checkoutForm").addEventListener("submit",async function(event){
  showStatus("Checking products and placing your order...");
 
  try{
-
   const {data,error}=await client.rpc("place_store_order",{
    p_customer:customer,
    p_items:items
   });
 
   if(error)throw error;
-
   if(!data)throw new Error("Order confirmation was not received.");
 
   localStorage.removeItem(CART_KEY);
@@ -399,7 +387,6 @@ el("checkoutForm").addEventListener("submit",async function(event){
   btn.disabled=false;
   btn.textContent="Place Order";
  }
-
 });
 
 async function start(){
@@ -409,6 +396,5 @@ async function start(){
 
 start();
 </script>
-
 </body>
 </html>
