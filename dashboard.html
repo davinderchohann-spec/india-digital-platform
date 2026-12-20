@@ -1,114 +1,43 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>India Digital Platform - Dashboard</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
-
-header{
-height:72px;background:#111d35;color:white;
-display:flex;align-items:center;justify-content:space-between;
-padding:0 18px;position:fixed;top:0;left:0;right:0;z-index:10
-}
+header{height:72px;background:#111d35;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:fixed;top:0;left:0;right:0;z-index:10}
 header h1{font-size:17px}
-.menu-btn{
-background:#ff9933;color:#17213a;border:0;
-padding:10px 14px;border-radius:8px;font-size:20px;cursor:pointer
-}
-
-.sidebar{
-position:fixed;top:72px;left:0;bottom:0;width:245px;
-background:#172b4d;color:white;padding:22px 15px;
-overflow-y:auto;z-index:20;transition:transform .25s
-}
-.sidebar a,.sidebar button{
-display:block;width:100%;text-align:left;padding:14px 15px;
-margin-bottom:7px;border:0;border-radius:9px;
-background:transparent;color:white;text-decoration:none;font-size:15px;cursor:pointer
-}
+.menu-btn{background:#ff9933;color:#17213a;border:0;padding:10px 14px;border-radius:8px;font-size:20px;cursor:pointer}
+.sidebar{position:fixed;top:72px;left:0;bottom:0;width:245px;background:#172b4d;color:white;padding:22px 15px;overflow-y:auto;z-index:20;transition:transform .25s}
+.sidebar a,.sidebar button{display:block;width:100%;text-align:left;padding:14px 15px;margin-bottom:7px;border:0;border-radius:9px;background:transparent;color:white;text-decoration:none;font-size:15px;cursor:pointer}
 .sidebar a:hover,.sidebar a.active{background:#285c91}
 .sidebar .logout{color:#ffb45c}
-
-.overlay{
-display:none;position:fixed;inset:72px 0 0;background:#0007;z-index:15
-}
-
-main{
-max-width:1000px;margin:100px auto 30px;
-margin-left:275px;width:calc(100% - 300px)
-}
-
-.welcome{
-background:linear-gradient(120deg,#172c50,#285c91);
-color:white;padding:30px;border-radius:20px;margin-bottom:20px
-}
+.overlay{display:none;position:fixed;inset:72px 0 0;background:#0007;z-index:15}
+main{max-width:1000px;margin:100px auto 30px;margin-left:275px;width:calc(100% - 300px)}
+.welcome{background:linear-gradient(120deg,#172c50,#285c91);color:white;padding:30px;border-radius:20px;margin-bottom:20px}
 .welcome h2{font-size:27px;margin-bottom:12px}
 .welcome p{margin:8px 0;overflow-wrap:anywhere}
-
-.card{
-background:white;border-radius:17px;padding:22px;
-margin-bottom:18px;box-shadow:0 5px 20px #00000008
-}
+.card{background:white;border-radius:17px;padding:22px;margin-bottom:18px;box-shadow:0 5px 20px #00000008}
 .card h3{color:#697789;font-size:18px;margin-bottom:15px}
 .value{font-size:26px;font-weight:bold;overflow-wrap:anywhere}
-
-.grid{
-display:grid;grid-template-columns:repeat(2,1fr);gap:14px
-}
-
-.product{
-border:1px solid #e4eaf2;border-radius:15px;
-padding:20px;text-align:center;background:#fff
-}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.product{border:1px solid #e4eaf2;border-radius:15px;padding:20px;text-align:center;background:#fff}
 .bulb{font-size:45px;margin:12px}
 .product h3{color:#172b4d;margin:10px}
 .price{font-size:25px;font-weight:bold;color:#187a42;margin:12px}
-
-.product button,.copy-btn{
-background:#1e4777;color:white;border:0;
-padding:13px 17px;border-radius:8px;cursor:pointer;width:100%
-}
+.product button{background:#1e4777;color:white;border:0;padding:13px 17px;border-radius:8px;cursor:pointer;width:100%}
 .notice{font-size:13px;line-height:1.6;color:#687386;margin-top:12px}
-
-.history-item{padding:14px 0;border-bottom:1px solid #e5eaf1;line-height:1.6}
-
-.site-footer{
-background:#111d35;color:white;padding:25px 15px;
-border-radius:16px;margin:25px 0;text-align:center;line-height:2
-}
+.site-footer{background:#111d35;color:white;padding:25px 15px;border-radius:16px;margin:25px 0;text-align:center;line-height:2}
 .site-footer a{color:white;text-decoration:none;margin:0 8px;font-size:13px}
-
-/* Product Details Popup */
-#productModal{
-display:none;position:fixed;inset:0;background:#0009;
-z-index:100;align-items:center;justify-content:center;padding:15px
-}
-.modal-content{
-background:white;border-radius:20px;padding:25px;
-width:100%;max-width:390px;text-align:center;
-max-height:90vh;overflow-y:auto
-}
-.close-btn{
-float:right;border:0;background:#eee;padding:8px 12px;
-border-radius:8px;font-size:18px;cursor:pointer
-}
+#productModal{display:none;position:fixed;inset:0;background:#0009;z-index:100;align-items:center;justify-content:center;padding:15px}
+.modal-content{background:white;border-radius:20px;padding:25px;width:100%;max-width:390px;text-align:center;max-height:90vh;overflow-y:auto}
+.close-btn{float:right;border:0;background:#eee;padding:8px 12px;border-radius:8px;font-size:18px;cursor:pointer}
 .detail-bulb{font-size:65px;padding:20px}
 .detail-price{color:#16834a;margin:15px;font-size:28px}
-.purchase-btn{
-background:#ff9933;color:#17213a;border:0;
-padding:15px;border-radius:9px;width:100%;
-font-size:16px;font-weight:bold;cursor:pointer;margin-top:18px
-}
-.close-bottom{
-background:#e9edf4;color:#17213a;border:0;
-padding:12px;border-radius:9px;width:100%;margin-top:10px;cursor:pointer
-}
-
+.purchase-btn{background:#ff9933;color:#17213a;border:0;padding:15px;border-radius:9px;width:100%;font-size:16px;font-weight:bold;cursor:pointer;margin-top:18px}
+.close-bottom{background:#e9edf4;color:#17213a;border:0;padding:12px;border-radius:9px;width:100%;margin-top:10px;cursor:pointer}
 @media(max-width:750px){
 .sidebar{transform:translateX(-100%)}
 .sidebar.open{transform:translateX(0)}
@@ -118,7 +47,6 @@ main{width:92%;margin:95px auto 25px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -158,17 +86,13 @@ main{width:92%;margin:95px auto 25px}
 
 <section class="card" id="mybulbs">
 <h3>💡 My Virtual Bulbs</h3>
-<div class="value" id="bulbBalance">0 Bulbs</div>
-<p class="notice">
-यह अभी डेमो बैलेंस है। वास्तविक खरीदारी और भुगतान कनेक्ट नहीं हैं।
-</p>
+<div class="value">0 Bulbs</div>
+<p class="notice">यह डेमो बैलेंस है। वास्तविक खरीदारी और भुगतान कनेक्ट नहीं हैं।</p>
 </section>
 
 <section class="card" id="products">
 <h3>💡 Virtual Products</h3>
-<p class="notice">
-अपना Virtual Product चुनें और उसकी पूरी जानकारी देखने के लिए View Product दबाएँ।
-</p>
+<p class="notice">अपना प्रोडक्ट चुनें और उसकी जानकारी देखें।</p>
 
 <div class="grid">
 
@@ -205,10 +129,7 @@ main{width:92%;margin:95px auto 25px}
 
 <section class="card" id="history">
 <h3>📜 Purchase History</h3>
-<div id="purchaseHistory">No purchases yet.</div>
-<p class="notice">
-अभी कोई वास्तविक भुगतान रिकॉर्ड कनेक्ट नहीं है।
-</p>
+<div>No purchases yet.</div>
 </section>
 
 <section class="card">
@@ -230,50 +151,28 @@ Professional Digital Services<br>
 
 </main>
 
-<!-- Product Details Popup -->
 <div id="productModal">
 <div class="modal-content">
-
 <button class="close-btn" onclick="closeProduct()">×</button>
-
 <div class="detail-bulb" id="detailBulb">💡</div>
-
 <h2 id="detailName">Virtual Bulb</h2>
-
 <div class="detail-price" id="detailPrice">₹100</div>
-
 <p id="detailQuantity"></p>
-
-<p id="detailDescription" style="color:#687386;line-height:1.7;margin:20px 0">
-Product information
-</p>
-
-<button class="purchase-btn" onclick="purchaseNow()">
-Purchase Now
-</button>
-
-<button class="close-bottom" onclick="closeProduct()">
-Close
-</button>
-
-<p class="notice">
-Demo checkout only. No payment will be collected.
-</p>
-
+<p id="detailDescription" style="color:#687386;line-height:1.7;margin:20px 0"></p>
+<button class="purchase-btn" onclick="purchaseNow()">Purchase Now</button>
+<button class="close-bottom" onclick="closeProduct()">Close</button>
+<p class="notice">Demo checkout only. No payment will be collected.</p>
 </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=33"></script>
+<script src="./supabase-config.js?v=34"></script>
 
 <script>
 (async function(){
 
 const client=window.supabaseClient;
-
-function el(id){
-return document.getElementById(id);
-}
+const el=id=>document.getElementById(id);
 
 const sidebar=el("sidebar");
 const overlay=el("overlay");
@@ -288,22 +187,13 @@ sidebar.classList.remove("open");
 overlay.classList.remove("show");
 };
 
-sidebar.querySelectorAll("a").forEach(link=>{
-link.addEventListener("click",()=>{
-sidebar.classList.remove("open");
-overlay.classList.remove("show");
-});
-});
-
 if(!client){
 alert("Supabase connection failed. Please refresh.");
 return;
 }
 
 try{
-
 const {data,error}=await client.auth.getSession();
-
 if(error)throw error;
 
 if(!data.session){
@@ -317,31 +207,21 @@ const metadata=user.user_metadata||{};
 el("userName").textContent=metadata.full_name||"Registered User";
 el("userEmail").textContent=user.email||"Not available";
 el("userMobile").textContent=metadata.mobile||"Not provided";
-
 el("accountStatus").textContent=
 user.email_confirmed_at?"Email Verified":"Email Not Verified";
 
 el("logoutBtn").onclick=async()=>{
 const {error}=await client.auth.signOut();
-
-if(error){
-alert("Logout failed: "+error.message);
-return;
-}
-
+if(error){alert(error.message);return;}
 window.location.href="./login.html";
 };
 
 }catch(error){
-
 console.error(error);
 alert("Dashboard Error: "+error.message);
-
 }
 
 })();
-
-/* Product Details */
 
 let selectedProduct=null;
 
@@ -355,17 +235,14 @@ document.getElementById("detailBulb").textContent=
 document.getElementById("detailName").textContent=
 quantity+" Virtual Bulb"+(quantity>1?"s":"");
 
-document.getElementById("detailPrice").textContent=
-"₹"+price;
-
+document.getElementById("detailPrice").textContent="₹"+price;
 document.getElementById("detailQuantity").textContent=
 "Quantity: "+quantity+" Bulb(s)";
 
 document.getElementById("detailDescription").textContent=
-"आप इस Virtual Product को अपने अकाउंट के लिए चुन सकते हैं। इसकी डिजिटल सुविधा, उपयोग की शर्तें और डिलीवरी विवरण उपलब्ध होने के बाद खरीदारी सक्षम की जाएगी।";
+"यह Virtual Digital Product का डेमो विवरण है। इसकी वास्तविक डिजिटल सुविधा और उपयोग की शर्तें खरीदने से पहले उपलब्ध कराई जाएँगी।";
 
 document.getElementById("productModal").style.display="flex";
-
 }
 
 function closeProduct(){
@@ -376,15 +253,16 @@ function purchaseNow(){
 
 if(!selectedProduct)return;
 
-alert(
-"Demo Mode: "+selectedProduct.quantity+
-" Virtual Bulb(s), Price ₹"+
-selectedProduct.price+
-". वास्तविक डिजिटल सुविधा और सुरक्षित भुगतान व्यवस्था तैयार होने के बाद Checkout उपलब्ध होगा।"
-);
+const quantity=selectedProduct.quantity;
+const price=selectedProduct.price;
+
+const checkoutURL=
+"./checkout.html?quantity="+encodeURIComponent(quantity)+
+"&price="+encodeURIComponent(price);
+
+window.location.href=checkoutURL;
 
 }
-
 </script>
 
 </body>
