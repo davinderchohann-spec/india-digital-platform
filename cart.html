@@ -1,11 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shopping Cart | India Digital Platform</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=51"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="./supabase-config.js?v=63"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -103,11 +106,11 @@ placeholder="House number, street, area, landmark..."></textarea>
 </div>
 
 <p class="message">
-Order payment is not collected on this page. Online payment will be enabled after payment gateway integration.
+Secure online payment powered by Razorpay. Your order will be confirmed only after successful payment verification.
 </p>
 
 <button class="checkout" id="placeOrderBtn" type="submit">
-Place Order
+Pay Now
 </button>
 
 <p id="status" class="message" role="status">
@@ -118,280 +121,400 @@ Please check your cart and delivery details.
 </main>
 
 <script>
-const client=window.supabaseClient;
-const CART_KEY="idp_cart";
+const client = window.supabaseClient;
+const CART_KEY = "idp_cart";
 
-let cart=[];
-let products=[];
+let cart = [];
+let products = [];
 
-const el=id=>document.getElementById(id);
+const el = id => document.getElementById(id);
 
-function money(value){
- return "₹"+Number(value||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+function money(value) {
+  return "₹" + Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
 }
 
-function showStatus(message,type="message"){
- el("status").textContent=message;
- el("status").className="message "+type;
+function showStatus(message, type = "message") {
+  el("status").textContent = message;
+  el("status").className = "message " + type;
 }
 
-function readCart(){
- try{
-  const data=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
-  if(!Array.isArray(data))return [];
-  return data.filter(x=>
-   x&&typeof x.product_id==="string"&&
-   Number.isInteger(Number(x.quantity))&&Number(x.quantity)>0
-  ).map(x=>({product_id:x.product_id,quantity:Number(x.quantity)}));
- }catch(e){return []}
+function readCart() {
+  try {
+    const data = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+    if (!Array.isArray(data)) return [];
+
+    return data.filter(x =>
+      x &&
+      typeof x.product_id === "string" &&
+      Number.isInteger(Number(x.quantity)) &&
+      Number(x.quantity) > 0
+    ).map(x => ({
+      product_id: x.product_id,
+      quantity: Number(x.quantity)
+    }));
+  } catch (e) {
+    return [];
+  }
 }
 
-function saveCart(){
- localStorage.setItem(CART_KEY,JSON.stringify(cart));
+function saveCart() {
+  localStorage.setItem(CART_KEY, JSON.stringify(cart));
 }
 
-function renderCart(){
- const box=el("cartItems");
- box.replaceChildren();
+function renderCart() {
+  const box = el("cartItems");
+  box.replaceChildren();
 
- if(!cart.length){
-  box.innerHTML='<div class="empty">Your cart is empty.<br><br><a href="./index.html">Explore Products</a></div>';
-  el("subtotal").textContent="₹0";
-  el("total").textContent="₹0";
-  el("placeOrderBtn").disabled=true;
-  return;
- }
+  if (!cart.length) {
+    box.innerHTML =
+      '<div class="empty">Your cart is empty.<br><br><a href="./index.html">Explore Products</a></div>';
 
- let sum=0;
+    el("subtotal").textContent = "₹0";
+    el("total").textContent = "₹0";
+    el("placeOrderBtn").disabled = true;
+    return;
+  }
 
- cart.forEach(item=>{
-  const p=products.find(x=>x.id===item.product_id);
-  if(!p)return;
+  let sum = 0;
 
-  const price=Number(p.selling_price||0);
-  sum+=price*item.quantity;
+  cart.forEach(item => {
+    const p = products.find(x => x.id === item.product_id);
+    if (!p) return;
 
-  const row=document.createElement("div");
-  row.className="product";
+    const price = Number(p.selling_price || 0);
+    sum += price * item.quantity;
 
-  const photo=document.createElement("div");
-  photo.className="photo";
+    const row = document.createElement("div");
+    row.className = "product";
 
-  if(p.image_url){
-   const img=document.createElement("img");
-   img.src=p.image_url;
-   img.alt=p.name;
-   img.onerror=()=>{img.remove();photo.textContent="🛍️"};
-   photo.appendChild(img);
-  }else photo.textContent="🛍️";
+    const photo = document.createElement("div");
+    photo.className = "photo";
 
-  const info=document.createElement("div");
-  info.className="info";
+    if (p.image_url) {
+      const img = document.createElement("img");
+      img.src = p.image_url;
+      img.alt = p.name;
+      img.onerror = () => {
+        img.remove();
+        photo.textContent = "🛍️";
+      };
+      photo.appendChild(img);
+    } else {
+      photo.textContent = "🛍️";
+    }
 
-  const name=document.createElement("h3");
-  name.textContent=p.name;
+    const info = document.createElement("div");
+    info.className = "info";
 
-  const amount=document.createElement("div");
-  amount.className="price";
-  amount.textContent=money(price);
+    const name = document.createElement("h3");
+    name.textContent = p.name;
 
-  const controls=document.createElement("div");
-  controls.className="controls";
+    const amount = document.createElement("div");
+    amount.className = "price";
+    amount.textContent = money(price);
 
-  const minus=document.createElement("button");
-  minus.className="qty";
-  minus.textContent="−";
-  minus.onclick=()=>changeQty(item.product_id,-1);
+    const controls = document.createElement("div");
+    controls.className = "controls";
 
-  const quantity=document.createElement("strong");
-  quantity.textContent=item.quantity;
+    const minus = document.createElement("button");
+    minus.className = "qty";
+    minus.textContent = "−";
+    minus.onclick = () => changeQty(item.product_id, -1);
 
-  const plus=document.createElement("button");
-  plus.className="qty";
-  plus.textContent="+";
-  plus.disabled=item.quantity>=Number(p.stock);
-  plus.onclick=()=>changeQty(item.product_id,1);
+    const quantity = document.createElement("strong");
+    quantity.textContent = item.quantity;
 
-  const remove=document.createElement("button");
-  remove.className="remove";
-  remove.textContent="Remove";
-  remove.onclick=()=>removeItem(item.product_id);
+    const plus = document.createElement("button");
+    plus.className = "qty";
+    plus.textContent = "+";
+    plus.disabled = item.quantity >= Number(p.stock);
+    plus.onclick = () => changeQty(item.product_id, 1);
 
-  controls.append(minus,quantity,plus,remove);
-  info.append(name,amount,controls);
-  row.append(photo,info);
-  box.appendChild(row);
- });
+    const remove = document.createElement("button");
+    remove.className = "remove";
+    remove.textContent = "Remove";
+    remove.onclick = () => removeItem(item.product_id);
 
- el("subtotal").textContent=money(sum);
- el("total").textContent=money(sum);
- el("placeOrderBtn").disabled=!cart.length;
-}
-
-function changeQty(id,change){
- const item=cart.find(x=>x.product_id===id);
- const p=products.find(x=>x.id===id);
- if(!item||!p)return;
-
- const next=item.quantity+change;
-
- if(next<=0){
-  removeItem(id);
-  return;
- }
-
- if(next>Number(p.stock)){
-  showStatus("Available stock is only "+p.stock,"error");
-  return;
- }
-
- item.quantity=next;
- saveCart();
- renderCart();
-}
-
-function removeItem(id){
- cart=cart.filter(x=>x.product_id!==id);
- saveCart();
- renderCart();
-}
-
-async function loadCart(){
- if(!client){
-  showStatus("Supabase connection not available.","error");
-  return;
- }
-
- cart=readCart();
-
- if(!cart.length){
-  renderCart();
-  return;
- }
-
- const ids=[...new Set(cart.map(x=>x.product_id))];
-
- const {data,error}=await client
-  .from("products")
-  .select("id,name,selling_price,stock,image_url,active")
-  .in("id",ids);
-
- if(error){
-  showStatus("Products could not be loaded: "+error.message,"error");
-  return;
- }
-
- products=data||[];
-
- cart=cart.filter(item=>{
-  const p=products.find(x=>x.id===item.product_id);
-  return p&&p.active&&Number(p.stock)>0;
- });
-
- saveCart();
- renderCart();
-
- if(!cart.length){
-  showStatus("Some products are unavailable. Please add available products again.","error");
- }
-}
-
-async function loadCustomer(){
- if(!client)return;
-
- const {data:{user},error}=await client.auth.getUser();
- if(error||!user)return;
-
- el("email").value=user.email||"";
-
- const meta=user.user_metadata||{};
- el("customerName").value=meta.full_name||meta.name||"";
- el("mobile").value=meta.mobile||"";
-}
-
-el("checkoutForm").addEventListener("submit",async function(event){
- event.preventDefault();
-
- if(!client)return;
-
- if(!cart.length){
-  showStatus("Your cart is empty.","error");
-  return;
- }
-
- const {data:{user},error:userError}=await client.auth.getUser();
-
- if(userError||!user){
-  showStatus("Please login before placing your order.","error");
-  setTimeout(()=>{
-   location.href="./login.html?next=cart.html";
-  },1200);
-  return;
- }
-
- const customer={
-  customer_name:el("customerName").value.trim(),
-  mobile:el("mobile").value.trim(),
-  email:el("email").value.trim(),
-  address:el("address").value.trim(),
-  city:el("city").value.trim(),
-  state:el("state").value.trim(),
-  pincode:el("pincode").value.trim()
- };
-
- if(!/^[6-9][0-9]{9}$/.test(customer.mobile)){
-  showStatus("Enter a valid 10-digit Indian mobile number.","error");
-  return;
- }
-
- if(!/^[0-9]{6}$/.test(customer.pincode)){
-  showStatus("Enter a valid 6-digit PIN code.","error");
-  return;
- }
-
- const items=cart.map(x=>({
-  product_id:x.product_id,
-  quantity:x.quantity
- }));
-
- const btn=el("placeOrderBtn");
- btn.disabled=true;
- btn.textContent="Placing Order...";
-
- showStatus("Checking products and placing your order...");
-
- try{
-  const {data,error}=await client.rpc("place_store_order",{
-   p_customer:customer,
-   p_items:items
+    controls.append(minus, quantity, plus, remove);
+    info.append(name, amount, controls);
+    row.append(photo, info);
+    box.appendChild(row);
   });
 
-  if(error)throw error;
-  if(!data)throw new Error("Order confirmation was not received.");
+  el("subtotal").textContent = money(sum);
+  el("total").textContent = money(sum);
+  el("placeOrderBtn").disabled = !cart.length;
+}
 
-  localStorage.removeItem(CART_KEY);
-  cart=[];
-  products=[];
+function changeQty(id, change) {
+  const item = cart.find(x => x.product_id === id);
+  const p = products.find(x => x.id === id);
+  if (!item || !p) return;
+
+  const next = item.quantity + change;
+
+  if (next <= 0) {
+    removeItem(id);
+    return;
+  }
+
+  if (next > Number(p.stock)) {
+    showStatus("Available stock is only " + p.stock, "error");
+    return;
+  }
+
+  item.quantity = next;
+  saveCart();
+  renderCart();
+}
+
+function removeItem(id) {
+  cart = cart.filter(x => x.product_id !== id);
+  saveCart();
+  renderCart();
+}
+
+async function loadCart() {
+  if (!client) {
+    showStatus("Supabase connection not available.", "error");
+    return;
+  }
+
+  cart = readCart();
+
+  if (!cart.length) {
+    renderCart();
+    return;
+  }
+
+  const ids = [...new Set(cart.map(x => x.product_id))];
+
+  const { data, error } = await client
+    .from("products")
+    .select("id,name,selling_price,stock,image_url,active")
+    .in("id", ids);
+
+  if (error) {
+    showStatus("Products could not be loaded: " + error.message, "error");
+    return;
+  }
+
+  products = data || [];
+
+  cart = cart.filter(item => {
+    const p = products.find(x => x.id === item.product_id);
+    return p && p.active && Number(p.stock) > 0;
+  });
+
+  saveCart();
   renderCart();
 
-  el("checkoutForm").reset();
-  el("checkoutForm").style.display="none";
+  if (!cart.length) {
+    showStatus("Some products are unavailable. Please add available products again.", "error");
+  }
+}
 
-  showStatus("Order placed successfully! Order ID: "+data+
-   ". Please save this Order ID.","success");
+async function loadCustomer() {
+  if (!client) return;
 
-  el("checkoutSection").scrollIntoView({behavior:"smooth"});
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user) return;
 
- }catch(error){
-  showStatus("Order failed: "+error.message,"error");
-  btn.disabled=false;
-  btn.textContent="Place Order";
- }
+  el("email").value = user.email || "";
+
+  const meta = user.user_metadata || {};
+  el("customerName").value = meta.full_name || meta.name || "";
+  el("mobile").value = meta.mobile || "";
+}
+
+async function startPayment(customer) {
+  const items = cart.map(x => ({
+    product_id: x.product_id,
+    quantity: x.quantity
+  }));
+
+  const { data, error } = await client.functions.invoke(
+    "razorpay-create-order",
+    {
+      body: { customer, items }
+    }
+  );
+
+  if (error) throw new Error(error.message || "Could not create payment order.");
+
+  if (
+    !data ||
+    !data.success ||
+    !data.razorpay_order_id ||
+    !data.attempt_id ||
+    !data.key_id
+  ) {
+    throw new Error(data?.error || "Invalid Razorpay order response.");
+  }
+
+  if (typeof Razorpay === "undefined") {
+    throw new Error("Razorpay Checkout could not be loaded. Please refresh.");
+  }
+
+  return new Promise((resolve, reject) => {
+    let completed = false;
+
+    const options = {
+      key: data.key_id,
+      amount: data.amount,
+      currency: data.currency,
+      name: "India Digital Platform",
+      description: "E-commerce Purchase",
+      order_id: data.razorpay_order_id,
+
+      prefill: {
+        name: customer.customer_name,
+        email: customer.email,
+        contact: customer.mobile
+      },
+
+      theme: {
+        color: "#142e53"
+      },
+
+      handler: async function (response) {
+        try {
+          showStatus("Payment received. Verifying securely...");
+
+          const { data: verified, error: verifyError } =
+            await client.functions.invoke("razorpay-verify-payment", {
+              body: {
+                attempt_id: data.attempt_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              }
+            });
+
+          if (verifyError) {
+            throw new Error(
+              "Payment verification could not be completed. Payment ID: " +
+              response.razorpay_payment_id
+            );
+          }
+
+          if (!verified || !verified.success || !verified.order_id) {
+            throw new Error(
+              verified?.error ||
+              "Payment received, but order confirmation is pending. Payment ID: " +
+              response.razorpay_payment_id
+            );
+          }
+
+          completed = true;
+          resolve(verified);
+
+        } catch (err) {
+          reject(err);
+        }
+      },
+
+      modal: {
+        ondismiss: function () {
+          if (!completed) {
+            reject(new Error("Payment window closed. No order was confirmed."));
+          }
+        }
+      }
+    };
+
+    const paymentWindow = new Razorpay(options);
+
+    paymentWindow.on("payment.failed", function (response) {
+      const reason =
+        response.error?.description || "Payment failed or was cancelled.";
+      reject(new Error(reason));
+    });
+
+    paymentWindow.open();
+  });
+}
+
+el("checkoutForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!client) {
+    showStatus("Supabase connection not available.", "error");
+    return;
+  }
+
+  if (!cart.length) {
+    showStatus("Your cart is empty.", "error");
+    return;
+  }
+
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) {
+    showStatus("Please login before making payment.", "error");
+    setTimeout(() => {
+      location.href = "./login.html?next=cart.html";
+    }, 1200);
+    return;
+  }
+
+  const customer = {
+    customer_name: el("customerName").value.trim(),
+    mobile: el("mobile").value.trim(),
+    email: el("email").value.trim(),
+    address: el("address").value.trim(),
+    city: el("city").value.trim(),
+    state: el("state").value.trim(),
+    pincode: el("pincode").value.trim()
+  };
+
+  if (!/^[6-9][0-9]{9}$/.test(customer.mobile)) {
+    showStatus("Enter a valid 10-digit Indian mobile number.", "error");
+    return;
+  }
+
+  if (!/^[0-9]{6}$/.test(customer.pincode)) {
+    showStatus("Enter a valid 6-digit PIN code.", "error");
+    return;
+  }
+
+  const btn = el("placeOrderBtn");
+  btn.disabled = true;
+  btn.textContent = "Opening Secure Payment...";
+
+  try {
+    showStatus("Creating secure payment order...");
+
+    const result = await startPayment(customer);
+
+    localStorage.removeItem(CART_KEY);
+    cart = [];
+    products = [];
+    renderCart();
+
+    el("checkoutForm").reset();
+    el("checkoutForm").style.display = "none";
+
+    showStatus(
+      "Payment successful! Your Order ID is: " + result.order_id +
+      ". Please save this Order ID.",
+      "success"
+    );
+
+    el("checkoutSection").scrollIntoView({ behavior: "smooth" });
+
+  } catch (error) {
+    showStatus(error.message || "Payment could not be completed.", "error");
+    btn.disabled = false;
+    btn.textContent = "Pay Now";
+  }
 });
 
-async function start(){
- await loadCart();
- await loadCustomer();
+async function start() {
+  await loadCart();
+  await loadCustomer();
 }
 
 start();
