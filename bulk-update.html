@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bulk Product Update | India Digital Platform</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js?v=63"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5fa;color:#17243b;font-family:Arial,sans-serif}
+header{background:#142e53;color:white;padding:20px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}
+.card{background:white;border-radius:14px;padding:18px;margin-bottom:16px}
+button{border:0;border-radius:8px;padding:12px 16px;background:#24558b;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.green{background:#18834a}
+.grey{background:#687789}
+.message{padding:12px;background:#eaf2ff;border-radius:8px;line-height:1.5;margin:12px 0}
+.error{background:#fde8e8;color:#9c2525}
+.success{background:#e8f5e9;color:#24753c}
+.tablebox{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e5eaf0;font-size:13px}
+th{background:#f5f7fb}
+input[type=checkbox]{width:18px;height:18px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f5f7fb;border-radius:9px;padding:13px}
+.stat b{display:block;font-size:24px;color:#24558b;margin-top:6px}
+.note{font-size:13px;color:#687789;line-height:1.6}
+a{color:#24558b}
+@media(max-width:600px){.summary{grid-template-columns:1fr 1fr}main{padding:10px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+<h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
+<div>Bulk Product Update • 80% Discount Tool</div>
+</header>
+<main>
+<div class="card">
+<h3>Bulk Product Update</h3>
+<p class="note">This tool calculates a selling price at 20% of the entered MRP. It does not verify market prices. Review each MRP and stock before activating products.</p>
+<div id="status" class="message">Checking admin access...</div>
+<div class="summary">
+<div class="stat">Total Products<b id="total">—</b></div>
+<div class="stat">Ready to Update<b id="ready">—</b></div>
+<div class="stat">Needs Review<b id="review">—</b></div>
+</div>
+<p style="margin-top:15px">
+<button id="previewBtn">Load Preview</button>
+<button id="applyBtn" class="green" disabled>Apply Selected Updates</button>
+<a href="./admin.html">Back to Admin</a>
+</p>
+</div>
+
+<div class="card">
+<h3>Product Preview</h3>
+<p class="note">Select only products whose MRP and stock have been verified. Products with zero MRP or zero stock cannot be activated by this tool.</p>
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>Select</th><th>Product</th><th>MRP</th><th>New Selling Price</th><th>Stock</th><th>Current Status</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="rows">
+<tr><td colspan="7">Click Load Preview.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+
+<script>
+const client=window.supabaseClient;
+const el=id=>document.getElementById(id);
+let products=[];
+let adminReady=false;
+
+function status(message,type=""){
+el("status").textContent=message;
+el("status").className="message "+type;
+}
+
+function categoryFor(name){
+const n=String(name||"").toLowerCase();
+if(/cctv|camera|surveillance|doorbell/.test(n))return "CCTV & Security Cameras";
+if(/television|smart tv|led tv|qled/.test(n))return "LED TVs & Smart TVs";
+if(/speaker|earbud|earphone|headphone|neckband|audio/.test(n))return "Earphones & Audio";
+if(/watch|fitness band/.test(n))return "Watches";
+if(/router|wifi|wi-fi|network/.test(n))return "Networking";
+if(/charger|cable|power bank|otg|tempered|back cover/.test(n))return "Mobile Accessories";
+if(/iphone|samsung galaxy|smartphone|mobile phone|redmi|oneplus|realme|vivo|oppo|motorola|pixel/.test(n))return "Mobiles & Smartphones";
+return "Electronics";
+}
+
+function descriptionFor(p){
+const name=String(p.name||"Product").trim();
+const category=categoryFor(name);
+const templates={
+"Mobiles & Smartphones":name+" smartphone. Please verify exact model, storage, RAM, display, camera and battery specifications before publishing.",
+"LED TVs & Smart TVs":name+". Please verify screen size, resolution, smart features, ports and warranty before publishing.",
+"CCTV & Security Cameras":name+". Please verify resolution, night vision, connectivity, storage support and warranty before publishing.",
+"Earphones & Audio":name+". Please verify connectivity, battery life, sound features and compatibility before publishing.",
+"Watches":name+". Please verify display, battery life, calling features, health sensors and compatibility before publishing.",
+"Mobile Accessories":name+". Please verify compatibility, charging specifications, supported devices and warranty before publishing.",
+"Networking":name+". Please verify speed, supported bands, ports and connectivity features before publishing.",
+"Electronics":name+". Please verify model specifications, compatibility and warranty before publishing."
+};
+return templates[category];
+}
+
+async function init(){
+if(!client)throw new Error("Supabase connection unavailable.");
+const {data:{session},error}=await client.auth.getSession();
+if(error)throw error;
+if(!session){location.href="./login.html?next=bulk-update.html";return}
+const {data,error:adminError}=await client.rpc("is_admin");
+if(adminError)throw adminError;
+if(data!==true)throw new Error("Admin permission required.");
+adminReady=true;
+status("Admin verified. Click Load Preview.","success");
+}
+
+async function loadPreview(){
+if(!adminReady)throw new Error("Admin access not verified.");
+status("Loading products...");
+el("applyBtn").disabled=true;
+const {data,error}=await client.from("products")
+.select("id,name,category,mrp,selling_price,stock,description,active")
+.order("created_at",{ascending:false});
+if(error)throw error;
+products=data||[];
+render();
+}
+
+function render(){
+const tbody=el("rows");
+tbody.replaceChildren();
+let ready=0,review=0;
+products.forEach(p=>{
+const mrp=Number(p.mrp||0);
+const stock=Number(p.stock||0);
+const valid=mrp>0&&stock>0;
+if(valid)ready++;else review++;
+const tr=document.createElement("tr");
+
+const checkCell=document.createElement("td");
+const check=document.createElement("input");
+check.type="checkbox";
+check.className="pick";
+check.checked=valid;
+check.disabled=!valid;
+check.dataset.id=p.id;
+checkCell.appendChild(check);
+tr.appendChild(checkCell);
+
+const name=document.createElement("td");name.textContent=p.name||"Unnamed";tr.appendChild(name);
+const m=document.createElement("td");m.textContent="₹"+mrp.toLocaleString("en-IN");tr.appendChild(m);
+const price=document.createElement("td");price.textContent=mrp>0?"₹"+(mrp*.2).toFixed(2):"Needs MRP";tr.appendChild(price);
+const s=document.createElement("td");s.textContent=stock;tr.appendChild(s);
+const active=document.createElement("td");active.textContent=p.active?"Active":"Hidden";tr.appendChild(active);
+const action=document.createElement("td");action.textContent=valid?"Ready for review":"Needs MRP / Stock";tr.appendChild(action);
+tbody.appendChild(tr);
+});
+el("total").textContent=products.length;
+el("ready").textContent=ready;
+el("review").textContent=review;
+el("applyBtn").disabled=ready===0;
+status("Preview ready. Verify MRPs and select the products you want to update.","success");
+}
+
+async function applyUpdates(){
+const selected=Array.from(document.querySelectorAll(".pick:checked"));
+if(!selected.length){status("Select at least one product.","error");return}
+if(!confirm("Apply 80% discount to "+selected.length+" selected products and activate them? Only proceed after verifying their MRP and stock."))return;
+const btn=el("applyBtn");btn.disabled=true;
+let updated=0,failed=0;
+for(const box of selected){
+const p=products.find(x=>String(x.id)===box.dataset.id);
+if(!p)continue;
+const mrp=Number(p.mrp||0),stock=Number(p.stock||0);
+if(mrp<=0||stock<=0){failed++;continue}
+const payload={
+selling_price:Number((mrp*.20).toFixed(2)),
+category:p.category||categoryFor(p.name),
+description:p.description||descriptionFor(p),
+active:true,
+updated_at:new Date().toISOString()
+};
+const {error}=await client.from("products").update(payload).eq("id",p.id);
+if(error){failed++;console.error(error)}else updated++;
+}
+status("Finished. Updated: "+updated+" | Failed: "+failed,failed?"error":"success");
+try{await loadPreview()}catch(e){status("Update done, but preview refresh failed: "+e.message,"error")}
+btn.disabled=false;
+}
+
+el("previewBtn").addEventListener("click",()=>loadPreview().catch(e=>status(e.message,"error")));
+el("applyBtn").addEventListener("click",applyUpdates);
+init().catch(e=>status(e.message,"error"));
+</script>
+</body>
+</html>
