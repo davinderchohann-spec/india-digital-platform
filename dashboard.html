@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>India Digital Platform - Dashboard</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f0f3fa;color:#14213d}
@@ -48,6 +49,7 @@ main{width:92%;margin:95px auto 25px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -87,13 +89,14 @@ main{width:92%;margin:95px auto 25px}
 
 <section class="card" id="mybulbs">
 <h3>💡 My Virtual Bulbs</h3>
-<div class="value">0 Bulbs</div>
-<p class="notice">Demo balance. Verified purchases are not yet connected.</p>
+<div class="value" id="bulbBalance">0 Bulbs</div>
+<p class="notice">Demo balance only. No real payment or financial value.</p>
 </section>
 
 <section class="card" id="products">
 <h3>💡 Virtual Products</h3>
-<p class="notice">अपना प्रोडक्ट चुनें और उसकी जानकारी देखें।</p>
+<p class="notice">अपना Demo Product चुनें।</p>
+
 <div class="grid">
 
 <div class="product">
@@ -129,13 +132,13 @@ main{width:92%;margin:95px auto 25px}
 
 <section class="card" id="history">
 <h3>📜 Purchase History</h3>
-<div id="purchaseHistory">Loading purchase history...</div>
-<p class="notice">यहाँ केवल सत्यापित सर्वर रिकॉर्ड दिखाए जाएँगे।</p>
+<div id="purchaseHistory">Loading...</div>
+<p class="notice">Demo records only. These are not verified payments.</p>
 </section>
 
 <section class="card">
 <p class="notice">
-India Digital Platform is an independent platform and is not operated or endorsed by the Government of India. Virtual products must provide genuine digital utility. No guaranteed investment returns are offered.
+India Digital Platform is an independent platform and is not operated or endorsed by the Government of India. Demo Virtual Bulbs have no cash or investment value.
 </p>
 </section>
 
@@ -160,17 +163,33 @@ Professional Digital Services<br>
 <div class="detail-price" id="detailPrice">₹100</div>
 <p id="detailQuantity"></p>
 <p id="detailDescription" style="color:#687386;line-height:1.7;margin:20px 0"></p>
-<button class="purchase-btn" onclick="purchaseNow()">Purchase Now</button>
+<button class="purchase-btn" onclick="purchaseNow()">Add Demo Bulbs</button>
 <button class="close-bottom" onclick="closeProduct()">Close</button>
-<p class="notice">Demo checkout only. No payment will be collected.</p>
+<p class="notice">Demo only. No payment will be collected.</p>
 </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=36"></script>
+<script src="./supabase-config.js?v=37"></script>
 
 <script>
 let selectedProduct=null;
+let currentUserId=null;
+
+function storageKey(){
+return "demo_bulb_data_"+currentUserId;
+}
+
+function getSavedData(){
+try{
+return JSON.parse(localStorage.getItem(storageKey()))||{
+bulbs:0,
+history:[]
+};
+}catch(e){
+return {bulbs:0,history:[]};
+}
+}
 
 function showInfo(quantity,price){
 selectedProduct={quantity,price};
@@ -181,9 +200,8 @@ quantity+" Virtual Bulb"+(quantity>1?"s":"");
 document.getElementById("detailPrice").textContent="₹"+price;
 document.getElementById("detailQuantity").textContent=
 "Quantity: "+quantity+" Bulb(s)";
-
 document.getElementById("detailDescription").textContent=
-"यह Virtual Digital Product का डेमो विवरण है। इसकी वास्तविक डिजिटल सुविधा और उपयोग की शर्तें खरीदने से पहले उपलब्ध कराई जाएँगी।";
+"This is a demo-only virtual product. It has no cash value and does not provide investment returns.";
 
 document.getElementById("productModal").style.display="flex";
 }
@@ -192,18 +210,75 @@ function closeProduct(){
 document.getElementById("productModal").style.display="none";
 }
 
-function purchaseNow(){
-if(!selectedProduct)return;
+function renderDemoData(){
+const saved=getSavedData();
 
-window.location.href=
-"./checkout.html?quantity="+encodeURIComponent(selectedProduct.quantity)+
-"&price="+encodeURIComponent(selectedProduct.price);
+document.getElementById("bulbBalance").textContent=
+saved.bulbs+" Bulbs";
+
+const historyBox=document.getElementById("purchaseHistory");
+historyBox.replaceChildren();
+
+if(!saved.history.length){
+historyBox.textContent="No demo purchases yet.";
+return;
+}
+
+saved.history.forEach(p=>{
+const item=document.createElement("div");
+item.className="history-item";
+
+const name=document.createElement("strong");
+name.textContent=p.product_name;
+
+const details=document.createElement("p");
+details.textContent="Quantity: "+p.quantity+" Bulbs";
+
+const amount=document.createElement("p");
+amount.textContent="Demo Price: ₹"+p.amount;
+
+const status=document.createElement("p");
+status.textContent="Status: DEMO ONLY - NOT PAID";
+
+const date=document.createElement("p");
+date.className="notice";
+date.textContent=new Date(p.created_at).toLocaleString();
+
+item.append(name,details,amount,status,date);
+historyBox.appendChild(item);
+});
+}
+
+function purchaseNow(){
+if(!selectedProduct || !currentUserId)return;
+
+const quantity=selectedProduct.quantity;
+const price=selectedProduct.price;
+
+const saved=getSavedData();
+
+saved.bulbs+=quantity;
+
+saved.history.unshift({
+product_name:quantity+" Virtual Bulb"+(quantity>1?"s":""),
+quantity:quantity,
+amount:price,
+payment_status:"DEMO ONLY",
+created_at:new Date().toISOString()
+});
+
+localStorage.setItem(storageKey(),JSON.stringify(saved));
+
+closeProduct();
+renderDemoData();
+
+alert(quantity+" Demo Bulb(s) added successfully!");
 }
 
 (async function(){
 
-const client=window.supabaseClient;
 const el=id=>document.getElementById(id);
+const client=window.supabaseClient;
 
 const sidebar=el("sidebar");
 const overlay=el("overlay");
@@ -224,8 +299,8 @@ return;
 }
 
 try{
-
 const {data,error}=await client.auth.getSession();
+
 if(error)throw error;
 
 if(!data.session){
@@ -234,79 +309,31 @@ return;
 }
 
 const user=data.session.user;
+currentUserId=user.id;
+
 const metadata=user.user_metadata||{};
 
 el("userName").textContent=metadata.full_name||"Registered User";
 el("userEmail").textContent=user.email||"Not available";
 el("userMobile").textContent=metadata.mobile||"Not provided";
+
 el("accountStatus").textContent=
 user.email_confirmed_at?"Email Verified":"Email Not Verified";
 
 el("logoutBtn").onclick=async()=>{
 const {error}=await client.auth.signOut();
-if(error){alert("Logout failed: "+error.message);return;}
+if(error){
+alert("Logout failed: "+error.message);
+return;
+}
 window.location.href="./login.html";
 };
 
-// Load purchase history
-const historyBox=el("purchaseHistory");
-
-const {data:purchases,error:purchaseError}=await client
-.from("product_purchases")
-.select("id,product_name,quantity,amount,payment_status,created_at")
-.eq("user_id",user.id)
-.order("created_at",{ascending:false});
-
-historyBox.replaceChildren();
-
-if(purchaseError){
-
-const message=document.createElement("p");
-message.textContent=
-"Purchase Error: "+purchaseError.message+
-" | Code: "+(purchaseError.code||"Unknown");
-
-historyBox.appendChild(message);
-console.error("Purchase history error:",purchaseError);
-
-}else if(!purchases||purchases.length===0){
-
-historyBox.textContent="No purchases yet.";
-
-}else{
-
-purchases.forEach(p=>{
-
-const item=document.createElement("div");
-item.className="history-item";
-
-const name=document.createElement("strong");
-name.textContent=p.product_name;
-
-const details=document.createElement("p");
-details.textContent=
-"Quantity: "+p.quantity+" | Amount: ₹"+p.amount;
-
-const status=document.createElement("p");
-status.textContent="Payment Status: "+p.payment_status;
-
-const date=document.createElement("p");
-date.className="notice";
-date.textContent=new Date(p.created_at).toLocaleString();
-
-item.append(name,details,status,date);
-historyBox.appendChild(item);
-
-});
-
-}
+renderDemoData();
 
 }catch(error){
-
 console.error("Dashboard Error:",error);
-el("purchaseHistory").textContent=
-"Dashboard Error: "+error.message;
-
+el("purchaseHistory").textContent="Dashboard Error: "+error.message;
 }
 
 })();
