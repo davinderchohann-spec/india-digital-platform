@@ -199,6 +199,21 @@ body:before{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opa
 footer{background:linear-gradient(110deg,#092b28,#123d35 60%,#172c43);border-top:4px solid #d8ad4c}
 @media(prefers-reduced-motion:reduce){body:before,.offer-strip,.offer-badge{animation:none}}
 
+
+/* HIGH VISIBILITY WINTER SNOW + FESTIVE LOOK */
+body{background:linear-gradient(180deg,#dceef8 0%,#f3f9fc 38%,#fff8ed 100%)!important}
+# winterSnowLayer{}
+.winter-snow-layer{position:fixed;inset:0;z-index:999;pointer-events:none;overflow:hidden}
+.winter-flake{position:absolute;top:-35px;color:#fff;font-size:18px;line-height:1;text-shadow:0 1px 5px #6c8fa8,0 0 8px #fff;opacity:.95;animation:winterFall linear infinite}
+@keyframes winterFall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}10%{opacity:.95}90%{opacity:.9}100%{transform:translate3d(45px,110vh,0) rotate(360deg);opacity:0}}
+.top{background:linear-gradient(100deg,#073b32,#14634b 52%,#102e4c)!important}
+.offer-strip{background:linear-gradient(90deg,#a80f2d,#d8ad4c,#176b4b,#a80f2d)!important;background-size:300% 100%!important;color:#fff!important;animation:festiveRibbon 9s linear infinite}
+.nav{background:linear-gradient(90deg,#073b32,#176247,#102e4c)!important;border-bottom:4px solid #d8ad4c!important}
+.slider{border:3px solid #d8ad4c!important;box-shadow:0 15px 38px #0b3b3040!important}
+.promo{background:linear-gradient(115deg,#073b32,#176247 55%,#a31938)!important;border:2px solid #d8ad4c!important}
+footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;border-top:5px solid #d8ad4c!important}
+.offer-badge{font-size:14px!important;font-weight:1000!important;letter-spacing:.2px}
+
 </style>
 </head>
 <body>
@@ -490,6 +505,25 @@ const client=window.supabaseClient;if(!client)return;const buttons=document.getE
 try{const {data,error}=await client.auth.getSession();if(error)throw error;buttons.innerHTML=data.session?'<a class="auth-btn dashboard-btn" href="./dashboard.html">My Dashboard</a>':'<a class="auth-btn signin" href="./login.html">Sign In</a><a class="auth-btn signup" href="./register.html">Sign Up</a>'}catch(e){console.error(e)}
 }
 updateCartCount();checkLogin();loadProducts();
+
+/* Falling snowflakes: generated for visible live winter effect */
+(function addWinterSnow(){
+ if(document.querySelector(".winter-snow-layer")) return;
+ const layer=document.createElement("div");layer.className="winter-snow-layer";layer.setAttribute("aria-hidden","true");
+ const symbols=["❄","❅","❆","✻"];
+ for(let i=0;i<42;i++){
+  const flake=document.createElement("span");flake.className="winter-flake";
+  flake.textContent=symbols[i%symbols.length];
+  flake.style.left=((i*37)%100)+"%";
+  flake.style.fontSize=(12+(i%5)*4)+"px";
+  flake.style.animationDuration=(8+(i%9)*1.7)+"s";
+  flake.style.animationDelay=(-((i*1.9)%18))+"s";
+  flake.style.opacity=(.55+(i%4)*.12).toFixed(2);
+  layer.appendChild(flake);
+ }
+ document.body.appendChild(layer);
+})();
+
 </script>
 </body>
 </html>
