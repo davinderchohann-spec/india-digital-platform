@@ -484,7 +484,11 @@ async function startPayment(customer) {
           }
 
           settled = true;
-          resolve(verified);
+          resolve({
+            ...verified,
+            payment_id: response.razorpay_payment_id,
+            razorpay_order_id: response.razorpay_order_id
+          });
 
         } catch (error) {
           showRecovery(response, data);
@@ -562,23 +566,40 @@ el("checkoutForm").addEventListener("submit", async function(event) {
 
     const result = await startPayment(customer);
 
+    // Save a receipt snapshot only after the server confirms payment and creates the order.
+    const purchasedItems = cart.map(item => {
+      const product = products.find(p => p.id === item.product_id);
+      return {
+        name: product?.name || "Product",
+        quantity: item.quantity,
+        unit_price: Number(product?.selling_price || 0),
+        line_total: Number(product?.selling_price || 0) * item.quantity
+      };
+    });
+    const orderTotal = purchasedItems.reduce((sum, item) => sum + item.line_total, 0);
+    const receipt = {
+      order_id: result.order_id,
+      payment_id: result.payment_id || "",
+      razorpay_order_id: result.razorpay_order_id || "",
+      payment_status: "Paid",
+      order_status: "Confirmed",
+      created_at: new Date().toISOString(),
+      customer,
+      items: purchasedItems,
+      total_amount: orderTotal
+    };
+
+    try {
+      sessionStorage.setItem("idp_last_order_receipt", JSON.stringify(receipt));
+    } catch (storageError) {
+      console.warn("Order receipt could not be saved in this browser session.");
+    }
+
     localStorage.removeItem(CART_KEY);
     localStorage.removeItem("idp_checkout_draft");
     cart = [];
     products = [];
-    renderCart();
-
-    el("checkoutForm").reset();
-    el("checkoutForm").style.display = "none";
-    el("paymentRecovery").hidden = true;
-
-    showStatus(
-      "Payment successful! Your Order ID is: " + result.order_id +
-      ". Please save this Order ID.",
-      "success"
-    );
-
-    el("checkoutSection").scrollIntoView({ behavior: "smooth" });
+    location.replace("./thank-you.html?order_id=" + encodeURIComponent(result.order_id));
 
   } catch (error) {
     showStatus(
