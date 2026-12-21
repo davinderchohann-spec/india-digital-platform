@@ -11,7 +11,22 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5fa;color:#17243b;font-family:Arial,sans-serif}
-header{background:#142e53;color:white;padding:22px}
+header{background:#142e53;color:white;padding:20px 22px;position:sticky;top:0;z-index:20;box-shadow:0 3px 14px #0b1e3528}
+header p{margin:7px 0 0;color:#d8e4f2;font-size:13px}
+.admin-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 20px;background:#203d60;position:sticky;top:82px;z-index:19;white-space:nowrap}
+.admin-nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:700;padding:9px 12px;border:1px solid #ffffff35;border-radius:20px}
+.admin-nav a:hover{background:#ffbd55;color:#17243b;border-color:#ffbd55}
+.card{scroll-margin-top:145px}
+.stat-card{border-top:3px solid #ffbd55}
+#productPhotoPreview img{background:#fff!important}
+#productPhotoPreview>div{min-height:145px}
+#productManagement .formgrid label{display:block}
+#productManagement input[type=url]{background:#fbfcfe}
+.tablebox{border:1px solid #e8edf3;border-radius:9px}
+table tbody tr:hover{background:#fafcff}
+button{transition:filter .15s ease,transform .15s ease}
+button:hover{filter:brightness(.96)}
+button:active{transform:translateY(1px)}
 header h2{margin:0}
 main{max-width:1200px;margin:auto;padding:20px}
 .card{background:white;padding:20px;border-radius:14px;margin-bottom:20px;box-shadow:0 4px 15px #0000000a}
@@ -49,6 +64,8 @@ footer{text-align:center;padding:25px;color:#718096}
  main{padding:12px}
  .card{padding:14px}
 }
+
+@media(max-width:650px){header{padding:15px}.admin-nav{top:72px;padding:8px 12px}.admin-nav a{font-size:11px;padding:8px 10px}#productPhotoPreview{grid-template-columns:repeat(2,minmax(0,1fr))!important}#productPhotoPreview>div{min-height:130px}}
 </style>
 </head>
 
@@ -58,10 +75,13 @@ footer{text-align:center;padding:25px;color:#718096}
 <h2>🇮🇳 INDIA DIGITAL PLATFORM</h2>
 <p>Secure Admin Dashboard</p>
 </header>
+<nav class="admin-nav" aria-label="Admin sections">
+<a href="#adminAccount">Overview</a><a href="#usersSection">Users</a><a href="#referralsSection">Referrals</a><a href="#paymentsSection">Payments</a><a href="#productManagement">Products & Photos</a><a href="#storeOrdersSection">Store Orders</a><a href="#bulbOrdersSection">Other Orders</a>
+</nav>
 
 <main>
 
-<div class="card">
+<div class="card" id="adminAccount">
 <h3>Admin Account</h3>
 <p id="adminEmail">Checking login...</p>
 <p id="mainMessage" class="message">Connecting to database...</p>
@@ -72,15 +92,15 @@ footer{text-align:center;padding:25px;color:#718096}
 </div>
 
 <div class="grid">
-<div class="card"><small>Total Registered Profiles</small><div class="stat" id="totalUsers">—</div></div>
-<div class="card"><small>Total Referrals</small><div class="stat" id="totalReferrals">—</div></div>
-<div class="card"><small>Verified Referrals</small><div class="stat" id="verifiedReferrals">—</div></div>
-<div class="card"><small>Payment Records</small><div class="stat" id="totalPayments">—</div></div>
-<div class="card"><small>Store Orders</small><div class="stat" id="totalStoreOrders">—</div></div>
+<div class="card stat-card"><small>Total Registered Profiles</small><div class="stat" id="totalUsers">—</div></div>
+<div class="card stat-card"><small>Total Referrals</small><div class="stat" id="totalReferrals">—</div></div>
+<div class="card stat-card"><small>Verified Referrals</small><div class="stat" id="verifiedReferrals">—</div></div>
+<div class="card stat-card"><small>Payment Records</small><div class="stat" id="totalPayments">—</div></div>
+<div class="card stat-card"><small>Store Orders</small><div class="stat" id="totalStoreOrders">—</div></div>
 </div>
 
 <!-- REGISTERED USERS -->
-<div class="card">
+<div class="card" id="usersSection">
 <h3>Registered Users</h3>
 <input id="userSearch" type="search" placeholder="Search users...">
 <div class="tablebox">
@@ -94,7 +114,7 @@ footer{text-align:center;padding:25px;color:#718096}
 </div>
 
 <!-- REFERRALS -->
-<div class="card">
+<div class="card" id="referralsSection">
 <h3>Referral Records</h3>
 <div class="tablebox">
 <table>
@@ -105,7 +125,7 @@ footer{text-align:center;padding:25px;color:#718096}
 </div>
 
 <!-- PAYMENTS -->
-<div class="card">
+<div class="card" id="paymentsSection">
 <h3>Payment Records</h3>
 <div class="tablebox">
 <table>
@@ -244,7 +264,7 @@ Upload Updated CSV
 </div>
 
 <!-- BULB ORDERS -->
-<div class="card">
+<div class="card" id="bulbOrdersSection">
 <h3>💡 Physical Bulb Store Orders</h3>
 <div class="tablebox">
 <table>
