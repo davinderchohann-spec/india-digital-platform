@@ -682,13 +682,14 @@ async function lookupPincode() {
   const requestId = ++pinLookupRequest;
   status.textContent = "Finding areas for this PIN Code...";
   try {
-    const response = await fetch("https://api.postalpincode.in/pincode/" + encodeURIComponent(pin));
-    if (!response.ok) throw new Error("Lookup service unavailable");
-    const result = await response.json();
+    const { data: result, error } = await client.functions.invoke("pincode-lookup", {
+      body: { pincode: pin }
+    });
     if (requestId !== pinLookupRequest) return;
-    const offices = result?.[0]?.Status?.toLowerCase() === "success" ? (result[0].PostOffice || []) : [];
+    if (error) throw new Error(error.message || "PIN lookup service unavailable");
+    const offices = result?.success && Array.isArray(result.offices) ? result.offices : [];
     if (!offices.length) {
-      status.textContent = "PIN Code not found. Please check it or enter address manually.";
+      status.textContent = result?.error || "PIN Code not found. Please check it or enter address manually.";
       return;
     }
     const unique = [...new Map(offices.map(o => [o.Name, o])).values()];
