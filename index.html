@@ -231,6 +231,25 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 .winter-flake{font-size:12px!important;text-shadow:0 1px 3px #7893a4;animation-duration:19s!important}
 @media(prefers-reduced-motion:reduce){.santa-arm,.santa-gift{animation:none}}
 
+
+/* TOP QUICK-PRICE PRODUCT STRIP */
+.price-ticker{background:#fff;padding:9px 0 11px;border-bottom:1px solid #e4e9ed;box-shadow:0 3px 12px #132b4510;overflow:hidden}
+.price-ticker-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 3% 8px;color:#173b32;font-weight:900;font-size:12px}
+.price-ticker-head small{font-size:10px;color:#788596;font-weight:600}
+.price-ticker-window{overflow:hidden;width:100%}
+.price-ticker-track{display:flex;gap:10px;width:max-content;animation:priceTickerMove 42s linear infinite;padding:0 10px}
+.price-ticker-window:hover .price-ticker-track{animation-play-state:paused}
+.price-tile{display:flex;flex-direction:column;justify-content:center;gap:4px;width:145px;min-height:66px;padding:8px 11px;border:1px solid #e5e9ed;border-radius:10px;background:linear-gradient(145deg,#fff,#f5faf7);color:#20344a;flex:0 0 auto;box-shadow:0 2px 7px #142b4510}
+.price-tile:hover{border-color:#d8ad4c;background:#fff9e9}
+.price-tile-name{font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price-tile-bottom{display:flex;align-items:baseline;gap:6px}
+.price-tile-price{font-size:17px;font-weight:1000;color:#117247;white-space:nowrap}
+.price-tile-mrp{font-size:9px;color:#87919d;text-decoration:line-through;white-space:nowrap}
+.price-ticker-loading{padding:14px;color:#778596;font-size:12px}
+@keyframes priceTickerMove{to{transform:translateX(-50%)}}
+@media(max-width:520px){.price-ticker{padding:7px 0 8px}.price-ticker-head{padding:0 3% 6px;font-size:11px}.price-tile{width:128px;min-height:60px;padding:7px 9px}.price-tile-price{font-size:15px}.price-ticker-track{gap:8px;animation-duration:34s}}
+@media(prefers-reduced-motion:reduce){.price-ticker-track{animation:none}}
+
 </style>
 </head>
 <body>
@@ -251,6 +270,11 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 </a>
 <a class="cart" href="./cart.html">🛒 Cart (<span id="cartCount">0</span>)</a>
 </header>
+
+<section class="price-ticker" aria-label="Top product selling prices">
+<div class="price-ticker-head"><span>🔥 TODAY'S TOP PRICES</span><small>Tap any product to view details</small></div>
+<div class="price-ticker-window"><div class="price-ticker-track" id="topPriceTrack"><div class="price-ticker-loading">Loading best prices...</div></div></div>
+</section>
 
 <div class="offer-strip"><div class="offer-track">
 <span>🔥 SPECIAL DEALS • GREAT SHOPPING</span><span>⚡ LIMITED TIME DEALS • SHOP NOW</span>
@@ -357,6 +381,28 @@ const promoSlides=[
 {title:"PRICE DROP",line:"HOT PICKS",tag:"SHOP YOUR FAVOURITES",desc:"Find popular products and explore the latest collection.",emoji:"🎁",category:"All",colors:["#421029","#a31c42","#ff9d25"]},
 {title:"LAST CHANCE",line:"SHOP NOW",tag:"LIMITED TIME PROMOTION",desc:"Don't miss the shopping excitement. Explore India Digital today.",emoji:"🚀",category:"All",colors:["#101b4b","#164d83","#e89b28"]}
 ];
+
+
+function renderTopPriceTicker(){
+ const track=document.getElementById("topPriceTrack");if(!track)return;
+ const picks=allProducts.filter(p=>Number(p.selling_price)>0).slice(0,15);
+ if(!picks.length){track.innerHTML='<div class="price-ticker-loading">Products will appear here shortly.</div>';return}
+ const makeTile=p=>{
+  const a=document.createElement("a");a.className="price-tile";a.href="./product.html?id="+encodeURIComponent(p.id);
+  const name=document.createElement("span");name.className="price-tile-name";name.textContent=p.name||"Featured Product";
+  const bottom=document.createElement("span");bottom.className="price-tile-bottom";
+  const price=document.createElement("strong");price.className="price-tile-price";price.textContent="₹"+Number(p.selling_price).toLocaleString("en-IN");
+  bottom.appendChild(price);
+  if(Number(p.mrp)>Number(p.selling_price)){const mrp=document.createElement("small");mrp.className="price-tile-mrp";mrp.textContent="₹"+Number(p.mrp).toLocaleString("en-IN");bottom.appendChild(mrp)}
+  a.append(name,bottom);return a;
+ };
+ track.replaceChildren();
+ const first=document.createElement("div");first.style.cssText="display:flex;gap:10px";
+ const second=document.createElement("div");second.style.cssText="display:flex;gap:10px";
+ picks.forEach(p=>first.appendChild(makeTile(p)));
+ picks.forEach(p=>second.appendChild(makeTile(p)));
+ track.append(first,second);
+}
 
 function readCart(){try{const d=JSON.parse(localStorage.getItem(CART_KEY)||"[]");return Array.isArray(d)?d:[]}catch(e){return []}}
 function updateCartCount(){document.getElementById("cartCount").textContent=readCart().reduce((s,i)=>s+Number(i.quantity||0),0)}
@@ -509,7 +555,7 @@ if(!client){box.innerHTML='<div class="message">Store connection failed. Please 
 try{
 const {data,error}=await client.from("products").select("id,name,category,mrp,selling_price,stock,image_url,description,active,created_at").eq("active",true).order("created_at",{ascending:false});
 if(error)throw error;
-allProducts=data||[];makeSlider();renderProducts();
+allProducts=data||[];makeSlider();renderTopPriceTicker();renderProducts();
 }catch(error){console.error(error);box.innerHTML='<div class="message">Products could not be loaded. Please refresh.</div>';document.getElementById("productCount").textContent=""}
 }
 
