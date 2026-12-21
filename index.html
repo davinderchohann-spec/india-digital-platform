@@ -15,7 +15,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>India Digital Platform | Mega Sale</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./supabase-config.js?v=66"></script>
+<script src="./supabase-config.js?v=67"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f3f5fa;color:#17243a}
@@ -328,15 +328,22 @@ function startSlider(){if(sliderTimer)clearInterval(sliderTimer);sliderTimer=set
 document.getElementById("prevSlide").addEventListener("click",()=>{showSlide(slideIndex-1);startSlider()});
 document.getElementById("nextSlide").addEventListener("click",()=>{showSlide(slideIndex+1);startSlider()});
 
+function productOptions(p){
+ const raw=String(p.description||"");
+ const match=raw.match(/<!--IDP_PRODUCT_OPTIONS:([A-Za-z0-9+/=]+)-->$/);
+ let options={images:[],colors:[]},description=raw;
+ if(match){try{options=JSON.parse(decodeURIComponent(escape(atob(match[1]))))}catch(e){}description=raw.replace(/<!--IDP_PRODUCT_OPTIONS:[A-Za-z0-9+/=]+-->$/,"").trim()}
+ return {images:[p.image_url,...(options.images||[])].filter((v,i,a)=>v&&a.indexOf(v)===i),colors:options.colors||[],description};
+}
 function buildProductCard(p){
-const card=document.createElement("article");card.className="product";
+const card=document.createElement("article");card.className="product";card.style.cursor="pointer";card.addEventListener("click",e=>{if(e.target.closest("button"))return;location.href="./product.html?id="+encodeURIComponent(p.id)});
 const imageBox=document.createElement("div");imageBox.className="product-image";
 if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"Product";img.loading="lazy";img.onerror=()=>{img.remove();const f=document.createElement("span");f.className="placeholder";f.textContent="🛍️";imageBox.appendChild(f)};imageBox.appendChild(img)}
 else{const f=document.createElement("span");f.className="placeholder";f.textContent="🛍️";imageBox.appendChild(f)}
-const name=document.createElement("h3");name.textContent=p.name||"Product";
+const name=document.createElement("h3");name.textContent=p.name||"Product";name.title="View product details";
 const category=document.createElement("p");category.className="category-name";category.textContent=productGroup(p);
 const price=document.createElement("div");price.className="price";price.textContent=Number(p.selling_price)>0?"₹"+Number(p.selling_price).toLocaleString("en-IN"):"Price coming soon";
-card.append(imageBox,name,category,price);
+card.append(imageBox,name,category,price);const view=document.createElement("a");view.href="./product.html?id="+encodeURIComponent(p.id);view.textContent="View Details →";view.style.cssText="font-size:12px;color:#24558b;font-weight:bold;margin:7px 0";card.appendChild(view);
 if(Number(p.mrp)>Number(p.selling_price)&&Number(p.mrp)>0){const row=document.createElement("div");row.className="price-row";const mrp=document.createElement("span");mrp.className="mrp";mrp.textContent="MRP ₹"+Number(p.mrp).toLocaleString("en-IN");const off=document.createElement("span");off.className="discount";off.textContent=Math.round((Number(p.mrp)-Number(p.selling_price))/Number(p.mrp)*100)+"% OFF";row.append(mrp,off);card.appendChild(row)}
 const stock=document.createElement("p");stock.className="stock";const available=Number(p.stock||0)>0;stock.textContent=available?"In Stock: "+p.stock:"Coming Soon";if(!available)stock.classList.add("out-stock");card.appendChild(stock);
 const currentCart=readCart(),cartItem=currentCart.find(x=>String(x.product_id)===String(p.id));
