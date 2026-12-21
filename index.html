@@ -133,6 +133,15 @@ footer a{color:white;margin:0 8px}
 @media(max-width:750px){.product-image{height:170px}}
 @media(max-width:520px){.product-image{height:155px;padding:6px}}
 
+/* Refined product discovery */
+.product-description{font-size:12px;line-height:1.5;color:#596779;margin:7px 0 9px;min-height:54px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-colors{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:2px 0 9px}
+.card-colors-label{width:100%;font-size:10px;color:#758194;font-weight:700}
+.color-chip{font-size:10px;padding:4px 7px;border:1px solid #dce3eb;border-radius:20px;background:#f8fafc;color:#34445a}
+.product-group-heading{grid-column:1/-1;margin:22px 0 0;padding:0 0 10px;border-bottom:1px solid #e7ebf0;font-size:19px;color:#203b5b}
+.product{padding:14px;border-radius:14px}
+.product-image{height:190px}
+@media(max-width:520px){.product{padding:10px}.product-description{font-size:11px;min-height:50px}.product-group-heading{font-size:17px}}
 </style>
 </head>
 <body>
@@ -354,8 +363,13 @@ if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.
 else{const f=document.createElement("span");f.className="placeholder";f.textContent="🛍️";imageBox.appendChild(f)}
 const name=document.createElement("h3");name.textContent=p.name||"Product";name.title="View product details";
 const category=document.createElement("p");category.className="category-name";category.textContent=productGroup(p);
+const opts=productOptions(p);
+const desc=document.createElement("p");desc.className="product-description";
+desc.textContent=opts.description||("Explore "+(p.name||"this product")+". View product details, current price and stock availability before ordering.");
 const price=document.createElement("div");price.className="price";price.textContent=Number(p.selling_price)>0?"₹"+Number(p.selling_price).toLocaleString("en-IN"):"Price coming soon";
-card.append(imageBox,name,category,price);const view=document.createElement("a");view.href="./product.html?id="+encodeURIComponent(p.id);view.textContent="View Details →";view.style.cssText="font-size:12px;color:#24558b;font-weight:bold;margin:7px 0";card.appendChild(view);
+card.append(imageBox,name,category,desc);
+if(opts.colors.length){const colorWrap=document.createElement("div");colorWrap.className="card-colors";const label=document.createElement("span");label.className="card-colors-label";label.textContent="Available colours";colorWrap.appendChild(label);opts.colors.forEach(c=>{const chip=document.createElement("span");chip.className="color-chip";chip.textContent=c;colorWrap.appendChild(chip)});card.appendChild(colorWrap)}
+card.appendChild(price);const view=document.createElement("a");view.href="./product.html?id="+encodeURIComponent(p.id);view.textContent="View Details →";view.style.cssText="font-size:12px;color:#24558b;font-weight:bold;margin:7px 0";card.appendChild(view);
 if(Number(p.mrp)>Number(p.selling_price)&&Number(p.mrp)>0){const row=document.createElement("div");row.className="price-row";const mrp=document.createElement("span");mrp.className="mrp";mrp.textContent="MRP ₹"+Number(p.mrp).toLocaleString("en-IN");const off=document.createElement("span");off.className="discount";off.textContent=Math.round((Number(p.mrp)-Number(p.selling_price))/Number(p.mrp)*100)+"% OFF";row.append(mrp,off);card.appendChild(row)}
 const stock=document.createElement("p");stock.className="stock";const available=Number(p.stock||0)>0;stock.textContent=available?"In Stock: "+p.stock:"Coming Soon";if(!available)stock.classList.add("out-stock");card.appendChild(stock);
 const currentCart=readCart(),cartItem=currentCart.find(x=>String(x.product_id)===String(p.id));
@@ -383,14 +397,16 @@ return matchesSearch&&(selectedCategory==="All"||productGroup(p)===selectedCateg
 document.getElementById("productCount").textContent=filtered.length+" Products";
 if(!filtered.length){box.innerHTML='<div class="message">No matching products found.</div>';return}
 if(selectedCategory==="All"&&!search){
-const groups=["Mobiles","LED TVs","CCTV & Security","Audio","Watches","Mobile Accessories","Networking","Other Electronics"];let shown=0;
+const groups=["Mobiles","LED TVs","CCTV & Security","Audio","Watches","Mobile Accessories","Networking","Other Electronics"];
 groups.forEach(group=>{
-const items=filtered.filter(p=>productGroup(p)===group).slice(0,4);
-if(!items.length||shown>=24)return;
-const heading=document.createElement("h3");heading.textContent=group;heading.style.cssText="grid-column:1/-1;margin:12px 0 0;font-size:18px;color:#203b5b";box.appendChild(heading);
-items.forEach(p=>{box.appendChild(buildProductCard(p));shown++});
+const items=filtered.filter(p=>productGroup(p)===group);
+if(!items.length)return;
+const heading=document.createElement("h3");heading.className="product-group-heading";heading.textContent=group;box.appendChild(heading);
+items.forEach(p=>box.appendChild(buildProductCard(p)));
 });
-}else filtered.slice(0,60).forEach(p=>box.appendChild(buildProductCard(p)));
+const others=filtered.filter(p=>!groups.includes(productGroup(p)));
+if(others.length){const heading=document.createElement("h3");heading.className="product-group-heading";heading.textContent="More Products";box.appendChild(heading);others.forEach(p=>box.appendChild(buildProductCard(p)))}
+}else filtered.forEach(p=>box.appendChild(buildProductCard(p)));
 }
 
 async function loadProducts(){
