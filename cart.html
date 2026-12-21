@@ -586,7 +586,7 @@ el("checkoutForm").addEventListener("submit", async function(event) {
     customer_name: el("customerName").value.trim(),
     mobile: el("mobile").value.trim(),
     email: el("email").value.trim(),
-    address: (selectedArea ? "Area / Post Office: " + selectedArea + "\\n" : "") + typedAddress,
+    address: (selectedArea ? "Area / Post Office: " + selectedArea + "\n" : "") + typedAddress,
     city: el("city").value.trim(),
     state: el("state").value.trim(),
     pincode: el("pincode").value.trim()
@@ -706,8 +706,10 @@ async function lookupPincode() {
     areaSelect.disabled = false;
     el("city").value = offices[0].District || "";
     const stateValue = offices[0].State || "";
+    const stateAliases = { "orissa":"Odisha", "uttaranchal":"Uttarakhand", "pondicherry":"Puducherry", "nct of delhi":"Delhi" };
+    const normalizedState = stateAliases[stateValue.toLowerCase()] || stateValue;
     const stateSelect = el("state");
-    const match = [...stateSelect.options].find(o => o.value.toLowerCase() === stateValue.toLowerCase());
+    const match = [...stateSelect.options].find(o => o.value.toLowerCase() === normalizedState.toLowerCase());
     if (match) stateSelect.value = match.value;
     if (unique.length === 1) {
       areaSelect.value = unique[0].Name;
