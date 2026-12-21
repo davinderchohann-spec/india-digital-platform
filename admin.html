@@ -175,6 +175,19 @@ Active Product
 <p id="productMessage" class="message">Ready to manage products.</p>
 </form>
 
+<div class="card" style="background:#f7faff;border:1px solid #d9e5f5">
+<h3>📦 Bulk Product Photos & Colours</h3>
+<p>Download the CSV template, fill photo URLs and colours for many products in one sheet, then upload it here. Product prices, stock and names will not be changed.</p>
+<div class="form-actions">
+<button type="button" onclick="downloadProductCsv()">Download Product CSV</button>
+<label class="secondary" style="display:inline-block;padding:11px 15px;border-radius:7px;cursor:pointer;color:white;background:#687789">
+Upload Updated CSV
+<input id="bulkProductCsv" type="file" accept=".csv,text/csv" style="display:none" onchange="importProductCsv(event)">
+</label>
+</div>
+<p id="bulkProductMessage" class="message">CSV columns: product_id, image1_url, image2_url, image3_url, colours. Keep product_id unchanged.</p>
+</div>
+
 <div class="tablebox">
 <table>
 <thead>
@@ -525,6 +538,7 @@ async function loadProducts(){
   .order("created_at",{ascending:false});
 
  if(error)throw new Error("Products: "+error.message);
+ window.cachedProducts=data||[];
 
  const tbody=el("productsTable");
  tbody.replaceChildren();
@@ -577,6 +591,88 @@ async function loadProducts(){
 
   tbody.appendChild(tr);
  });
+}
+
+function csvCell(value){
+ const s=String(value??"");
+ return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function downloadProductCsv(){
+ const rows=[["product_id","product_name","image1_url","image2_url","image3_url","colours"]];
+ (window.cachedProducts||[]).forEach(p=>{
+  const parsed=splitProductDescription(p.description);
+  const images=parsed.options.images||[];
+  rows.push([p.id,p.name||"",p.image_url||images[0]||"",images[1]||"",images[2]||"",(parsed.options.colors||[]).join("|")]);
+ });
+ const csv=rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="india-digital-platform-products.csv";a.click();
+ URL.revokeObjectURL(url);
+ el("bulkProductMessage").textContent="CSV downloaded. Fill image URLs and colours, keep product_id unchanged, then upload the file.";
+}
+function parseCsvText(text){
+ const rows=[];let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  const ch=text[i],next=text[i+1];
+  if(quoted){
+   if(ch==='"'&&next==='"'){field+='"';i++}
+   else if(ch==='"')quoted=false;
+   else field+=ch;
+  }else if(ch==='"')quoted=true;
+  else if(ch===","){row.push(field);field=""}
+  else if(ch==="\n"){row.push(field);rows.push(row);row=[];field=""}
+  else if(ch!=="\r")field+=ch;
+ }
+ row.push(field);if(row.some(x=>x!==""))rows.push(row);
+ return rows;
+}
+async function importProductCsv(event){
+ const file=event.target.files?.[0];if(!file)return;
+ const status=el("bulkProductMessage");
+ try{
+  const rows=parseCsvText((await file.text()).replace(/^\\uFEFF/,""));
+  if(rows.length<2)throw new Error("CSV file is empty.");
+  const headers=rows[0].map(x=>x.trim().toLowerCase());
+  const col=name=>headers.indexOf(name);
+  ["product_id","image1_url","image2_url","image3_url","colours"].forEach(name=>{
+   if(col(name)<0)throw new Error("Missing CSV column: "+name);
+  });
+  const byId=new Map((window.cachedProducts||[]).map(p=>[String(p.id),p]));
+  const updates=[];
+  rows.slice(1).forEach((r,i)=>{
+   const id=(r[col("product_id")]||"").trim();if(!id)return;
+   const p=byId.get(id);if(!p)throw new Error("Row "+(i+2)+": product_id not found.");
+   const image1=(r[col("image1_url")]||"").trim();
+   const image2=(r[col("image2_url")]||"").trim();
+   const image3=(r[col("image3_url")]||"").trim();
+   const urls=[image1,image2,image3].filter(Boolean);
+   if(urls.some(u=>!/^https?:\/\//i.test(u)))throw new Error("Row "+(i+2)+": photo URLs must start with http:// or https://.");
+   const colors=(r[col("colours")]||"").split("|").map(x=>x.trim()).filter(Boolean).slice(0,20);
+   const parsed=splitProductDescription(p.description);
+   updates.push({p,image1,description:encodeProductDescription(parsed.description,{images:urls,colors})});
+  });
+  if(!updates.length)throw new Error("No product rows with IDs found.");
+  if(!confirm(updates.length+" product(s) ke photos/colours update honge. Prices, stock and names unchanged rahenge. Continue?"))return;
+  let done=0;
+  for(const item of updates){
+   const {error}=await client.from("products").update({
+    image_url:item.image1||null,
+    description:item.description,
+    updated_at:new Date().toISOString()
+   }).eq("id",item.p.id);
+   if(error)throw new Error("Updated "+done+" products; next update failed: "+error.message);
+   done++;
+  }
+  status.textContent=done+" products updated successfully. Refreshing product list...";
+  await loadProducts();
+ }catch(error){
+  status.textContent="Bulk upload stopped: "+error.message;
+  status.className="message error";
+ }finally{
+  event.target.value="";
+ }
 }
 
 function editProduct(p){
