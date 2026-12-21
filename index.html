@@ -39,6 +39,27 @@ button{cursor:pointer}
 .nav{background:#203752;color:white;padding:12px 3%;display:flex;gap:23px;overflow-x:auto;white-space:nowrap;font-size:13px}
 .container{max-width:1500px;margin:auto;padding:18px 2.5%}
 
+/* LIVE ANIMATED BACKDROP BEHIND SLIDER PRODUCTS */
+.slider{isolation:isolate}
+.slide{background-size:180% 180%;animation:slideAura 10s ease-in-out infinite alternate}
+.slide:before{animation:orbitPulse 7s ease-in-out infinite alternate}
+.slide:after{content:"";position:absolute;inset:-35%;z-index:1;pointer-events:none;opacity:.7;
+ background:
+ radial-gradient(circle at 18% 28%,#ffffff45 0 2px,transparent 3px),
+ radial-gradient(circle at 72% 22%,#ffffff35 0 2px,transparent 3px),
+ radial-gradient(circle at 48% 76%,#ffffff30 0 2px,transparent 3px),
+ radial-gradient(ellipse at 78% 52%,#ffffff20 0,transparent 34%),
+ linear-gradient(115deg,transparent 35%,#ffffff12 48%,transparent 61%);
+ background-size:190px 170px,230px 210px,270px 230px,100% 100%,220% 100%;
+ animation:ambientDrift 16s linear infinite}
+.slide-copy,.slide-visual{z-index:2}
+.visual-glow{animation:productGlow 4s ease-in-out infinite alternate}
+@keyframes slideAura{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@keyframes orbitPulse{0%{transform:translate3d(0,0,0) scale(.94);opacity:.45}100%{transform:translate3d(-18px,22px,0) scale(1.06);opacity:1}}
+@keyframes ambientDrift{0%{transform:translate3d(-2%,0,0)}50%{transform:translate3d(2%,-2%,0)}100%{transform:translate3d(-2%,0,0)}}
+@keyframes productGlow{0%{transform:scale(.82);opacity:.45}100%{transform:scale(1.12);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.slide,.slide:before,.slide:after,.visual-glow{animation:none}}
+
 /* PREMIUM 10 SLIDE SALE BANNER */
 .slider{position:relative;overflow:hidden;border-radius:19px;background:#080d38;color:white;min-height:370px;box-shadow:0 12px 35px #15244730;border:2px solid #ffcf54}
 .slides{display:flex;transition:transform .7s cubic-bezier(.2,.7,.2,1);width:100%}
