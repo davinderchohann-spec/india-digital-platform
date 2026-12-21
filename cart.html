@@ -111,12 +111,9 @@ pattern="[6-9][0-9]{9}" maxlength="10" required autocomplete="tel">
 <label>PIN Code
 <input id="pincode" inputmode="numeric" pattern="[0-9]{6}"
 maxlength="6" required autocomplete="postal-code" placeholder="Enter 6-digit PIN Code">
-<small id="pinStatus" style="display:block;margin-top:6px;color:#667085;font-weight:normal">Enter PIN Code to find your post office area.</small>
-</label>
-
-<label>Area / Post Office
-<select id="area" required disabled>
-<option value="">First enter PIN Code</option>
+<small id="pinStatus" style="display:block;margin:6px 0;color:#667085;font-weight:normal">Enter 6-digit PIN Code to find your area.</small>
+<select id="area" required disabled aria-label="Select Area or Post Office" style="display:block;width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin-top:7px;background:#fff;font:inherit">
+<option value="">Area / Post Office will appear here</option>
 </select>
 </label>
 
