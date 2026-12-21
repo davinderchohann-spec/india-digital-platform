@@ -733,7 +733,8 @@ el("area").addEventListener("change", function() {
     if (match) el("state").value = match.value;
   }
 });
-\nasync function start() {
+
+async function start() {
   await loadCart();
   await loadCustomer();
 }
