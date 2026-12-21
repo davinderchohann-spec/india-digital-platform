@@ -153,6 +153,12 @@ footer{text-align:center;padding:25px;color:#718096}
 <label>Additional Product Photo 3 URL
 <input id="productImage3" type="url" placeholder="https://...">
 </label>
+<label>Additional Product Photo 4 URL
+<input id="productImage4" type="url" placeholder="https://...">
+</label>
+<label>Additional Product Photo 5 URL
+<input id="productImage5" type="url" placeholder="https://...">
+</label>
 <label style="grid-column:1/-1">Available Colours (comma separated)
 <input id="productColors" maxlength="250" placeholder="Black, White, Blue">
 </label>
@@ -185,7 +191,7 @@ Upload Updated CSV
 <input id="bulkProductCsv" type="file" accept=".csv,text/csv" style="display:none" onchange="importProductCsv(event)">
 </label>
 </div>
-<p id="bulkProductMessage" class="message">CSV columns: product_id, image1_url, image2_url, image3_url, colours. Keep product_id unchanged.</p>
+<p id="bulkProductMessage" class="message">CSV columns: product_id, image1_url to image5_url, colours. Keep product_id unchanged.</p>
 </div>
 
 <div class="tablebox">
@@ -598,11 +604,11 @@ function csvCell(value){
  return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
 }
 function downloadProductCsv(){
- const rows=[["product_id","product_name","image1_url","image2_url","image3_url","colours"]];
+ const rows=[["product_id","product_name","image1_url","image2_url","image3_url","image4_url","image5_url","colours"]];
  (window.cachedProducts||[]).forEach(p=>{
   const parsed=splitProductDescription(p.description);
   const images=parsed.options.images||[];
-  rows.push([p.id,p.name||"",p.image_url||images[0]||"",images[1]||"",images[2]||"",(parsed.options.colors||[]).join("|")]);
+  rows.push([p.id,p.name||"",p.image_url||images[0]||"",images[1]||"",images[2]||"",images[3]||"",images[4]||"",(parsed.options.colors||[]).join("|")]);
  });
  const csv=rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
@@ -647,7 +653,9 @@ async function importProductCsv(event){
    const image1=(r[col("image1_url")]||"").trim();
    const image2=(r[col("image2_url")]||"").trim();
    const image3=(r[col("image3_url")]||"").trim();
-   const urls=[image1,image2,image3].filter(Boolean);
+   const image4=col("image4_url")>=0?(r[col("image4_url")]||"").trim():"";
+   const image5=col("image5_url")>=0?(r[col("image5_url")]||"").trim():"";
+   const urls=[image1,image2,image3,image4,image5].filter(Boolean);
    if(urls.some(u=>!/^https?:\/\//i.test(u)))throw new Error("Row "+(i+2)+": photo URLs must start with http:// or https://.");
    const colors=(r[col("colours")]||"").split("|").map(x=>x.trim()).filter(Boolean).slice(0,20);
    const parsed=splitProductDescription(p.description);
@@ -686,6 +694,8 @@ function editProduct(p){
  const parsed=splitProductDescription(p.description);
  el("productImage2").value=parsed.options.images?.[1]||"";
  el("productImage3").value=parsed.options.images?.[2]||"";
+ el("productImage4").value=parsed.options.images?.[3]||"";
+ el("productImage5").value=parsed.options.images?.[4]||"";
  el("productColors").value=(parsed.options.colors||[]).join(", ");
  el("productDescription").value=parsed.description;
  el("productActive").checked=!!p.active;
@@ -711,7 +721,7 @@ el("productForm").addEventListener("submit",async event=>{
  }
 
  const options={
-  images:[el("productImage").value.trim(),el("productImage2").value.trim(),el("productImage3").value.trim()].filter(Boolean),
+  images:[el("productImage").value.trim(),el("productImage2").value.trim(),el("productImage3").value.trim(),el("productImage4").value.trim(),el("productImage5").value.trim()].filter(Boolean),
   colors:el("productColors").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20)
  };
  const payload={
