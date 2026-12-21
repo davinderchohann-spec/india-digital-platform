@@ -22,7 +22,7 @@ position:sticky;top:0;z-index:10;gap:12px
 header h1{font-size:17px}
 .header-links{display:flex;gap:12px;align-items:center;font-size:13px}
 .header-links a{background:#285781;padding:9px 12px;border-radius:6px}
-.menu-btn{background:#ffad42;border:0;padding:9px 13px;border-radius:7px;font-size:19px}
+.menu-btn{background:#ffad42;border:0;padding:9px 13px;border-radius:7px;font-size:19px;min-width:42px;min-height:40px}
 
 .layout{display:flex;min-height:calc(100vh - 55px);align-items:stretch}
 .sidebar{
@@ -30,9 +30,10 @@ width:245px;flex-shrink:0;background:#172b4d;color:white;
 padding:20px 13px
 }
 .sidebar a,.sidebar button{
-display:block;width:100%;text-align:left;padding:13px;
-margin-bottom:7px;border:0;border-radius:7px;
-background:transparent;color:white;font-size:14px
+display:flex;align-items:center;min-height:44px;width:100%;
+text-align:left;padding:11px 13px;margin-bottom:5px;
+border:0;border-radius:8px;background:transparent;
+color:white;font-size:14px;line-height:1.35
 }
 .sidebar a:hover,.sidebar a.active{background:#285c91}
 .sidebar button{color:#ffb45c}
@@ -92,8 +93,10 @@ footer a{margin:0 7px}
 @media(max-width:900px){
 .layout{display:block;min-height:0}
 .sidebar{
-display:none;position:fixed;top:57px;bottom:0;left:0;
-width:250px;z-index:20;overflow-y:auto
+display:none;position:fixed;top:57px;bottom:auto;left:0;
+width:min(280px,82vw);max-height:calc(100dvh - 70px);
+z-index:20;overflow-y:auto;overscroll-behavior:contain;
+border-radius:0 0 12px 0;box-shadow:10px 12px 28px #08182c55
 }
 .sidebar.open{display:block}
 main{padding:16px;margin:0 auto;max-width:760px}
@@ -106,7 +109,7 @@ header h1{font-size:14px}
 .menu-btn{padding:8px 10px;font-size:17px}
 .header-links{gap:5px}
 .header-links a{padding:8px 9px;font-size:11px}
-.sidebar{width:min(285px,86vw);box-shadow:8px 0 28px #0003}
+.sidebar{width:min(280px,82vw);max-height:calc(100dvh - 64px);box-shadow:10px 12px 28px #08182c55}
 main{padding:12px}
 .welcome{padding:19px;border-radius:11px}
 .welcome h2{font-size:20px}
@@ -380,9 +383,11 @@ const sidebar=document.getElementById("sidebar");
 menuBtn.addEventListener("click",()=>{
 const isOpen=sidebar.classList.toggle("open");
 menuBtn.setAttribute("aria-expanded",String(isOpen));
+menuBtn.setAttribute("aria-label",isOpen?"Close navigation menu":"Open navigation menu");
+menuBtn.textContent=isOpen?"✕":"☰";
 });
 sidebar.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
-sidebar.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");
+sidebar.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");menuBtn.setAttribute("aria-label","Open navigation menu");menuBtn.textContent="☰";
 }));
 document.addEventListener("click",event=>{
 if(window.matchMedia("(max-width:900px)").matches && sidebar.classList.contains("open") && !sidebar.contains(event.target) && !menuBtn.contains(event.target)){
