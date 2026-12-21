@@ -76,7 +76,7 @@ footer{text-align:center;padding:25px;color:#718096}
 <p>Secure Admin Dashboard</p>
 </header>
 <nav class="admin-nav" aria-label="Admin sections">
-<a href="#adminAccount">Overview</a><a href="#usersSection">Users</a><a href="#referralsSection">Referrals</a><a href="#paymentsSection">Payments</a><a href="#productManagement">Products & Photos</a><a href="#storeOrdersSection">Store Orders</a><a href="#bulbOrdersSection">Other Orders</a>
+<a href="#adminAccount">Overview</a><a href="#usersSection">Users</a><a href="#referralsSection">Referrals</a><a href="#paymentsSection">Payments</a><a href="#productManagement">Products & Photos</a><a href="#storeOrdersSection">Store Orders</a><a href="#reviewsSection">Customer Reviews</a><a href="#bulbOrdersSection">Other Orders</a>
 </nav>
 
 <main>
@@ -276,6 +276,20 @@ Upload Updated CSV
 </table>
 </div>
 <p id="storeOrderMessage" class="message">Store orders will appear here.</p>
+</div>
+
+<!-- CUSTOMER REVIEWS MODERATION -->
+<div class="card" id="reviewsSection">
+<h3>⭐ Customer Reviews Moderation</h3>
+<p class="message">ग्राहकों के भेजे हुए reviews यहाँ जाँचें। Approve करने पर ही review product page पर सार्वजनिक होगा। Reject करने पर review record हटा दिया जाएगा।</p>
+<div class="actions"><button type="button" onclick="loadPendingReviews()">Refresh Reviews</button></div>
+<div class="tablebox">
+<table>
+<thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Review</th><th>Date</th><th>Action</th></tr></thead>
+<tbody id="pendingReviewsTable"><tr><td colspan="6">Loading pending reviews...</td></tr></tbody>
+</table>
+</div>
+<p id="reviewAdminMessage" class="message">Pending reviews will appear here.</p>
 </div>
 
 <!-- BULB ORDERS -->
@@ -1133,6 +1147,68 @@ async function updateBulbOrder(id,status){
  await loadBulbOrders();
 }
 
+/* CUSTOMER REVIEWS MODERATION */
+async function loadPendingReviews(){
+ const tbody=el("pendingReviewsTable");
+ tbody.innerHTML='<tr><td colspan="6">Loading pending reviews...</td></tr>';
+ try{
+  const {data:reviews,error}=await client.from("product_reviews")
+   .select("id,product_id,reviewer_name,rating,review_text,created_at")
+   .eq("approved",false).order("created_at",{ascending:false});
+  if(error)throw error;
+  tbody.replaceChildren();
+  if(!reviews||!reviews.length){
+   const tr=document.createElement("tr");const td=makeCell(tr,"No pending reviews.");td.colSpan=6;tbody.appendChild(tr);
+   el("reviewAdminMessage").textContent="अभी कोई pending review नहीं है।";return;
+  }
+  const ids=[...new Set(reviews.map(r=>r.product_id).filter(Boolean))];
+  let products=[];
+  if(ids.length){
+   const result=await client.from("products").select("id,name").in("id",ids);
+   if(result.error)throw result.error;
+   products=result.data||[];
+  }
+  const names=new Map(products.map(p=>[String(p.id),p.name]));
+  reviews.forEach(review=>{
+   const tr=document.createElement("tr");
+   makeCell(tr,names.get(String(review.product_id))||review.product_id);
+   makeCell(tr,review.reviewer_name);
+   const rating=makeCell(tr,"★".repeat(Number(review.rating))+"☆".repeat(5-Number(review.rating))+" ("+review.rating+"/5)");
+   rating.style.color="#b7791f";
+   makeCell(tr,review.review_text);
+   makeCell(tr,dateText(review.created_at));
+   const action=makeCell(tr,"");
+   const approve=document.createElement("button");approve.textContent="Approve";
+   approve.onclick=()=>moderateProductReview(review.id,"approve",approve);
+   const reject=document.createElement("button");reject.textContent="Reject & Remove";reject.className="danger";
+   reject.onclick=()=>moderateProductReview(review.id,"reject",reject);
+   const wrap=document.createElement("div");wrap.className="actions";wrap.append(approve,reject);action.appendChild(wrap);
+   tbody.appendChild(tr);
+  });
+  el("reviewAdminMessage").textContent=reviews.length+" pending review(s).";
+ }catch(error){
+  tbody.replaceChildren();const tr=document.createElement("tr");const td=makeCell(tr,"Unable to load reviews: "+error.message);td.colSpan=6;tbody.appendChild(tr);
+  el("reviewAdminMessage").textContent="Review loading failed: "+error.message;el("reviewAdminMessage").className="message error";
+ }
+}
+async function moderateProductReview(id,action,button){
+ const approve=action==="approve";
+ if(!confirm(approve?"इस review को public product page पर दिखाने की मंजूरी दें?":"इस review को reject करके permanently remove करें?"))return;
+ button.disabled=true;
+ try{
+  const result=approve
+   ?await client.from("product_reviews").update({approved:true}).eq("id",id)
+   :await client.from("product_reviews").delete().eq("id",id);
+  if(result.error)throw result.error;
+  el("reviewAdminMessage").textContent=approve?"Review approved and published.":"Review rejected and removed.";
+  el("reviewAdminMessage").className="message";
+  await loadPendingReviews();
+ }catch(error){
+  el("reviewAdminMessage").textContent="Action failed: "+error.message;
+  el("reviewAdminMessage").className="message error";button.disabled=false;
+ }
+}
+
 /* REFRESH DASHBOARD */
 
 async function refreshDashboard(){
@@ -1147,7 +1223,8 @@ async function refreshDashboard(){
    loadPayments(),
    loadProducts(),
    loadBulbOrders(),
-   loadStoreOrders()
+   loadStoreOrders(),
+   loadPendingReviews()
   ]);
 
   showMessage("Dashboard data loaded successfully.");
