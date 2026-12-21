@@ -144,6 +144,13 @@ footer{text-align:center;padding:25px;color:#718096}
 <p id="productSearchCount" style="font-size:12px;color:#687789;margin:0 0 8px">Showing all products</p>
 </div>
 
+<div class="card" style="background:#f0f7ff;border:1px solid #cfe0f5;margin:12px 0">
+<strong>📸 Upload all 5 product photos together</strong>
+<p style="font-size:13px;color:#526078;margin:7px 0">एक बार में 5 फोटो चुनें। फोटो सीधे सुरक्षित Product Images Storage में अपलोड होंगी और URL अपने-आप भर जाएंगे।</p>
+<input id="productPhotoFiles" type="file" accept="image/*" multiple style="margin:8px 0">
+<p id="productUploadStatus" class="message">अधिकतम 5 फोटो एक साथ चुनें।</p>
+</div>
+
 <form id="productForm">
 <input type="hidden" id="productId">
 
@@ -560,6 +567,38 @@ function encodeProductDescription(description,options){
  const encoded=btoa(unescape(encodeURIComponent(json)));
  return (clean?clean+"\n\n":"")+"<!--IDP_PRODUCT_OPTIONS:"+encoded+"-->";
 }
+async function uploadProductPhotos(event){
+ const files=Array.from(event.target.files||[]);
+ const status=el("productUploadStatus");
+ if(!files.length)return;
+ if(files.length>5){status.textContent="एक बार में अधिकतम 5 फोटो चुनें।";status.className="message error";event.target.value="";return;}
+ const sessionResult=await client.auth.getSession();
+ if(sessionResult.error||!sessionResult.data.session){status.textContent="Upload के लिए admin login जरूरी है।";status.className="message error";return;}
+ const fields=["productImage","productImage2","productImage3","productImage4","productImage5"];
+ status.className="message";
+ try{
+  for(let i=0;i<files.length;i++){
+   const file=files[i];
+   if(!file.type.startsWith("image/"))throw new Error(file.name+" image file नहीं है।");
+   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   const path="products/"+crypto.randomUUID()+"."+ext;
+   status.textContent="Uploading photo "+(i+1)+" of "+files.length+"...";
+   const {error}=await client.storage.from("product-images").upload(path,file,{cacheControl:"31536000",upsert:false,contentType:file.type});
+   if(error)throw error;
+   const {data}=client.storage.from("product-images").getPublicUrl(path);
+   el(fields[i]).value=data.publicUrl;
+  }
+  updateProductPhotoPreview();
+  status.textContent=files.length+" फोटो सफलतापूर्वक अपलोड हो गईं। अब Save Changes दबाएँ।";
+ }catch(error){
+  status.textContent="Upload रुक गया: "+error.message;
+  status.className="message error";
+ }finally{
+  event.target.value="";
+ }
+}
+el("productPhotoFiles")?.addEventListener("change",uploadProductPhotos);
+
 function updateProductPhotoPreview(){
  const wrap=el("productPhotoPreview");if(!wrap)return;
  wrap.replaceChildren();
