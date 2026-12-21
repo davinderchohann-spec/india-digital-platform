@@ -214,6 +214,23 @@ body{background:linear-gradient(180deg,#dceef8 0%,#f3f9fc 38%,#fff8ed 100%)!impo
 footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;border-top:5px solid #d8ad4c!important}
 .offer-badge{font-size:14px!important;font-weight:1000!important;letter-spacing:.2px}
 
+
+/* CLICKABLE WAVING SANTA CORNER */
+.santa-corner{position:relative;display:flex;align-items:center;gap:3px;flex:0 0 auto;min-width:112px;padding:3px 7px;border:1px solid #f5d77b;border-radius:12px;background:linear-gradient(135deg,#fff4d1,#fff);box-shadow:0 3px 12px #0003;overflow:visible;color:#173d32}
+.santa-figure{position:relative;display:inline-flex;align-items:center;font-size:33px;line-height:1}
+.santa-arm{display:inline-block;font-size:21px;transform-origin:15% 75%;animation:santaWave .85s ease-in-out infinite alternate;margin-left:-5px}
+.santa-label{font-size:10px;line-height:1.2;font-weight:1000;color:#a20e2c;text-align:center;white-space:nowrap}
+.santa-gift{position:absolute;right:2px;top:-14px;font-size:16px;animation:giftDrop 2.5s ease-in-out infinite}
+@keyframes santaWave{from{transform:rotate(-28deg)}to{transform:rotate(25deg)}}
+@keyframes giftDrop{0%,15%{transform:translateY(-10px) rotate(-15deg);opacity:0}35%{opacity:1}75%{transform:translateY(42px) rotate(18deg);opacity:1}100%{transform:translateY(48px) rotate(25deg);opacity:0}}
+.santa-corner:hover{transform:translateY(-2px);box-shadow:0 5px 16px #e2b94a70}
+@media(max-width:750px){.santa-corner{order:4;min-width:100px;padding:2px 5px}.santa-figure{font-size:27px}.santa-label{font-size:9px}}
+@media(max-width:520px){.santa-corner{margin-left:auto}.santa-gift{font-size:13px}}
+/* gentle snowfall */
+.winter-snow-layer{opacity:.52}
+.winter-flake{font-size:12px!important;text-shadow:0 1px 3px #7893a4;animation-duration:19s!important}
+@media(prefers-reduced-motion:reduce){.santa-arm,.santa-gift{animation:none}}
+
 </style>
 </head>
 <body>
@@ -227,6 +244,11 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 <a class="auth-btn signin" href="./login.html">Sign In</a>
 <a class="auth-btn signup" href="./register.html">Sign Up</a>
 </div>
+<a class="santa-corner" href="#store" aria-label="Santa says shop winter deals">
+ <span class="santa-label">80% OFF<br>SHOP NOW</span>
+ <span class="santa-figure"><span class="santa-hat">🎅</span><span class="santa-arm">👋</span></span>
+ <span class="santa-gift">🎁</span>
+</a>
 <a class="cart" href="./cart.html">🛒 Cart (<span id="cartCount">0</span>)</a>
 </header>
 
@@ -511,14 +533,14 @@ updateCartCount();checkLogin();loadProducts();
  if(document.querySelector(".winter-snow-layer")) return;
  const layer=document.createElement("div");layer.className="winter-snow-layer";layer.setAttribute("aria-hidden","true");
  const symbols=["❄","❅","❆","✻"];
- for(let i=0;i<42;i++){
+ for(let i=0;i<12;i++){
   const flake=document.createElement("span");flake.className="winter-flake";
   flake.textContent=symbols[i%symbols.length];
   flake.style.left=((i*37)%100)+"%";
-  flake.style.fontSize=(12+(i%5)*4)+"px";
-  flake.style.animationDuration=(8+(i%9)*1.7)+"s";
+  flake.style.fontSize=(8+(i%4)*2)+"px";
+  flake.style.animationDuration=(18+(i%7)*2.2)+"s";
   flake.style.animationDelay=(-((i*1.9)%18))+"s";
-  flake.style.opacity=(.55+(i%4)*.12).toFixed(2);
+  flake.style.opacity=(.25+(i%3)*.08).toFixed(2);
   layer.appendChild(flake);
  }
  document.body.appendChild(layer);
