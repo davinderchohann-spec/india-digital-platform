@@ -62,7 +62,7 @@ button{cursor:pointer}
 
 /* PREMIUM 10 SLIDE SALE BANNER */
 .slider{position:relative;overflow:hidden;border-radius:19px;background:#080d38;color:white;min-height:370px;box-shadow:0 12px 35px #15244730;border:2px solid #ffcf54}
-.slides{display:flex;transition:transform .7s cubic-bezier(.2,.7,.2,1);width:100%}
+.slides{display:flex;transition:transform 1.15s cubic-bezier(.22,.75,.25,1);width:100%;will-change:transform;transform:translate3d(0,0,0)}
 .slide{min-width:100%;min-height:370px;padding:32px 6%;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;position:relative;overflow:hidden}
 .slide:before{content:"";position:absolute;width:330px;height:330px;border:2px solid #ffffff20;border-radius:50%;right:25%;top:-180px;box-shadow:0 0 0 25px #ffffff08,0 0 0 55px #ffffff05}
 .slide-copy{position:relative;z-index:2}
@@ -482,10 +482,10 @@ showSlide(0);startSlider();
 function showSlide(index){
 const total=document.querySelectorAll(".slide").length;if(!total)return;
 slideIndex=(index+total)%total;
-document.getElementById("slides").style.transform="translateX(-"+(slideIndex*100)+"%)";
+document.getElementById("slides").style.transform="translate3d(-"+(slideIndex*100)+"%,0,0)";
 document.querySelectorAll(".slider-dot").forEach((d,i)=>d.classList.toggle("active",i===slideIndex));
 }
-function startSlider(){if(sliderTimer)clearInterval(sliderTimer);sliderTimer=setInterval(()=>showSlide(slideIndex+1),4000)}
+function startSlider(){if(sliderTimer)clearInterval(sliderTimer);sliderTimer=setInterval(()=>showSlide(slideIndex+1),3200)}
 document.getElementById("prevSlide").addEventListener("click",()=>{showSlide(slideIndex-1);startSlider()});
 document.getElementById("nextSlide").addEventListener("click",()=>{showSlide(slideIndex+1);startSlider()});
 
