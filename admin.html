@@ -142,6 +142,9 @@ footer{text-align:center;padding:25px;color:#718096}
 <label for="productSearch" style="display:block;font-weight:700;color:#24558b">🔎 Search products to edit</label>
 <input id="productSearch" type="search" autocomplete="off" placeholder="Type product name, category or product ID..." style="width:100%;padding:15px;border:2px solid #24558b;border-radius:10px;font-size:16px;margin:7px 0">
 <p id="productSearchCount" style="font-size:12px;color:#687789;margin:0 0 8px">Showing all products</p>
+<div class="actions" style="margin:6px 0 10px">
+<button type="button" id="loadProductForEditBtn" style="background:#16734a">Open Selected Product for Editing</button>
+</div>
 </div>
 
 <div class="card" style="background:#f0f7ff;border:1px solid #cfe0f5;margin:12px 0">
@@ -693,6 +696,19 @@ function renderProductRows(){
 }
 
 el("productSearch")?.addEventListener("input",renderProductRows);
+el("loadProductForEditBtn")?.addEventListener("click",()=>{
+ const query=(el("productSearch")?.value||"").trim().toLowerCase();
+ if(!query){productMessage("पहले ऊपर प्रोडक्ट का नाम लिखें।",true);return;}
+ const matches=(window.cachedProducts||[]).filter(p=>[p.name,p.category,p.id].some(v=>String(v||"").toLowerCase().includes(query)));
+ if(matches.length===0){productMessage("कोई प्रोडक्ट नहीं मिला। नाम दोबारा जाँचें।",true);return;}
+ if(matches.length>1){
+  productMessage(matches.length+" प्रोडक्ट मिले हैं। नीचे लिस्ट में सही प्रोडक्ट के सामने Edit दबाएँ।",true);
+  el("productsTable").scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
+ editProduct(matches[0]);
+});
+
 
 function csvCell(value){
  const s=String(value??"");
