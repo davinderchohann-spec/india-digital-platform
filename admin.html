@@ -138,6 +138,11 @@ footer{text-align:center;padding:25px;color:#718096}
 <!-- PRODUCTS -->
 <div class="card" id="productManagement">
 <h3>🛍️ Store Product Management</h3>
+<div style="position:sticky;top:132px;z-index:10;background:#fff;padding:10px 0 4px">
+<label for="productSearch" style="display:block;font-weight:700;color:#24558b">🔎 Search products to edit</label>
+<input id="productSearch" type="search" autocomplete="off" placeholder="Type product name, category or product ID..." style="width:100%;padding:15px;border:2px solid #24558b;border-radius:10px;font-size:16px;margin:7px 0">
+<p id="productSearchCount" style="font-size:12px;color:#687789;margin:0 0 8px">Showing all products</p>
+</div>
 
 <form id="productForm">
 <input type="hidden" id="productId">
@@ -588,18 +593,25 @@ async function loadProducts(){
  if(error)throw new Error("Products: "+error.message);
  window.cachedProducts=data||[];
 
+ renderProductRows();
+}
+
+function renderProductRows(){
+ const all=window.cachedProducts||[];
+ const query=(el("productSearch")?.value||"").trim().toLowerCase();
+ const filtered=all.filter(p=>!query||[p.name,p.category,p.id].some(v=>String(v||"").toLowerCase().includes(query)));
+ const count=el("productSearchCount");
+ if(count)count.textContent=query ? ("Showing "+filtered.length+" of "+all.length+" products") : ("Showing all "+all.length+" products");
  const tbody=el("productsTable");
  tbody.replaceChildren();
-
- if(!data.length){
+ if(!filtered.length){
   const tr=document.createElement("tr");
-  const td=makeCell(tr,"No products added yet");
+  const td=makeCell(tr,"No matching products. Try another name or category.");
   td.colSpan=8;
   tbody.appendChild(tr);
   return;
  }
-
- data.forEach(p=>{
+ filtered.forEach(p=>{
   const tr=document.createElement("tr");
   const photo=makeCell(tr,"");
 
@@ -640,6 +652,8 @@ async function loadProducts(){
   tbody.appendChild(tr);
  });
 }
+
+el("productSearch")?.addEventListener("input",renderProductRows);
 
 function csvCell(value){
  const s=String(value??"");
