@@ -263,6 +263,28 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 .filter-summary{font-size:12px;color:#64748b}
 @media(max-width:520px){.filter-top{grid-template-columns:1fr 1fr}.filter-price-row{grid-template-columns:1fr 1fr}.filter-price-row .filter-field:last-child{grid-column:1/-1}.filter-panel{padding:12px}}
 
+
+/* Professional, realistic marketplace hero banner */
+.slider{min-height:340px;border:0;border-radius:16px;background:#10243d;box-shadow:0 10px 28px #142c451c;overflow:hidden}
+.slide{min-height:340px;padding:42px 7%;grid-template-columns:1.08fr .92fr;gap:26px;background-size:cover!important;animation:none!important}
+.slide:before,.slide:after{display:none!important;content:none!important}
+.slide-copy h1{font-size:clamp(30px,4.2vw,52px);line-height:1.08;font-weight:850;letter-spacing:-1.3px;text-shadow:none;margin:17px 0 12px;text-transform:none}
+.slide-copy h1 span{color:#f7cf70;text-shadow:none}
+.slide-copy p{font-size:15px;line-height:1.65;color:#e4edf5;max-width:440px}
+.slide-kicker{background:#ffffff18;color:#f7d98f;border:1px solid #ffffff38;border-radius:30px;padding:8px 14px;box-shadow:none;letter-spacing:1px}
+.offer-badge{background:#f4d58c;color:#18334c;border:0;border-radius:5px;box-shadow:none;transform:none;animation:none;font-size:13px;padding:9px 13px}
+.slide-btn{background:#f4d58c;color:#18334c;border:0;border-radius:6px;box-shadow:none;padding:13px 21px;font-size:13px}
+.slide-btn:hover{background:#ffe6ad}
+.slide-visual{height:260px;background:#ffffff12;border:1px solid #ffffff24;border-radius:14px;padding:18px;backdrop-filter:blur(3px)}
+.visual-glow{display:none}
+.slide-visual img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 14px #0005)}
+.visual-emoji{font-size:clamp(90px,12vw,145px);filter:none}
+.visual-tag{right:12px;bottom:12px;background:#fff;color:#18334c;border-radius:5px;box-shadow:none}
+.slider-arrow{background:#ffffff20;border:1px solid #ffffff70;backdrop-filter:blur(4px)}
+.slider-dot.active{background:#f4d58c;box-shadow:none}
+@media(max-width:750px){.slider{min-height:300px}.slide{min-height:300px;padding:25px 7%;gap:12px}.slide-visual{height:205px;padding:10px}.slide-copy h1{font-size:30px}.slide-copy p{font-size:12px}}
+@media(max-width:520px){.slider{min-height:265px}.slide{min-height:265px;padding:20px 8%;grid-template-columns:1.1fr .9fr;gap:8px}.slide-copy h1{font-size:24px;letter-spacing:-.5px}.slide-copy p{font-size:10px;line-height:1.45}.slide-visual{height:155px;padding:7px}.slide-kicker{font-size:8px;padding:6px 9px}.offer-badge{font-size:9px;padding:6px 8px;margin-top:9px}.slide-btn{font-size:10px;padding:9px 11px}.visual-tag{font-size:8px;padding:5px 7px}}
+
 </style>
 </head>
 <body>
@@ -350,7 +372,7 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 </section>
 
 <section class="promo" id="deals">
-<div><h2>🎄 Christmas & Winter Mega Sale!</h2><p>Cozy winter vibes, festive shopping and exciting deals. Explore the collection today!</p>
+<div><h2>🎄 India Digital Mega Deals</h2><p>Explore popular electronics, accessories and everyday tech at special listed prices.</p>
 <button class="slide-btn" onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div>
 <div class="promo-icon">🎁</div>
 </section>
@@ -488,8 +510,8 @@ const kicker=document.createElement("span");kicker.className="slide-kicker";kick
 const heading=document.createElement("h1");heading.append(document.createTextNode(item.title));const line=document.createElement("span");line.textContent=item.line;heading.appendChild(line);
 const desc=document.createElement("p");desc.textContent=item.desc;
 const badge=document.createElement("div");badge.className="offer-badge";
-if(i===0){badge.textContent='🎄 WINTER SALE • UP TO 80% OFF';}
-else{badge.textContent="🎄 WINTER SALE • UP TO 80% OFF";}
+if(i===0){badge.textContent='🎄 SELECTED DEALS • UP TO 80% OFF';}
+else{badge.textContent="SELECTED DEALS • UP TO 80% OFF";}
 const btn=document.createElement("button");btn.className="slide-btn";btn.textContent="SHOP NOW  →";
 btn.addEventListener("click",()=>chooseCategory(item.category));
 copy.append(kicker,heading,desc,badge,btn);
