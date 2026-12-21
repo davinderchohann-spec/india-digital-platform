@@ -1,22 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="View your India Digital Platform account details."><title>My Account Details | India Digital Platform</title><style>
-*{box-sizing:border-box}body{margin:0;padding:20px;font:15px/1.6 Arial,sans-serif;background:#f3f6fb;color:#243247}.container{max-width:700px;margin:28px auto;background:#fff;padding:clamp(22px,5vw,34px);border-radius:16px;box-shadow:0 8px 28px #1c355010}.back{display:inline-block;margin-bottom:20px;color:#1766a5;text-decoration:none;font-weight:bold}.eyebrow{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#2474a9;font-weight:bold}h1{color:#173d61;font-size:28px;margin:5px 0 8px}.intro{color:#6b788a;margin:0 0 20px}.item{padding:15px 0;border-bottom:1px solid #edf0f4}.label{font-size:12px;color:#78869a;margin-bottom:5px}.value{font-size:15px;font-weight:bold;color:#283b52;overflow-wrap:anywhere}.status{color:#16834b}.note{font-size:12px;color:#6b788a;background:#f4f8fc;border-radius:8px;padding:13px;margin-top:20px}
-</style></head><body><main class="container"><a class="back" href="./dashboard.html">← Back to Dashboard</a><div class="eyebrow">Personal information</div><h1>My Account Details</h1><p class="intro">Your registered account information and verification status.</p>
-<div class="item"><div class="label">Account ID</div><div class="value" id="accountId">Loading...</div></div>
-<div class="item"><div class="label">Full Name</div><div class="value" id="fullName">Loading...</div></div>
-<div class="item"><div class="label">Email Address</div><div class="value" id="email">Loading...</div></div>
-<div class="item"><div class="label">Mobile Number</div><div class="value" id="mobile">Loading...</div></div>
-<div class="item"><div class="label">Registration Date</div><div class="value" id="registrationDate">Loading...</div></div>
-<div class="item"><div class="label">Email Verification</div><div class="value" id="verification">Loading...</div></div>
-<div class="item"><div class="label">Referral Code</div><div class="value" id="referralCode">Loading...</div></div>
-<p class="note">Keep your password and login credentials private. India Digital Platform support will never ask you to share your password, OTP or payment PIN.</p></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="./supabase-config.js?v=23"></script><script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="View your India Digital Platform account information and security status.">
+<title>Account Details | India Digital Platform</title>
+<style>
+:root{--navy:#142e53;--blue:#245b8e;--ink:#1d2939;--muted:#667085;--line:#e6ebf2;--bg:#f3f6fb;--green:#16834b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Arial,sans-serif}
+header{background:var(--navy);color:white;padding:17px max(18px,calc((100% - 960px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{font-size:16px}header a{color:#fff;text-decoration:none;font-size:13px;background:#ffffff1a;padding:9px 12px;border-radius:8px}
+main{max-width:960px;margin:28px auto;padding:0 16px}.crumb{color:var(--blue);font-size:13px;font-weight:700;text-decoration:none}
+.hero{margin:16px 0 20px}.eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:28px;margin:5px 0;color:var(--navy)}.lead{color:var(--muted);margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 24px #142e5308;margin-bottom:16px}
+.card h2{font-size:17px;color:var(--navy);margin:0 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.item{padding:14px 0;border-bottom:1px solid var(--line);min-width:0}.label{font-size:12px;color:var(--muted);margin-bottom:5px}.value{font-size:14px;font-weight:700;color:#25364d;overflow-wrap:anywhere}
+.status{display:inline-flex;align-items:center;gap:6px;color:var(--green)}.note{font-size:12px;color:var(--muted);background:#f5f8fc;border-radius:10px;padding:14px;margin-top:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{display:inline-block;background:var(--blue);color:#fff;text-decoration:none;padding:12px 16px;border-radius:9px;font-size:14px;font-weight:700}.btn.secondary{background:#eef3f8;color:var(--navy)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:600px){header{padding:14px 16px}header strong{font-size:13px}main{margin:20px auto}.grid{grid-template-columns:1fr}h1{font-size:24px}}
+</style></head><body>
+<header><strong>🇮🇳 INDIA DIGITAL PLATFORM</strong><a href="./dashboard.html">← Dashboard</a></header>
+<main><a class="crumb" href="./dashboard.html">My Dashboard</a>
+<section class="hero"><div class="eyebrow">Customer account</div><h1>Account Details</h1><p class="lead">Review your registered information and account security status.</p></section>
+<section class="card"><h2>Registered information</h2><div class="grid">
+<div class="item"><div class="label">Account ID</div><div class="value" id="accountId">Loading…</div></div>
+<div class="item"><div class="label">Full name</div><div class="value" id="fullName">Loading…</div></div>
+<div class="item"><div class="label">Email address</div><div class="value" id="email">Loading…</div></div>
+<div class="item"><div class="label">Mobile number</div><div class="value" id="mobile">Loading…</div></div>
+<div class="item"><div class="label">Registration date</div><div class="value" id="registrationDate">Loading…</div></div>
+<div class="item"><div class="label">Email verification</div><div class="value" id="verification">Checking…</div></div>
+</div><div class="actions"><a class="btn" href="./profile.html">Edit profile</a><a class="btn secondary" href="./my-orders.html">View my orders</a></div>
+<div class="note">Your account details are private. India Digital Platform support will never ask you to share your password, OTP, UPI PIN or payment PIN.</div>
+</section></main><footer>© 2026 India Digital Platform · Customer Account</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="./supabase-config.js?v=65"></script>
+<script>
 (async function(){
-const client=window.supabaseClient;if(!client){alert("Supabase connection failed.");return;}
-const {data,error}=await client.auth.getSession();if(error||!data.session){window.location.href="./login.html";return;}
-const user=data.session.user,metadata=user.user_metadata||{};const set=(id,value)=>document.getElementById(id).textContent=value||"Not available";
-set("accountId",user.id);set("fullName",metadata.full_name);set("email",user.email);set("mobile",metadata.mobile);set("registrationDate",user.created_at?new Date(user.created_at).toLocaleString():"Not available");
-const verified=!!user.email_confirmed_at,verification=document.getElementById("verification");verification.textContent=verified?"Verified":"Not Verified";verification.className="value "+(verified?"status":"");
-const result=await client.from("profiles").select("referral_code").eq("id",user.id).maybeSingle();if(result.error){set("referralCode","Unable to load");}else{set("referralCode",result.data?.referral_code);}
+const client=window.supabaseClient;
+const set=(id,value)=>document.getElementById(id).textContent=value||"Not available";
+if(!client){set("accountId","Account connection unavailable");return;}
+try{
+const {data,error}=await client.auth.getSession();if(error)throw error;
+if(!data.session){location.replace("./login.html");return;}
+const user=data.session.user,meta=user.user_metadata||{};
+set("accountId",user.id);set("fullName",meta.full_name||meta.name);
+set("email",user.email);set("mobile",meta.mobile);
+set("registrationDate",user.created_at?new Date(user.created_at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"Not available");
+const verified=!!user.email_confirmed_at,el=document.getElementById("verification");
+el.textContent=verified?"✓ Verified":"Not verified";el.className="value "+(verified?"status":"");
+const p=await client.from("profiles").select("full_name").eq("id",user.id).maybeSingle();
+if(p.error)throw p.error;if(!meta.full_name&&p.data?.full_name)set("fullName",p.data.full_name);
+}catch(err){set("accountId","Unable to load account details");console.error("Account details:",err);}
 })();
 </script></body></html>
