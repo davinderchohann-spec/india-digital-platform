@@ -173,6 +173,11 @@ Active Product
 </label>
 </div>
 
+<div class="card" style="grid-column:1/-1;background:#f7f9fc;border:1px solid #e1e7ef">
+<strong>Photo Preview & Quality Check</strong>
+<p style="font-size:12px;color:#687789;margin:7px 0">URL डालते ही फोटो यहाँ दिखेगी। धुंधली या बहुत छोटी फोटो को बदलें; कम-से-कम 800 × 800 px की साफ़ फोटो बेहतर रहेगी।</p>
+<div id="productPhotoPreview" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px"></div>
+</div>
 <div class="form-actions">
 <button type="submit" id="saveProductBtn">Add Product</button>
 <button type="button" class="secondary" id="clearProductBtn">Clear Form</button>
@@ -530,8 +535,25 @@ function encodeProductDescription(description,options){
  const encoded=btoa(unescape(encodeURIComponent(json)));
  return (clean?clean+"\n\n":"")+"<!--IDP_PRODUCT_OPTIONS:"+encoded+"-->";
 }
+function updateProductPhotoPreview(){
+ const wrap=el("productPhotoPreview");if(!wrap)return;
+ wrap.replaceChildren();
+ ["productImage","productImage2","productImage3","productImage4","productImage5"].forEach((id,i)=>{
+  const url=el(id)?.value.trim();if(!url)return;
+  const card=document.createElement("div");card.style.cssText="background:white;border:1px solid #e1e7ef;border-radius:8px;padding:6px;min-width:0";
+  const img=document.createElement("img");img.src=url;img.alt="Product photo "+(i+1);img.loading="lazy";img.style.cssText="width:100%;height:105px;object-fit:contain;background:#f4f6f8;border-radius:5px";
+  const note=document.createElement("small");note.style.cssText="display:block;font-size:10px;margin-top:5px";note.textContent="Photo "+(i+1);
+  img.onload=()=>{note.textContent="Photo "+(i+1)+" · "+img.naturalWidth+"×"+img.naturalHeight+(Math.min(img.naturalWidth,img.naturalHeight)<600?" · Low resolution":" · OK")};
+  img.onerror=()=>{note.textContent="Photo "+(i+1)+" · URL not loading";};
+  card.append(img,note);wrap.appendChild(card);
+ });
+}
+["productImage","productImage2","productImage3","productImage4","productImage5"].forEach(id=>{
+ const field=el(id);if(field)field.addEventListener("input",updateProductPhotoPreview);
+});
 function clearProductForm(){
  el("productForm").reset();
+ updateProductPhotoPreview();
  el("productId").value="";
  el("productActive").checked=true;
  el("saveProductBtn").textContent="Add Product";
@@ -696,6 +718,7 @@ function editProduct(p){
  el("productImage3").value=parsed.options.images?.[2]||"";
  el("productImage4").value=parsed.options.images?.[3]||"";
  el("productImage5").value=parsed.options.images?.[4]||"";
+ updateProductPhotoPreview();
  el("productColors").value=(parsed.options.colors||[]).join(", ");
  el("productDescription").value=parsed.description;
  el("productActive").checked=!!p.active;
