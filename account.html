@@ -1,26 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Account Details - India Digital Platform</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#f0f3fa;color:#17213a}
-.container{max-width:650px;margin:35px auto;background:white;padding:25px;border-radius:18px;box-shadow:0 5px 20px #0000000d}
-h2{color:#1d4778;margin-top:0}
-.back{display:inline-block;margin-bottom:22px;color:#1d4778;text-decoration:none;font-weight:bold}
-.item{padding:16px 0;border-bottom:1px solid #e8edf3}
-.label{font-size:13px;color:#687386;margin-bottom:7px}
-.value{font-size:16px;font-weight:bold;overflow-wrap:anywhere}
-.status{color:#16834b}
-.note{font-size:13px;color:#687386;line-height:1.5;margin-top:20px}
-</style>
-</head>
-<body>
-<div class="container">
-<a class="back" href="./dashboard.html">← Back to Dashboard</a>
-<h2>📋 Account Details</h2>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="View your India Digital Platform account details."><title>My Account Details | India Digital Platform</title><style>
+*{box-sizing:border-box}body{margin:0;padding:20px;font:15px/1.6 Arial,sans-serif;background:#f3f6fb;color:#243247}.container{max-width:700px;margin:28px auto;background:#fff;padding:clamp(22px,5vw,34px);border-radius:16px;box-shadow:0 8px 28px #1c355010}.back{display:inline-block;margin-bottom:20px;color:#1766a5;text-decoration:none;font-weight:bold}.eyebrow{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#2474a9;font-weight:bold}h1{color:#173d61;font-size:28px;margin:5px 0 8px}.intro{color:#6b788a;margin:0 0 20px}.item{padding:15px 0;border-bottom:1px solid #edf0f4}.label{font-size:12px;color:#78869a;margin-bottom:5px}.value{font-size:15px;font-weight:bold;color:#283b52;overflow-wrap:anywhere}.status{color:#16834b}.note{font-size:12px;color:#6b788a;background:#f4f8fc;border-radius:8px;padding:13px;margin-top:20px}
+</style></head><body><main class="container"><a class="back" href="./dashboard.html">← Back to Dashboard</a><div class="eyebrow">Personal information</div><h1>My Account Details</h1><p class="intro">Your registered account information and verification status.</p>
 <div class="item"><div class="label">Account ID</div><div class="value" id="accountId">Loading...</div></div>
 <div class="item"><div class="label">Full Name</div><div class="value" id="fullName">Loading...</div></div>
 <div class="item"><div class="label">Email Address</div><div class="value" id="email">Loading...</div></div>
@@ -28,45 +9,14 @@ h2{color:#1d4778;margin-top:0}
 <div class="item"><div class="label">Registration Date</div><div class="value" id="registrationDate">Loading...</div></div>
 <div class="item"><div class="label">Email Verification</div><div class="value" id="verification">Loading...</div></div>
 <div class="item"><div class="label">Referral Code</div><div class="value" id="referralCode">Loading...</div></div>
-<p class="note">This page displays your account information. Keep your login credentials private.</p>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="./supabase-config.js?v=22"></script>
-<script>
+<p class="note">Keep your password and login credentials private. India Digital Platform support will never ask you to share your password, OTP or payment PIN.</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="./supabase-config.js?v=23"></script><script>
 (async function(){
-const client=window.supabaseClient;
-if(!client){alert("Supabase connection failed.");return;}
-
-const {data,error}=await client.auth.getSession();
-if(error||!data.session){window.location.href="./login.html";return;}
-
-const user=data.session.user;
-const metadata=user.user_metadata||{};
-const set=(id,value)=>document.getElementById(id).textContent=value||"Not available";
-
-set("accountId",user.id);
-set("fullName",metadata.full_name);
-set("email",user.email);
-set("mobile",metadata.mobile);
-set("registrationDate",user.created_at?new Date(user.created_at).toLocaleString():"Not available");
-
-const verified=!!user.email_confirmed_at;
-const verification=document.getElementById("verification");
-verification.textContent=verified?"Verified":"Not Verified";
-verification.className="value "+(verified?"status":"");
-
-const result=await client.from("profiles")
-.select("referral_code")
-.eq("id",user.id)
-.maybeSingle();
-
-if(result.error){
-set("referralCode","Unable to load");
-}else{
-set("referralCode",result.data?.referral_code);
-}
+const client=window.supabaseClient;if(!client){alert("Supabase connection failed.");return;}
+const {data,error}=await client.auth.getSession();if(error||!data.session){window.location.href="./login.html";return;}
+const user=data.session.user,metadata=user.user_metadata||{};const set=(id,value)=>document.getElementById(id).textContent=value||"Not available";
+set("accountId",user.id);set("fullName",metadata.full_name);set("email",user.email);set("mobile",metadata.mobile);set("registrationDate",user.created_at?new Date(user.created_at).toLocaleString():"Not available");
+const verified=!!user.email_confirmed_at,verification=document.getElementById("verification");verification.textContent=verified?"Verified":"Not Verified";verification.className="value "+(verified?"status":"");
+const result=await client.from("profiles").select("referral_code").eq("id",user.id).maybeSingle();if(result.error){set("referralCode","Unable to load");}else{set("referralCode",result.data?.referral_code);}
 })();
-</script>
-</body>
-</html>
+</script></body></html>
