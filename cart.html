@@ -173,7 +173,8 @@ function readCart() {
       Number(x.quantity) > 0
     ).map(x => ({
       product_id: x.product_id,
-      quantity: Number(x.quantity)
+      quantity: Number(x.quantity),
+      selected_color: typeof x.selected_color === "string" ? x.selected_color : ""
     }));
   } catch (e) {
     return [];
@@ -228,6 +229,9 @@ function renderCart() {
     const name = document.createElement("h3");
     name.textContent = p.name;
 
+    const colour = document.createElement("div");
+    colour.style.cssText = "font-size:12px;color:#667085;margin-top:5px";
+    colour.textContent = item.selected_color ? "Colour: " + item.selected_color : "";
     const amount = document.createElement("div");
     amount.className = "price";
     amount.textContent = money(price);
@@ -257,7 +261,7 @@ function renderCart() {
     remove.onclick = () => removeItem(item.product_id);
 
     controls.append(minus, quantity, plus, remove);
-    info.append(name, amount, controls);
+    info.append(name, colour, amount, controls);
     row.append(photo, info);
     box.appendChild(row);
   });
@@ -383,7 +387,8 @@ function showRecovery(response, attemptData) {
 async function startPayment(customer) {
   const items = cart.map(x => ({
     product_id: x.product_id,
-    quantity: x.quantity
+    quantity: x.quantity,
+    selected_color: x.selected_color || null
   }));
 
   const { data, error } = await client.functions.invoke(
