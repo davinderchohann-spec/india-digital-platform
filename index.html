@@ -163,6 +163,42 @@ footer a{color:white;margin:0 8px}
 .product{padding:14px;border-radius:14px}
 .product-image{height:190px}
 @media(max-width:520px){.product{padding:10px}.product-description{font-size:11px;min-height:50px}.product-group-heading{font-size:17px}}
+ 
+/* WINTER + CHRISTMAS HOMEPAGE THEME */
+body{background:linear-gradient(180deg,#eef7fb 0%,#f7fbff 42%,#fff8ef 100%)}
+body:before{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.42;
+ background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#d5eafa 0 1.5px,transparent 3px),radial-gradient(circle,#fff 0 1px,transparent 2px);
+ background-size:95px 115px,145px 170px,65px 85px;background-position:0 0,35px 20px,12px 45px;
+ animation:winterSnow 18s linear infinite}
+@keyframes winterSnow{from{background-position:0 -180px,35px -240px,12px -120px}to{background-position:0 500px,35px 600px,12px 450px}}
+.top{background:linear-gradient(100deg,#092f2a,#145447 55%,#0b263d)}
+.logo span{color:#ffd66b}
+.offer-strip{background:linear-gradient(90deg,#a80f2d,#e7b94d,#176b4b,#a80f2d);background-size:250% 100%;animation:festiveRibbon 12s linear infinite;color:#fff}
+@keyframes festiveRibbon{to{background-position:250% 0}}
+.nav{background:linear-gradient(90deg,#0b382f,#164d3d,#102d45);border-bottom:3px solid #d8ad4c}
+.slider{background:#102b43;border-color:#d8ad4c;box-shadow:0 14px 38px #0b3b3025}
+.slide{border:1px solid #ffffff12}
+.slide-kicker{background:linear-gradient(120deg,#f8e6a0,#fff4d0);color:#164333}
+.offer-badge{background:linear-gradient(120deg,#fff0b8,#e7b94d,#fff0b8);color:#762037;border:1px solid #fff3c7;box-shadow:0 5px 20px #e4b94b70;transform:rotate(-2deg);animation:festiveBadge 2.8s ease-in-out infinite}
+@keyframes festiveBadge{0%,100%{box-shadow:0 5px 16px #e4b94b55}50%{box-shadow:0 5px 26px #ffe59b;filter:brightness(1.08)}}
+.slide-btn{background:linear-gradient(120deg,#f8e6a0,#e6b94d);border-color:#fff2bd;color:#173d32}
+.slider-arrow{background:#0c382fc9;border-color:#f5d77b}
+.slider-dot.active{background:#f4cf62;box-shadow:0 0 10px #f4cf62}
+.benefit,.section,.sidebar{border-color:#dce9e4;box-shadow:0 5px 18px #174d3d0a}
+.benefit-icon{filter:drop-shadow(0 3px 4px #d8e9e2)}
+.category-card{border-color:#e6e5d8;background:linear-gradient(145deg,#fff,#f4faf7)}
+.category-card:hover{background:#fff7e6;border-color:#e3c56f}
+.product{border-color:#dfe9e5;box-shadow:0 4px 15px #1b4c3b08}
+.product:hover{box-shadow:0 10px 25px #1b4c3b18}
+.add-btn{background:linear-gradient(110deg,#f5d77d,#e9b84e);color:#173b30}
+.buy-btn{background:linear-gradient(110deg,#155744,#0b3b33)}
+.promo{background:linear-gradient(115deg,#0b382f,#176247 55%,#8d1934);border:1px solid #e3c36d;box-shadow:0 9px 25px #0d4b3620;position:relative;overflow:hidden}
+.promo:after{content:"❄  ✦  ❄  🎄  ❄  ✦";position:absolute;right:7%;top:12%;font-size:25px;letter-spacing:9px;color:#ffffff40;pointer-events:none}
+.promo-icon{filter:drop-shadow(0 5px 8px #0004)}
+.product-group-heading{color:#14513f;border-color:#d7e5dd}
+footer{background:linear-gradient(110deg,#092b28,#123d35 60%,#172c43);border-top:4px solid #d8ad4c}
+@media(prefers-reduced-motion:reduce){body:before,.offer-strip,.offer-badge{animation:none}}
+
 </style>
 </head>
 <body>
@@ -240,7 +276,7 @@ footer a{color:white;margin:0 8px}
 </section>
 
 <section class="promo" id="deals">
-<div><h2>🎁 Discover Something New!</h2><p>Explore our latest collection and find products that match your needs.</p>
+<div><h2>🎄 Christmas & Winter Mega Sale!</h2><p>Cozy winter vibes, festive shopping and exciting deals. Explore the collection today!</p>
 <button class="slide-btn" onclick="document.getElementById('store').scrollIntoView({behavior:'smooth'})">Shop Now →</button></div>
 <div class="promo-icon">🎁</div>
 </section>
@@ -343,8 +379,8 @@ const kicker=document.createElement("span");kicker.className="slide-kicker";kick
 const heading=document.createElement("h1");heading.append(document.createTextNode(item.title));const line=document.createElement("span");line.textContent=item.line;heading.appendChild(line);
 const desc=document.createElement("p");desc.textContent=item.desc;
 const badge=document.createElement("div");badge.className="offer-badge";
-if(i===0){badge.textContent='✨ EXPLORE SELECTED DEALS';}
-else{badge.textContent="🔥 EXPLORE DEALS";}
+if(i===0){badge.textContent='🎄 WINTER SALE • UP TO 80% OFF';}
+else{badge.textContent="🎄 WINTER SALE • UP TO 80% OFF";}
 const btn=document.createElement("button");btn.className="slide-btn";btn.textContent="SHOP NOW  →";
 btn.addEventListener("click",()=>chooseCategory(item.category));
 copy.append(kicker,heading,desc,badge,btn);
