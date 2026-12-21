@@ -7,7 +7,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-<script src="./supabase-config.js?v=64"></script>
+<script src="./supabase-config.js?v=66"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -237,7 +237,7 @@ function renderCart() {
     const plus = document.createElement("button");
     plus.className = "qty";
     plus.textContent = "+";
-    plus.disabled = paymentInProgress || item.quantity >= Number(p.stock);
+    plus.disabled = paymentInProgress || item.quantity >= Math.min(2, Number(p.stock) || 0);
     plus.onclick = () => changeQty(item.product_id, 1);
 
     const remove = document.createElement("button");
@@ -271,8 +271,8 @@ function changeQty(id, change) {
     return;
   }
 
-  if (next > Number(p.stock)) {
-    showStatus("Available stock is only " + p.stock, "error");
+  if (next > Math.min(2, Number(p.stock) || 0)) {
+    showStatus("Maximum 2 units per product are allowed. Available stock: " + p.stock, "error");
     return;
   }
 
