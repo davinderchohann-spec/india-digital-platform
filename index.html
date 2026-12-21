@@ -250,6 +250,19 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 @media(max-width:520px){.price-ticker{padding:7px 0 8px}.price-ticker-head{padding:0 3% 6px;font-size:11px}.price-tile{width:128px;min-height:60px;padding:7px 9px}.price-tile-price{font-size:15px}.price-ticker-track{gap:8px;animation-duration:34s}}
 @media(prefers-reduced-motion:reduce){.price-ticker-track{animation:none}}
 
+
+/* Price and product filters */
+.filter-panel{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:0 0 14px;box-shadow:0 4px 16px #1b35500a}
+.filter-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.filter-field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#40516a}
+.filter-field select,.filter-field input{width:100%;min-width:0;border:1px solid #d8e0ea;border-radius:7px;padding:10px;background:#fff;color:#17243a;font-size:13px}
+.filter-price-row{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.filter-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.filter-apply{border:0;border-radius:7px;padding:10px 18px;background:#173b60;color:white;font-weight:700}
+.filter-reset{border:1px solid #ccd6e2;border-radius:7px;padding:9px 15px;background:#fff;color:#34445a;font-weight:700}
+.filter-summary{font-size:12px;color:#64748b}
+@media(max-width:520px){.filter-top{grid-template-columns:1fr 1fr}.filter-price-row{grid-template-columns:1fr 1fr}.filter-price-row .filter-field:last-child{grid-column:1/-1}.filter-panel{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -344,6 +357,19 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 
 <section class="section" id="store">
 <div class="section-head"><div><h2>🔥 Featured Products</h2><p class="muted">Explore our selected collection.</p></div><p class="muted" id="productCount">Loading...</p></div>
+<div class="filter-panel" id="productFilters" aria-label="Product filters">
+<div class="filter-top">
+<label class="filter-field">Choose Product / Category<select id="filterCategory"><option value="All">All Products</option><option value="Mobiles">Mobiles</option><option value="LED TVs">LED TVs</option><option value="Audio">Speakers & Audio</option><option value="CCTV & Security">CCTV & Cameras</option><option value="Watches">Watches</option><option value="Mobile Accessories">Accessories</option><option value="Networking">Networking</option><option value="Other Electronics">Other Products</option></select></label>
+<label class="filter-field">Sort Products<select id="filterSort"><option value="featured">Featured</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="discount">Highest Discount</option><option value="name">Name: A to Z</option></select></label>
+<label class="filter-field">Search Product<input id="filterName" type="search" placeholder="Enter product name"></label>
+</div>
+<div class="filter-price-row">
+<label class="filter-field">Minimum Price (₹)<input id="minPrice" type="number" min="0" inputmode="numeric" placeholder="e.g. 500"></label>
+<label class="filter-field">Maximum Price (₹)<input id="maxPrice" type="number" min="0" inputmode="numeric" placeholder="e.g. 10000"></label>
+<div class="filter-actions"><button class="filter-apply" type="button" id="applyFilters">Apply Filters</button><button class="filter-reset" type="button" id="resetFilters">Reset</button></div>
+</div>
+<div class="filter-actions"><span class="filter-summary" id="filterSummary">Choose a category or price range to find products.</span></div>
+</div>
 <div class="products" id="liveProducts"><div class="message">Loading products...</div></div>
 </section>
 
@@ -529,12 +555,23 @@ return card;
 }
 
 function renderProducts(){
-const box=document.getElementById("liveProducts"),search=document.getElementById("searchInput").value.trim().toLowerCase();box.innerHTML="";
-const filtered=allProducts.filter(p=>{
+const box=document.getElementById("liveProducts"),search=(document.getElementById("searchInput").value+" "+document.getElementById("filterName").value).trim().toLowerCase();box.innerHTML="";
+const minRaw=document.getElementById("minPrice").value,maxRaw=document.getElementById("maxPrice").value;
+const minPrice=minRaw===""?0:Math.max(0,Number(minRaw)),maxPrice=maxRaw===""?Infinity:Math.max(0,Number(maxRaw));
+const chosenCategory=document.getElementById("filterCategory").value;
+let filtered=allProducts.filter(p=>{
+const price=Number(p.selling_price)||0;
 const matchesSearch=!search||String(p.name||"").toLowerCase().includes(search)||String(p.category||"").toLowerCase().includes(search)||String(p.description||"").toLowerCase().includes(search);
-return matchesSearch&&(selectedCategory==="All"||productGroup(p)===selectedCategory);
+const matchesCategory=(chosenCategory==="All"||productGroup(p)===chosenCategory)&&(selectedCategory==="All"||productGroup(p)===selectedCategory);
+return matchesSearch&&matchesCategory&&price>=minPrice&&price<=maxPrice;
 });
+const sort=document.getElementById("filterSort").value;
+if(sort==="price-low")filtered.sort((a,b)=>Number(a.selling_price)-Number(b.selling_price));
+else if(sort==="price-high")filtered.sort((a,b)=>Number(b.selling_price)-Number(a.selling_price));
+else if(sort==="discount")filtered.sort((a,b)=>(Number(b.mrp)-Number(b.selling_price))/Math.max(1,Number(b.mrp))-(Number(a.mrp)-Number(a.selling_price))/Math.max(1,Number(a.mrp)));
+else if(sort==="name")filtered.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
 document.getElementById("productCount").textContent=filtered.length+" Products";
+document.getElementById("filterSummary").textContent="Showing "+filtered.length+" of "+allProducts.length+" products"+(minRaw!==""||maxRaw!==""?" • Price ₹"+(minRaw||"0")+" – "+(maxRaw||"Any"):"");
 if(!filtered.length){box.innerHTML='<div class="message">No matching products found.</div>';return}
 if(selectedCategory==="All"&&!search){
 const groups=["Mobiles","LED TVs","CCTV & Security","Audio","Watches","Mobile Accessories","Networking","Other Electronics"];
@@ -566,6 +603,14 @@ renderProducts();document.getElementById("store").scrollIntoView({behavior:"smoo
 }
 document.getElementById("searchForm").addEventListener("submit",e=>{e.preventDefault();renderProducts();document.getElementById("store").scrollIntoView({behavior:"smooth"})});
 document.getElementById("searchInput").addEventListener("input",renderProducts);
+document.getElementById("filterCategory").addEventListener("change",e=>{selectedCategory="All";document.querySelectorAll(".side-link").forEach(a=>a.classList.toggle("active",a.dataset.category==="All"));renderProducts()});
+document.getElementById("applyFilters").addEventListener("click",renderProducts);
+document.getElementById("filterSort").addEventListener("change",renderProducts);
+document.getElementById("filterName").addEventListener("input",renderProducts);
+document.getElementById("minPrice").addEventListener("keydown",e=>{if(e.key==="Enter")renderProducts()});
+document.getElementById("maxPrice").addEventListener("keydown",e=>{if(e.key==="Enter")renderProducts()});
+document.getElementById("resetFilters").addEventListener("click",()=>{document.getElementById("filterCategory").value="All";document.getElementById("filterSort").value="featured";document.getElementById("filterName").value="";document.getElementById("minPrice").value="";document.getElementById("maxPrice").value="";document.getElementById("searchInput").value="";selectedCategory="All";document.querySelectorAll(".side-link").forEach(a=>a.classList.toggle("active",a.dataset.category==="All"));renderProducts()});
+
 document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>chooseCategory(a.dataset.category)));
 
 async function checkLogin(){
