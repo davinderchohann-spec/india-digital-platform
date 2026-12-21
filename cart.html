@@ -57,6 +57,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .product{align-items:flex-start}
 .photo{width:65px;height:65px}
 }
+
+/* Highlight Continue Shopping navigation */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>a[href="./index.html"]{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:11px 17px;border:2px solid #e0a323;border-radius:10px;
+ background:linear-gradient(135deg,#fff3c4,#ffd36b);color:#173b32;
+ font-weight:900;font-size:14px;box-shadow:0 4px 0 #b77a12,0 7px 16px #b77a1230;
+ text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+header>a[href="./index.html"]:hover{transform:translateY(-2px);box-shadow:0 6px 0 #b77a12,0 10px 20px #b77a1238}
+header>a[href="./index.html"]:focus-visible{outline:3px solid #1b78c5;outline-offset:3px}
+@media(max-width:480px){header>a[href="./index.html"]{padding:10px 12px;font-size:12px}}
+
 </style>
 </head>
 
