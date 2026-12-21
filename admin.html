@@ -147,6 +147,16 @@ footer{text-align:center;padding:25px;color:#718096}
 <input id="productImage" type="url" placeholder="https://...">
 </label>
 
+<label>Additional Product Photo 2 URL
+<input id="productImage2" type="url" placeholder="https://...">
+</label>
+<label>Additional Product Photo 3 URL
+<input id="productImage3" type="url" placeholder="https://...">
+</label>
+<label style="grid-column:1/-1">Available Colours (comma separated)
+<input id="productColors" maxlength="250" placeholder="Black, White, Blue">
+</label>
+
 <label style="grid-column:1/-1">Description
 <textarea id="productDescription" maxlength="1000"></textarea>
 </label>
@@ -487,6 +497,20 @@ async function updatePayment(id,status){
 
 /* PRODUCTS */
 
+function splitProductDescription(value){
+ const match=String(value||"").match(/<!--IDP_PRODUCT_OPTIONS:([A-Za-z0-9+/=]+)-->$/);
+ let options={};
+ if(match){try{options=JSON.parse(decodeURIComponent(escape(atob(match[1]))))}catch(e){}}
+ return {description:String(value||"").replace(/<!--IDP_PRODUCT_OPTIONS:[A-Za-z0-9+/=]+-->$/,"").trim(),options};
+}
+function encodeProductDescription(description,options){
+ const clean=String(description||"").trim();
+ const hasOptions=(options.images||[]).length>1||(options.colors||[]).length;
+ if(!hasOptions)return clean||null;
+ const json=JSON.stringify(options);
+ const encoded=btoa(unescape(encodeURIComponent(json)));
+ return (clean?clean+"\n\n":"")+"<!--IDP_PRODUCT_OPTIONS:"+encoded+"-->";
+}
 function clearProductForm(){
  el("productForm").reset();
  el("productId").value="";
@@ -563,7 +587,11 @@ function editProduct(p){
  el("productPrice").value=p.selling_price??0;
  el("productStock").value=p.stock??0;
  el("productImage").value=p.image_url||"";
- el("productDescription").value=p.description||"";
+ const parsed=splitProductDescription(p.description);
+ el("productImage2").value=parsed.options.images?.[1]||"";
+ el("productImage3").value=parsed.options.images?.[2]||"";
+ el("productColors").value=(parsed.options.colors||[]).join(", ");
+ el("productDescription").value=parsed.description;
  el("productActive").checked=!!p.active;
  el("saveProductBtn").textContent="Save Changes";
 
@@ -586,6 +614,10 @@ el("productForm").addEventListener("submit",async event=>{
   return;
  }
 
+ const options={
+  images:[el("productImage").value.trim(),el("productImage2").value.trim(),el("productImage3").value.trim()].filter(Boolean),
+  colors:el("productColors").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,20)
+ };
  const payload={
   name:el("productName").value.trim(),
   category:el("productCategory").value.trim(),
@@ -593,7 +625,7 @@ el("productForm").addEventListener("submit",async event=>{
   selling_price:price,
   stock,
   image_url:el("productImage").value.trim()||null,
-  description:el("productDescription").value.trim()||null,
+  description:encodeProductDescription(el("productDescription").value,options),
   active:el("productActive").checked,
   updated_at:new Date().toISOString()
  };
