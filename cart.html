@@ -344,13 +344,24 @@ async function loadCustomer() {
   if (!client) return;
 
   const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user) return;
+  if (!error && user) {
+    el("email").value = user.email || "";
+    const meta = user.user_metadata || {};
+    el("customerName").value = meta.full_name || meta.name || "";
+    el("mobile").value = meta.mobile || "";
+  }
 
-  el("email").value = user.email || "";
-
-  const meta = user.user_metadata || {};
-  el("customerName").value = meta.full_name || meta.name || "";
-  el("mobile").value = meta.mobile || "";
+  // Restore guest checkout details after account creation.
+  try {
+    const draft = JSON.parse(localStorage.getItem("idp_checkout_draft") || "null");
+    if (draft && typeof draft === "object") {
+      ["customerName","mobile","email","pincode","city","state","address"].forEach(id => {
+        if (draft[id]) el(id).value = draft[id];
+      });
+    }
+  } catch (e) {
+    console.warn("Checkout details could not be restored.");
+  }
 }
 
 function showRecovery(response, attemptData) {
@@ -500,16 +511,7 @@ el("checkoutForm").addEventListener("submit", async function(event) {
     return;
   }
 
-  const { data: { user }, error: userError } = await client.auth.getUser();
-
-  if (userError || !user) {
-    showStatus("Please login before making payment.", "error");
-    setTimeout(() => {
-      location.href = "./login.html?next=cart.html";
-    }, 1200);
-    return;
-  }
-
+  // Validate and save delivery details before asking the guest to create an account.
   if (!el("checkoutForm").reportValidity()) return;
 
   const customer = {
@@ -521,6 +523,23 @@ el("checkoutForm").addEventListener("submit", async function(event) {
     state: el("state").value.trim(),
     pincode: el("pincode").value.trim()
   };
+
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) {
+    localStorage.setItem("idp_checkout_draft", JSON.stringify({
+      customerName: customer.customer_name,
+      mobile: customer.mobile,
+      email: customer.email,
+      address: customer.address,
+      city: customer.city,
+      state: customer.state,
+      pincode: customer.pincode
+    }));
+    showStatus("Create your account to continue. Your cart and delivery details will be saved.", "message");
+    location.href = "./register.html?next=cart.html";
+    return;
+  }
 
   if (!/^[6-9][0-9]{9}$/.test(customer.mobile)) {
     showStatus("Enter a valid 10-digit Indian mobile number.", "error");
@@ -544,6 +563,7 @@ el("checkoutForm").addEventListener("submit", async function(event) {
     const result = await startPayment(customer);
 
     localStorage.removeItem(CART_KEY);
+    localStorage.removeItem("idp_checkout_draft");
     cart = [];
     products = [];
     renderCart();
