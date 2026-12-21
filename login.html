@@ -17,41 +17,31 @@
 <title>Login | India Digital Platform</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;font-family:Arial,sans-serif;
-background:linear-gradient(135deg,#101d35,#244d78);
-min-height:100vh;display:flex;
-align-items:center;justify-content:center;padding:20px
-}
-.card{
-background:white;width:100%;max-width:420px;
-padding:30px;border-radius:18px;
-box-shadow:0 15px 40px #0004
-}
-.logo{text-align:center;font-size:22px;font-weight:bold;color:#172b4d}
-.flag{text-align:center;font-size:38px;margin:15px}
-h2{text-align:center;color:#172b4d}
-p{text-align:center;color:#667085;font-size:14px}
-label{display:block;font-weight:bold;margin:18px 0 7px}
-input{
-width:100%;padding:14px;border:1px solid #ccd3df;
-border-radius:8px;font-size:16px
-}
-button{
-width:100%;padding:14px;margin-top:18px;
-background:#ff9933;color:#172b4d;
-border:0;border-radius:8px;font-size:16px;
-font-weight:bold;cursor:pointer
-}
-button:disabled{opacity:.6}
-.secondary{background:#244d78;color:white}
-.links{text-align:center;margin-top:20px}
-a{color:#24558b;text-decoration:none}
-.note{font-size:12px;line-height:1.6;margin-top:20px}
-#status{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.hidden{display:none}
-.divider{text-align:center;margin:18px 0;color:#888}
+:root{--navy:#142b4d;--blue:#28577f;--orange:#ff9933;--muted:#667085}
+body{margin:0;min-height:100vh;padding:24px 16px;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;color:#172033;background:radial-gradient(circle at top right,#315d86 0,#1c3556 42%,#10213b 100%)}
+.card{width:100%;max-width:490px;background:#fff;padding:34px 32px;border:1px solid #e8edf4;border-radius:22px;box-shadow:0 22px 65px #07162955}
+.logo{text-align:center;font-size:clamp(20px,5vw,26px);font-weight:800;letter-spacing:.4px;color:var(--navy);line-height:1.25}
+.flag{text-align:center;font-size:38px;margin:16px 0}
+h1,h2{text-align:center;color:var(--navy);font-size:28px;line-height:1.2;margin:14px 0 8px}
+p{text-align:center;color:var(--muted);font-size:15px;line-height:1.55;margin:8px 0 18px}
+label{display:block;font-weight:700;font-size:15px;color:#18263b;margin:18px 0 8px}
+input{display:block;width:100%;min-height:54px;padding:14px 16px;border:1px solid #d5dce6;border-radius:11px;background:#fff;color:#172033;font-size:16px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#3976a8;box-shadow:0 0 0 3px #28577f1a}
+button{width:100%;min-height:54px;padding:14px 16px;margin-top:18px;border:0;border-radius:11px;background:linear-gradient(135deg,#ffad45,#ff9228);color:#172b4d;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 5px 12px #ff993333}
+button.secondary{background:linear-gradient(135deg,#315f87,#21496d);color:#fff;box-shadow:0 5px 12px #21496d2b}
+button:disabled{opacity:.6;cursor:not-allowed}
+a{color:#28577f;text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+.links{text-align:center;margin-top:24px}
+.links p{margin:14px 0}
 .forgot{text-align:right;margin-top:12px;font-size:14px}
+.divider{text-align:center;margin:20px 0;color:#8a93a0;font-size:15px}
+.note{font-size:12px;line-height:1.6;margin-top:20px;color:#778196}
+#status{font-size:14px;line-height:1.5;overflow-wrap:anywhere;margin:14px 0}
+.hidden{display:none}
+#otpSection{margin-top:16px}
+@media(max-width:480px){body{padding:14px 12px;align-items:flex-start}.card{margin:8px auto;padding:26px 20px;border-radius:18px}h1,h2{font-size:25px}}
+
 </style>
 </head>
 <body>
