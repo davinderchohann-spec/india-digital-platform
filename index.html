@@ -138,10 +138,10 @@ footer a{color:white;margin:0 8px}
 </header>
 
 <div class="offer-strip"><div class="offer-track">
-<span>🔥 MEGA SALE • UP TO 80% OFF</span><span>⚡ LIMITED TIME DEALS • SHOP NOW</span>
+<span>🔥 SPECIAL DEALS • GREAT SHOPPING</span><span>⚡ LIMITED TIME DEALS • SHOP NOW</span>
 <span>📱 MOBILES • 📺 LED TVs • 🔊 AUDIO</span><span>🎁 BIG SAVINGS ON SELECTED PRODUCTS</span>
 <span>🚀 INDIA DIGITAL PLATFORM • SHOP SMART</span>
-<span>🔥 MEGA SALE • UP TO 80% OFF</span><span>⚡ LIMITED TIME DEALS • SHOP NOW</span>
+<span>🔥 SPECIAL DEALS • GREAT SHOPPING</span><span>⚡ LIMITED TIME DEALS • SHOP NOW</span>
 <span>📱 MOBILES • 📺 LED TVs • 🔊 AUDIO</span><span>🎁 BIG SAVINGS ON SELECTED PRODUCTS</span>
 <span>🚀 INDIA DIGITAL PLATFORM • SHOP SMART</span>
 </div></div>
@@ -231,7 +231,7 @@ const CART_KEY="idp_cart";
 let allProducts=[],selectedCategory="All",slideIndex=0,sliderTimer=null;
 
 const promoSlides=[
-{title:"MEGA SALE",line:"UP TO 80% OFF",tag:"GRAND SHOPPING FESTIVAL",desc:"Big savings are waiting. Explore amazing deals across popular categories.",emoji:"🛍️",category:"All",colors:["#07164a","#52208e","#e51b66"]},
+{title:"SPECIAL DEALS",line:"SHOP SMART",tag:"INDIA DIGITAL PLATFORM",desc:"Explore selected products and discover great shopping deals across popular categories.",emoji:"🛍️",category:"All",colors:["#07164a","#52208e","#e51b66"]},
 {title:"SMARTPHONE",line:"HOT DEALS",tag:"MOBILE MANIA",desc:"Explore smartphones and discover your next upgrade at India Digital.",emoji:"📱",category:"Mobiles",colors:["#071b50","#125ac1","#00c6d7"]},
 {title:"BIG SCREEN",line:"TV SPECIAL",tag:"ENTERTAINMENT SALE",desc:"Bring home a bigger viewing experience. Explore LED TVs and more.",emoji:"📺",category:"LED TVs",colors:["#210b47","#a32272","#ff8b3d"]},
 {title:"SOUND FEST",line:"AUDIO DEALS",tag:"FEEL THE MUSIC",desc:"Discover earbuds, headphones and powerful speakers.",emoji:"🔊",category:"Audio",colors:["#061c38","#087d83","#36d6b4"]},
@@ -301,7 +301,7 @@ const kicker=document.createElement("span");kicker.className="slide-kicker";kick
 const heading=document.createElement("h1");heading.append(document.createTextNode(item.title));const line=document.createElement("span");line.textContent=item.line;heading.appendChild(line);
 const desc=document.createElement("p");desc.textContent=item.desc;
 const badge=document.createElement("div");badge.className="offer-badge";
-if(i===0){badge.innerHTML='<b>80%</b> OFF • UP TO';}
+if(i===0){badge.textContent='✨ EXPLORE SELECTED DEALS';}
 else{badge.textContent="🔥 EXPLORE DEALS";}
 const btn=document.createElement("button");btn.className="slide-btn";btn.textContent="SHOP NOW  →";
 btn.addEventListener("click",()=>chooseCategory(item.category));
