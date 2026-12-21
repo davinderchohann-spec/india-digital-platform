@@ -285,6 +285,33 @@ footer{background:linear-gradient(110deg,#07302a,#14513e 60%,#172c43)!important;
 @media(max-width:750px){.slider{min-height:300px}.slide{min-height:300px;padding:25px 7%;gap:12px}.slide-visual{height:205px;padding:10px}.slide-copy h1{font-size:30px}.slide-copy p{font-size:12px}}
 @media(max-width:520px){.slider{min-height:265px}.slide{min-height:265px;padding:20px 8%;grid-template-columns:1.1fr .9fr;gap:8px}.slide-copy h1{font-size:24px;letter-spacing:-.5px}.slide-copy p{font-size:10px;line-height:1.45}.slide-visual{height:155px;padding:7px}.slide-kicker{font-size:8px;padding:6px 9px}.offer-badge{font-size:9px;padding:6px 8px;margin-top:9px}.slide-btn{font-size:10px;padding:9px 11px}.visual-tag{font-size:8px;padding:5px 7px}}
 
+
+/* Product photo framing: preserve full product, never crop or stretch */
+.product-image{
+  background:#fff!important;
+  padding:14px!important;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.product-image img{
+  display:block;
+  width:auto!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  flex:0 1 auto;
+  mix-blend-mode:normal!important;
+}
+.slide-visual{padding:12px}
+.slide-visual img{
+  width:auto!important;height:auto!important;
+  max-width:92%!important;max-height:92%!important;
+  object-fit:contain!important;object-position:center!important;
+}
 </style>
 </head>
 <body>
