@@ -24,7 +24,7 @@ header h1{font-size:17px}
 .header-links a{background:#285781;padding:9px 12px;border-radius:6px}
 .menu-btn{background:#ffad42;border:0;padding:9px 13px;border-radius:7px;font-size:19px}
 
-.layout{display:flex;min-height:calc(100vh - 55px)}
+.layout{display:flex;min-height:calc(100vh - 55px);align-items:stretch}
 .sidebar{
 width:245px;flex-shrink:0;background:#172b4d;color:white;
 padding:20px 13px
@@ -37,7 +37,7 @@ background:transparent;color:white;font-size:14px
 .sidebar a:hover,.sidebar a.active{background:#285c91}
 .sidebar button{color:#ffb45c}
 
-main{flex:1;min-width:0;padding:22px;max-width:1200px;margin:auto;width:100%}
+main{flex:1;min-width:0;padding:24px;max-width:1200px;margin:0 auto;width:100%;align-self:stretch}
 
 .welcome{
 background:linear-gradient(120deg,#173253,#286b9d);
@@ -89,19 +89,39 @@ border-radius:6px;font-weight:bold;display:inline-block
 footer{text-align:center;background:#14243a;color:white;padding:22px;font-size:13px;line-height:2}
 footer a{margin:0 7px}
 
-@media(max-width:760px){
-.layout{display:block}
+@media(max-width:900px){
+.layout{display:block;min-height:0}
 .sidebar{
 display:none;position:fixed;top:57px;bottom:0;left:0;
 width:250px;z-index:20;overflow-y:auto
 }
 .sidebar.open{display:block}
-main{padding:13px}
+main{padding:16px;margin:0 auto;max-width:760px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .welcome h2{font-size:21px}
 }
-@media(max-width:420px){
-.grid{grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){
+header{padding:12px 14px;gap:8px}
+header h1{font-size:14px}
+.menu-btn{padding:8px 10px;font-size:17px}
+.header-links{gap:5px}
+.header-links a{padding:8px 9px;font-size:11px}
+.sidebar{width:min(285px,86vw);box-shadow:8px 0 28px #0003}
+main{padding:12px}
+.welcome{padding:19px;border-radius:11px}
+.welcome h2{font-size:20px}
+.welcome p{font-size:13px;line-height:1.5}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{padding:14px;margin-bottom:12px}
+.stat{font-size:22px}
+.quick-link{padding:12px 7px}
+.quick-link span{font-size:24px}
+.quick-link strong{font-size:12px}
+.btn{padding:10px 12px;font-size:13px}
+footer{padding:18px 12px;font-size:12px}
+}
+@media(max-width:360px){
+.grid{grid-template-columns:1fr 1fr;gap:7px}
 .card{padding:13px}
 .header-links{gap:5px}
 .header-links a{padding:8px;font-size:11px}
@@ -113,7 +133,7 @@ main{padding:13px}
 
 <header>
 <div style="display:flex;align-items:center;gap:12px">
-<button class="menu-btn" id="menuBtn">☰</button>
+<button class="menu-btn" id="menuBtn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">☰</button>
 <h1>🇮🇳 INDIA DIGITAL PLATFORM</h1>
 </div>
 
@@ -355,8 +375,19 @@ document.getElementById("ordersList").textContent=
 
 }
 
-document.getElementById("menuBtn").addEventListener("click",()=>{
-document.getElementById("sidebar").classList.toggle("open");
+const menuBtn=document.getElementById("menuBtn");
+const sidebar=document.getElementById("sidebar");
+menuBtn.addEventListener("click",()=>{
+const isOpen=sidebar.classList.toggle("open");
+menuBtn.setAttribute("aria-expanded",String(isOpen));
+});
+sidebar.querySelectorAll("a").forEach(link=>link.addEventListener("click",()=>{
+sidebar.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");
+}));
+document.addEventListener("click",event=>{
+if(window.matchMedia("(max-width:900px)").matches && sidebar.classList.contains("open") && !sidebar.contains(event.target) && !menuBtn.contains(event.target)){
+sidebar.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");
+}
 });
 
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
