@@ -8,7 +8,7 @@
 <section id="books"><div class="heading"><div><h2>Explore our bookshelf</h2><p>Original reads across useful topics.</p></div><span class="meta" id="count">Loading books…</span></div><div class="filters" id="filters"><button class="filter active" data-category="All">All Books</button><button class="filter" data-category="Business">Business</button><button class="filter" data-category="Money & Finance">Money & Finance</button><button class="filter" data-category="Self Growth">Self Growth</button><button class="filter" data-category="Kids">Kids</button></div><div class="grid" id="bookGrid"></div></section>
 <section class="membership" id="membership"><div><h2>Membership plans</h2><p>Monthly and yearly plans will be activated after recurring billing and member access are configured.</p></div><span class="meta">Coming soon</span></section>
 <div class="notice" id="status">Secure checkout is available for signed-in customers when Razorpay server keys are configured. Purchased PDF books are delivered through your private library.</div></main>
-<footer><b>INDIA E-BOOK STORE</b><br>Read. Learn. Grow.<br>Original and properly licensed digital books only.<br>© <span id="year"></span> India E-Book Store</footer>
+<footer><b>INDIA E-BOOK STORE</b><br>Read. Learn. Grow.<br><a href="./ebook-admin.html" style="color:#f6d98f">Store Admin</a><br>Original and properly licensed digital books only.<br>© <span id="year"></span> India E-Book Store</footer>
 <div class="modal" id="modal"><div class="dialog"><button class="close" id="close">×</button><div id="modalContent"></div></div></div>
 <script>
 const client=window.supabaseClient;let books=[],category="All",query="",bag=JSON.parse(localStorage.getItem("ebookBag")||"[]");
